@@ -31,6 +31,8 @@ def connect():
 
 
 def init():
+    from crm import init as init_crm
+
     with connect() as db:
         db.executescript("""
             CREATE TABLE IF NOT EXISTS products(sku TEXT PRIMARY KEY, data TEXT NOT NULL);
@@ -44,6 +46,7 @@ def init():
             "INSERT OR IGNORE INTO products VALUES(?,?)",
             [(p["sku"], encode(p)) for p in CATALOG["products"]],
         )
+        init_crm(db)
 
 
 def catalog():

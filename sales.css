@@ -1,0 +1,325 @@
+aside {
+  overflow-y: auto;
+}
+aside > * {
+  flex-shrink: 0;
+}
+#recent {
+  min-height: 58px;
+  flex: 1 0 58px;
+}
+nav {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+nav button {
+  padding: 9px 13px;
+  gap: 10px;
+}
+.brand {
+  margin-bottom: 25px;
+}
+#report,
+.bid {
+  margin-top: 15px;
+}
+.controls {
+  margin: -4px 0 13px;
+}
+.controls select {
+  font-size: 13px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+.kpi {
+  padding: 19px 20px;
+}
+.kpi .row {
+  font-size: 13px;
+  color: #506668;
+}
+.kpi svg {
+  color: var(--green);
+}
+.kpi strong {
+  font-size: clamp(19px, 1.75vw, 29px);
+  display: block;
+  letter-spacing: -0.7px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.kpi:first-child {
+  background: linear-gradient(120deg, #10534d, #12655a);
+  border-color: #125248;
+  color: white;
+}
+.kpi:first-child .row,
+.kpi:first-child svg {
+  color: #c2e9df;
+}
+.dashgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+  gap: 15px;
+}
+.key {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #008677;
+  margin-right: 5px;
+  border-radius: 50%;
+}
+.gold {
+  background: #d69740;
+}
+.chart {
+  overflow: auto;
+  margin: 14px 0 0;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  min-width: 445px;
+  height: auto;
+  max-height: 320px;
+  font-size: 12px;
+  fill: var(--dim);
+}
+.market {
+  display: grid;
+  grid-template-columns: 14px 64px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-top: 17px;
+  font-size: 13px;
+}
+.meter {
+  background: #eef4f2;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.meter div {
+  background: #58a99b;
+  height: 8px;
+  border-radius: 5px;
+}
+.market:nth-child(2) .meter div {
+  background: #087467;
+}
+.market b {
+  font-size: 12px;
+  text-align: right;
+  min-width: 88px;
+}
+.task {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.task:last-child {
+  border: 0;
+}
+.quick {
+  background: linear-gradient(145deg, #fff, #ebf6f1);
+}
+.quick svg {
+  color: var(--green);
+}
+.quick p {
+  font-size: 13px;
+  color: var(--dim);
+  margin: 8px 0 13px;
+}
+.quick .prompts {
+  display: grid;
+  gap: 6px;
+}
+.quick button {
+  justify-content: flex-start;
+  font-size: 12px;
+}
+.quick button:after {
+  content: "↗";
+  margin-left: auto;
+  color: var(--green);
+}
+.prompts button {
+  padding: 7px 12px;
+  color: #285b55;
+}
+#question {
+  flex: 1;
+  min-width: 180px;
+}
+.result {
+  margin: 18px 0;
+  padding: 14px 15px;
+  background: #eaf7f2;
+  color: #13534b;
+  border-radius: 10px;
+  line-height: 1.8;
+}
+#report .hint {
+  margin-top: 15px;
+}
+#report .chart {
+  margin-bottom: 22px;
+}
+#people {
+  max-height: 70vh;
+}
+#people th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+#people td {
+  padding: 9px 13px;
+}
+#onlyDue {
+  margin: 0;
+  width: auto;
+  accent-color: var(--green);
+}
+label textarea {
+  width: 100%;
+  min-height: 80px;
+  resize: vertical;
+  display: block;
+  margin-top: 7px;
+  color: var(--ink);
+  font-size: 14px;
+}
+details p {
+  margin-top: 9px;
+}
+[role="alert"] {
+  color: #994011;
+}
+.bargain {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(330px, 0.75fr) minmax(0, 1.25fr);
+  align-items: start;
+}
+.proposal {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  display: grid;
+  gap: 7px;
+}
+.proposal.fav {
+  border-color: #75b9a8;
+  background: #fbfffd;
+}
+.proposal strong {
+  font-size: 17px;
+  color: #006254;
+}
+.proposal button {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+#strategy > small {
+  display: block;
+  margin-top: 14px;
+}
+@media (max-width: 1200px) {
+  .kpi {
+    padding: 14px;
+  }
+  .dashgrid {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .dashgrid .pad {
+    padding: 16px;
+  }
+  .market {
+    gap: 5px;
+  }
+  .task {
+    gap: 7px;
+  }
+}
+@media (max-height: 800px) {
+  nav button {
+    padding: 6px 12px;
+  }
+  .brand {
+    margin-bottom: 17px;
+  }
+}
+@media (max-width: 910px) {
+  .dashgrid,
+  .bargain {
+    grid-template-columns: 1fr;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .kpi strong {
+    font-size: 23px;
+  }
+}
+@media (max-width: 550px) {
+  .market {
+    grid-template-columns: 13px 56px 1fr auto;
+  }
+  .task small {
+    display: none;
+  }
+  .task {
+    gap: 4px;
+  }
+  .kpi strong {
+    font-size: 18px;
+  }
+  .metrics {
+    gap: 8px;
+  }
+  .kpi {
+    padding: 12px;
+  }
+  .controls {
+    gap: 4px;
+  }
+  .controls select {
+    font-size: 12px;
+  }
+  .prompts button {
+    font-size: 12px;
+  }
+  .proposal {
+    padding: 12px;
+  }
+  .proposal .row {
+    gap: 5px;
+  }
+  .proposal strong {
+    font-size: 14px;
+  }
+  .stack,
+  .pair,
+  .bargain,
+  .dashgrid {
+    min-width: 0;
+  }
+  .chart svg {
+    min-width: 0;
+    font-size: 16px;
+  }
+  .chart text {
+    font-size: 16px;
+  }
+  .pagehead h1 {
+    white-space: nowrap;
+  }
+  .dashgrid .pad {
+    padding: 14px;
+  }
+}

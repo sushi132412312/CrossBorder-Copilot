@@ -1,12 +1,21 @@
-# CrossBorder Copilot 2.0
+# CrossBorder Copilot 3.0
 
-A local purchasing and quoting workspace for cross-border B2B operators. It combines a Chinese-language UI, bilingual inquiry parsing, local Qwen inference, a searchable handbook and deterministic pricing. VERALOOM, all 30 catalog entries and all five suppliers are demonstration data. No email, order or payment is sent.
+A local B2B workspace for sourcing rugs, negotiating prices and following up with buyers. The Chinese UI supports bilingual inquiries, local Qwen inference, cited handbook search and deterministic pricing. VERALOOM, all 30 products, five suppliers, 200 starter accounts and 1,000 historical sales are synthetic. No email, order or payment is sent.
+
+![Local sales dashboard with simulated sales, profit, market rankings and follow-up tasks](dashboard-preview.png)
+
+## Try a 90-second negotiation
+
+1. Open **客户管理**, add a fictional buyer and click **新建议价**. With the original catalog, the example is 500 DEMO-01 rugs at $22 each, a 20-day production limit and a 25% minimum gross margin.
+2. Compare the three options. The original terms cost $17.20 per unit, so $22 yields 21.82% margin. Counter at $22.94, extend production to 25 days to hit 25% at $22, or offer the same price for 1,000 units within 20 days. Changes require buyer approval.
+3. Review **英文回复草稿** on the 25-day option, then click **另存为报价**. The new quote leaves sales unchanged. Open the linked buyer and confirm **记录模拟成交**. The dashboard gains one simulated sale, $11,000 in revenue and $2,750 in gross profit. An expired quote or one already counted cannot be recorded again.
+4. In **数据助手**, ask **近3个月哪个国家销售额最高？** or **哪些客户值得优先跟进复购？**. Check the displayed period and market, then open a customer from the ranking. In **商品文案**, generate a wholesale or retail English draft from the catalog.
+
+## Compare suppliers and export a quote
 
 ![Supplier comparison, conversation and live quotation preview](demo-preview.png)
 
-## Try a 60-second demo
-
-1. Select **工厂比价**. The example requests 500 beige polyester rugs (160 × 230 cm) with a 20-day production limit. Three suppliers qualify. Factory C costs $8,600. A cheaper unit price from factory B misses the deadline, and factory D requires 1,000 units.
+1. Open **询盘工作台** and select **工厂比价**. The example requests 500 beige polyester rugs (160 × 230 cm) with a 20-day production limit. Three suppliers qualify. Factory C costs $8,600. A cheaper unit price from factory B misses the deadline, and factory D requires 1,000 units.
 2. Send **按 30% 毛利率报价**. The assistant retains the SKU and quantity. With a $17.20 unit cost, the rounded unit price is $24.58 and the total is $12,290.00.
 3. Select **保存报价** and then **下载 PDF**. The English document omits the supplier, purchase cost and gross margin. Review it before sharing. Saved quotes are immutable snapshots.
 4. Send **改成 80 张**. Standard pricing stops and a draft asks the factory about a trial order. Ask **羊毛和涤纶有什么区别？** to inspect the source passage without replacing the order context.
@@ -28,7 +37,7 @@ The two installers download about 1.28 GB of pinned, SHA-256-checked assets into
 - After setup, double-click `Start-Demo.cmd` to open the app on an available port. The CLI defaults to http://127.0.0.1:8765/. Stop it with Ctrl+C.
 - For a lighter setup, skip both installers, install the Python requirements and run `python app.py --open` with the virtual environment activated. The app uses explicit rules and keyword retrieval when model files are absent. MiniLM can be installed independently.
 - The first visit creates one example comparison using rules. Send a message to run the selected model. Expand **调用记录** to see route decisions, validation, durations and reported token counts.
-- With an external compatible Chat Completions endpoint, configure `COPILOT_BASE_URL`, `COPILOT_MODEL` and `COPILOT_API_KEY` in the server environment. Omit `--local` and explicitly select the provider in the UI. The endpoint must support structured JSON output and forced tool calls. This optional path has not been live-tested. It sends inquiry text and possibly handbook excerpts to that service. Use synthetic data only.
+- With an external compatible Chat Completions endpoint, configure `COPILOT_BASE_URL`, `COPILOT_MODEL` and `COPILOT_API_KEY` in the server environment. Omit `--local` and explicitly select the provider in the UI. The endpoint must support structured JSON output and forced tool calls. This optional path has not been live-tested. It may send inquiry text, handbook excerpts, buyer messages, report questions and listing briefs to that service. Use synthetic data only.
 
 ## Architecture
 
@@ -47,6 +56,15 @@ flowchart TD
     Pricing --> Preview[Preview and English drafts]
     Preview --> Snapshot[Revalidate and save snapshot]
     Snapshot --> PDF[Buyer PDF]
+    Preview --> Negotiation[Compare counteroffer options]
+    Negotiation --> Snapshot
+    Snapshot --> CRM[Link a buyer and record follow-ups]
+    CRM --> Confirm[Operator confirms a simulated sale]
+    Confirm --> Ledger[SQLite sales ledger in cents]
+    API --> Reports[Constrained report selection]
+    Reports --> Read[Read-only queries]
+    Ledger --> Read
+    Read --> Dashboard[Sales dashboard and customer rankings]
 ```
 
 | Module | Responsibility |
@@ -56,6 +74,10 @@ flowchart TD
 | `business.py` | Filter by MOQ and production deadline, rank eligible offers by cost, then production days. Recalculate quantity tiers at 500 and 1,000 units. |
 | `storage.py` | SQLite catalog, versioned thread state, turn history and quotation snapshots. Catalog edits do not change saved quotes. |
 | `quotation.py` | Single-page customer-facing English PDF with a seven-day validity period. |
+| `selling.py` | Compare counteroffers against eligible suppliers, recheck negotiated snapshots and render catalog-based listing drafts. Qwen can prioritize a strategy or title attribute. |
+| `crm.py` | Account stages, due dates, activity log, follow-up drafts, quote ownership and simulated sales. |
+| `insights.py` | Seven predefined reports with bound parameters on a read-only connection. Model output can select a report but cannot supply SQL. |
+| `sales.js`, `sales.css` | Dashboard, customer profiles, negotiation, report tables and listing editor. |
 | `app.py`, `index.html`, `app.js`, `style.css` | Local API, responsive workbench, editable product catalog, supplier comparison, history and knowledge search. |
 
 ### Data and pricing
@@ -64,11 +86,20 @@ The demo stores conversation text and quotes locally in `.local/workspace.sqlite
 
 The effective MOQ is the larger of the product and factory thresholds. Apply the factory multiplier and one volume discount to the base cost, round the resulting cost to cents, then round **up** the unit price `cost / (1 - margin)` to cents before multiplying by quantity. No freight, insurance, duty or tax is included. Production days exclude transit. The app assumes the cheapest eligible supplier unless the operator selects another. A preview edit must be synced to the conversation to update its draft. Save rechecks the cost and price.
 
+### Sales metrics
+
+On the first V3 launch, the app adds CRM and sales tables alongside existing conversations and quotes. It seeds ten markets across the last twelve calendar months once. Historical sales are independent of current opportunities. Editing a customer stage or saving a quote never creates a sale. A confirmed simulated win uses the saved price and cost, with one sale per quotation ID.
+
+Reports cover 1, 3, 6 or 12 calendar months including the partial current month. Gross margin is total gross profit divided by total revenue. Rankings show up to ten rows. The low-margin report ranks products below 25% gross margin by revenue. The repeat-buyer report includes customers with at least two purchases in the period. It adds three 1–5 scores for recency, frequency and monetary value (RFM), then uses revenue to break ties. This heuristic helps prioritize follow-up. It does not predict conversions.
+
 ### API
 
 - `POST /api/chat` accepts `{"message":"DEMO-01 500 张，20 天内比价","use_model":true}`. Send the returned `thread` with follow-up messages. `GET /api/threads/{id}` replays the conversation.
 - `GET /api/init` supplies workspace data. `POST /api/product` updates a catalog record. `POST /api/search` retrieves passages.
 - `POST /api/preview` calculates a sheet. `POST /api/quotes` validates the expected price and cost and saves it. `GET /api/quotes/{id}.pdf` exports the snapshot.
+- `POST /api/negotiate` accepts `{"sku":"DEMO-01","quantity":500,"deadline":20,"margin_pct":25,"offer":"22"}`. `POST /api/offer` rechecks the option before saving. `POST /api/listing` renders a draft.
+- `POST /api/customers` creates or updates an account. `POST /api/customer` reads its activity. `POST /api/link` assigns a quote and `POST /api/win` records a simulated win.
+- `POST /api/analytics` accepts `{"question":"近3个月哪个国家销售额最高？","use_model":true}`. Revenue, cost and gross profit in ledger and report responses are integer US cents. Quote prices are USD.
 - `POST /chat` and `evaluate.py` remain available for the V1 stateless baseline using seed costs. The V2 workbench uses the SQLite catalog and supplier pricing instead.
 
 ## Verification
@@ -81,7 +112,9 @@ python evaluate_v2.py
 python evaluate_v2.py --local
 ```
 
-All 30 regression tests passed locally, including retry limits, price boundaries, context isolation, snapshot immutability and customer PDF checks. A separate CPU run produced these results on nine fixed development scenarios:
+All 46 regression tests passed locally, including price boundaries, snapshot immutability, customer PDF checks, negotiation, ledger reconciliation, duplicate wins and reporting. A local Edge smoke test with Qwen also exercised a new buyer, negotiation, simulated win, dashboard update, reports and listing copy.
+
+The original V2 inquiry evaluation used nine fixed development scenarios on CPU. It measures the sourcing conversation only.
 
 | Scenario group | Rules + MiniLM | Qwen + rules + MiniLM |
 | --- | ---: | ---: |

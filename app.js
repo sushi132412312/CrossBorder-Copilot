@@ -9,6 +9,11 @@ const money = (n) =>
   n == null ? "待核实" : Number(n).toLocaleString("en-US", { style: "currency", currency: "USD" });
 const number = (n) => Number(n).toLocaleString("en-US");
 const paths = {
+  dashboard: "M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z",
+  negotiation: "M3 7h17l-4-4m5 14H4l4 4",
+  users: "M15 21v-2a6 6 0 0 0-12 0v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M16 4a4 4 0 0 1 0 7m1 3q5 1 5 7",
+  chart: "M3 3v18h18M7 16v-4m5 4V6m5 10V9",
+  listing: "M15 5l4 4M4 20l1-5L17 3q4-2 4 3L9 18zM13 21h8",
   chat: "M4 4h16v13H9l-5 4z M8 9h8M8 13h5",
   box: "M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 5l9 5",
   factory: "M3 21V4h4v9l7-5v5l7-5v13z M7 17h1m4 0h1m4 0h1",
@@ -31,8 +36,13 @@ const paths = {
 const icon = (name) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const menu = {
+  overview: ["经营看板", "dashboard", "模拟成交订单 · 美元计价 · 本月截至今天"],
   chat: ["询盘工作台", "chat", "多轮选品、工厂比价与英文报价"],
+  negotiate: ["智能议价", "negotiation", "核对客户还价、毛利底线和备选方案"],
+  clients: ["客户管理", "users", "关联报价、安排跟进与记录模拟成交"],
+  analysis: ["数据助手", "chart", "自然语言查询 · 仅汇总已成交的演示订单"],
   products: ["商品目录", "box", "查看规格、维护演示成本与起订量"],
+  listing: ["商品文案", "listing", "根据目录生成英文标题、描述与关键词"],
   vendors: ["供应商比价", "factory", "按采购量和生产期限筛选工厂，所有价格和排期均为模拟数据"],
   quotes: ["报价记录", "page", "保留历史报价快照，可随时下载买家版 PDF"],
   kb: ["知识库", "book", "VERALOOM 演示手册 · 点击来源查看原文"],
@@ -115,7 +125,7 @@ async function refresh() {
   data = await api("/api/init");
   nav();
 }
-function view(key) {
+function view(key, render = true) {
   document.body.classList.remove("menu");
   $("dialog").close();
   page = key;
@@ -124,7 +134,19 @@ function view(key) {
   $("title").textContent = $("crumb").textContent = menu[key][0];
   $("caption").textContent = menu[key][2];
   $("create").innerHTML = icon("plus") + "新建会话";
-  ({ chat: workspace, products: catalog, vendors: suppliers, quotes: archive, kb: knowledge })[key]();
+  if (render)
+    ({
+      chat: workspace,
+      products: catalog,
+      vendors: suppliers,
+      quotes: archive,
+      kb: knowledge,
+      overview: dashboard,
+      negotiate: bargain,
+      clients: customers,
+      analysis: analyst,
+      listing: listing,
+    })[key]();
   window.scrollTo(0, 0);
 }
 function compare(offers) {
@@ -207,7 +229,8 @@ function pricing(r) {
  <div class="pair" style="margin-top:12px"><label>数量（张）<input id="qty" type="number" min="1" max="999999999" value="${s.quantity}"></label><label>目标毛利率（%）<input type="number" min="0" max="99.99" step=".01" id="margin" value="${esc(s.margin_pct)}"></label></div>
  <div id="estimate"></div>
  <div class="row" style="margin-top:12px">${btn(icon("check") + "同步到对话", "sync", "", "full")}${btn(icon("save") + "保存报价", "save", "", "primary full")}</div>
- <div class="hint" style="margin-top:9px">编辑仅影响预览。保存后可下载英文 PDF。</div>`;
+ <div class="hint" style="margin-top:9px">编辑仅影响预览。保存后可下载英文 PDF。</div>
+ ${btn(icon("negotiation") + " 评估买家还价", "sales-bid", "", "full accent bid")}`;
   function update() {
     const id = ++priceVersion;
     for (const option of $("factory").options) {
@@ -349,7 +372,8 @@ function snapshot(s) {
     "报价单 " + qid(s.id),
     `${goods(s.product)}<div class="stack"><p>${s.created}　至　${s.expiry}　·　USD</p>
  <div class="message">数量　${s.quantity} 张　 ×　${money(s.unit_price)}\n报价总额　${money(s.total_price)}\n内部毛利　${money(s.gross_profit)}\n供应商　${s.factory.name}</div>
- <small>买家版 PDF 仅含商品、金额、有效期和报价条件。</small>${download(s.id)}</div>`,
+ <small>买家版 PDF 仅含商品、金额、有效期和报价条件。</small>${download(s.id)}
+ <div class="row">${quoteLink(s.id)}${btn("继续议价", "sales-bid", s.id, "full")}</div></div>`,
   );
 }
 async function act(action, val, b) {
@@ -358,6 +382,7 @@ async function act(action, val, b) {
     return;
   }
   if (action === "nav") view(val);
+  if (action.startsWith("sales-")) return salesAction(action.slice(6), val, b);
   if (action === "history")
     modal("会话记录", '<div class="stack">' + (historyList() || "暂无会话") + "</div>");
   if (action === "thread") {
@@ -506,7 +531,7 @@ $("mode").onchange = () =>
       ? "已切换到规则模式"
       : health.local
         ? "使用本机 Qwen 处理下一条消息"
-        : "询盘会发送给已配置的服务，仅使用演示数据",
+        : "询盘、还价留言、分析问题和文案要求可能发送给外部模型，请仅用演示数据",
   );
 async function init() {
   health = await api("/health");
@@ -523,8 +548,8 @@ async function init() {
     await refresh();
   } else thread = data.threads[0].id;
   turns = await api("/api/threads/" + thread);
-  view("chat");
+  view("overview");
 }
 init().catch((e) => {
-  $("page").textContent = "无法加载工作台，请重新启动 V2 服务。" + e.message;
+  $("page").textContent = "无法加载工作台，请重新启动本地服务。" + e.message;
 });

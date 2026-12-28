@@ -7,12 +7,26 @@ import webbrowser
 from contextlib import nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import crm
+import insights
+import selling
 import storage
 from business import SUPPLIERS
 from copilot import ROOT, analyze, model_available
 from knowledge import Knowledge
 from local_model import local_server
 from quotation import pdf
+
+SALES_ROUTES = {
+    "/api/customers": crm.profile,
+    "/api/customer": crm.details,
+    "/api/link": crm.link,
+    "/api/win": crm.close_sale,
+    "/api/analytics": insights.report,
+    "/api/negotiate": selling.negotiate,
+    "/api/offer": selling.save_offer,
+    "/api/listing": selling.listing,
+}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -41,6 +55,8 @@ class Handler(BaseHTTPRequestHandler):
             "/": ("index.html", "text/html"),
             "/app.js": ("app.js", "text/javascript"),
             "/style.css": ("style.css", "text/css"),
+            "/sales.css": ("sales.css", "text/css"),
+            "/sales.js": ("sales.js", "text/javascript"),
         }
         if self.path in assets:
             name, mime = assets[self.path]
@@ -49,7 +65,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(
                 {
                     "app": "CrossBorder Copilot",
-                    "version": "2.0",
+                    "version": "3.0",
                     "model": model_available(),
                     "local": self.server.local_model,
                     "search": self.server.kb.engine,
@@ -63,6 +79,7 @@ class Handler(BaseHTTPRequestHandler):
                     threads=storage.sessions(),
                     docs=self.server.kb.docs,
                     quotes=storage.quotes(),
+                    crm=crm.directory(),
                 )
             )
         if re.fullmatch("/api/threads/[a-f0-9]{32}", self.path):
@@ -75,7 +92,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply({}, 404)
 
     def do_POST(self):
-        if self.path not in (
+        if self.path not in SALES_ROUTES and self.path not in (
             "/chat",
             "/api/chat",
             "/api/preview",
@@ -105,7 +122,9 @@ class Handler(BaseHTTPRequestHandler):
                 for v in body.values()
             ):
                 raise ValueError("字段格式不正确。")
-            if self.path == "/api/chat":
+            if self.path in SALES_ROUTES:
+                answer = SALES_ROUTES[self.path](body)
+            elif self.path == "/api/chat":
                 answer = storage.chat(body, self.server.kb)
             elif self.path == "/api/search":
                 answer = self.server.kb.search(str(body.get("query", ""))[:500])
