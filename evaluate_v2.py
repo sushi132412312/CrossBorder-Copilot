@@ -77,7 +77,7 @@ def evaluate(use_model):
             )
             passed += int(ok)
         print(f"Matched expectations: {passed}/{len(tests)}", flush=True)
-        if passed < len(tests) - (0 if model else 1):
+        if passed < len(tests):
             raise SystemExit(1)
 
 

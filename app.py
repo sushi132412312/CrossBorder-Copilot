@@ -65,7 +65,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(
                 {
                     "app": "CrossBorder Copilot",
-                    "version": "3.0",
+                    "version": "3.0.1",
                     "model": model_available(),
                     "local": self.server.local_model,
                     "search": self.server.kb.engine,

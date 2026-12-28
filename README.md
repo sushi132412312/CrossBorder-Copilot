@@ -1,8 +1,15 @@
-# CrossBorder Copilot 3.0
+# CrossBorder Copilot 3.0.1
 
 A local B2B workspace for sourcing rugs, negotiating prices and following up with buyers. The Chinese UI supports bilingual inquiries, local Qwen inference, cited handbook search and deterministic pricing. VERALOOM, all 30 products, five suppliers, 200 starter accounts and 1,000 historical sales are synthetic. No email, order or payment is sent.
 
 ![Local sales dashboard with simulated sales, profit, market rankings and follow-up tasks](dashboard-preview.png)
+
+## What's new in 3.0.1
+
+- Ask for the fastest supplier to rank eligible factories by production time. Standard comparisons still rank by cost.
+- Parse English width and length descriptions and quantities such as 1,000 units. Check buyer messages against the selected SKU, specifications, quantity and production window before quoting. Flag area-based prices for review.
+- Rank results by the requested metric, including gross profit or gross margin. Flag recognized markets outside the demo and unsupported time periods. Clear stale results when filters change.
+- Expand regression coverage to 58 tests, including simultaneous sale confirmations and a full catalog pricing grid.
 
 ## Try a 90-second negotiation
 
@@ -71,7 +78,7 @@ flowchart TD
 | --- | --- |
 | `agent.py`, `copilot.py` | Constrained action selection, field extraction, conflict checks, follow-ups and trace. Each failed model stage can retry once before falling back to rules. |
 | `knowledge.py`, `data/knowledge.md` | Eight citable sections. Mean-pooled, normalized ONNX embeddings with cosine search and keyword boosts return up to three candidates. In model mode Qwen selects a passage ID or abstains. The app renders the exact text and source. |
-| `business.py` | Filter by MOQ and production deadline, rank eligible offers by cost, then production days. Recalculate quantity tiers at 500 and 1,000 units. |
+| `business.py` | Filter by MOQ and production deadline, rank eligible offers by cost, then production days. An explicit fastest-supplier request prioritizes production time, breaking ties by cost. Recalculate quantity tiers at 500 and 1,000 units. |
 | `storage.py` | SQLite catalog, versioned thread state, turn history and quotation snapshots. Catalog edits do not change saved quotes. |
 | `quotation.py` | Single-page customer-facing English PDF with a seven-day validity period. |
 | `selling.py` | Compare counteroffers against eligible suppliers, recheck negotiated snapshots and render catalog-based listing drafts. Qwen can prioritize a strategy or title attribute. |
@@ -112,17 +119,17 @@ python evaluate_v2.py
 python evaluate_v2.py --local
 ```
 
-All 46 regression tests passed locally, including price boundaries, snapshot immutability, customer PDF checks, negotiation, ledger reconciliation, duplicate wins and reporting. A local Edge smoke test with Qwen also exercised a new buyer, negotiation, simulated win, dashboard update, reports and listing copy.
+All 58 regression tests passed locally, including price boundaries, snapshot immutability, customer PDF checks, negotiation, ledger reconciliation, simultaneous wins and reporting. The catalog grid covered 2,520 product, quantity and deadline combinations. It checked 17,516 eligible prices at four margins and 8,221 ineligible supplier selections. A local Edge smoke test with Qwen also exercised a new buyer, negotiation, PDF download, simulated win, dashboard update, reports and listing copy.
 
-The original V2 inquiry evaluation used nine fixed development scenarios on CPU. It measures the sourcing conversation only.
+The CPU evaluation reuses nine fixed V2 development scenarios. It measures the sourcing conversation only. The rules now recognize separately stated English dimensions, closing the earlier one-case gap.
 
 | Scenario group | Rules + MiniLM | Qwen + rules + MiniLM |
 | --- | ---: | ---: |
 | Supplier selection, margin update and trial order | 3/3 | 3/3 |
 | Material citation and unsupported certification | 2/2 | 2/2 |
 | Missing cost, product change and follow-up | 3/3 | 3/3 |
-| Dimensions phrased as “160 cm wide and 230 cm long” | 0/1 | 1/1 |
-| **Total** | **8/9** | **9/9** |
+| Dimensions phrased as “160 cm wide and 230 cm long” | 1/1 | 1/1 |
+| **Total** | **9/9** | **9/9** |
 
 The first eight prompts form one conversation. The last starts a fresh thread. The model run checks for actual token usage and rejects rule-only fallback. Explicit business rules may still override an intent prediction. These examples were used during development and cannot estimate accuracy on new customers.
 

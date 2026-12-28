@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -174,6 +175,119 @@ class SalesTests(unittest.TestCase):
             db.execute("UPDATE quotes SET expiry='2000-01-01' WHERE id=?", (q,))
         with self.assertRaises(ValueError):
             crm.close_sale(dict(id=self.client, quote=q))
+
+    def test_simultaneous_confirmations_count_once(self):
+        args = dict(id=self.client, quote=self.save())
+
+        def submit(_):
+            try:
+                crm.close_sale(args)
+                return True
+            except ValueError as exc:
+                self.assertIn("不能重复", str(exc))
+                return False
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            self.assertEqual(sum(pool.map(submit, range(6))), 1)
+        self.assertEqual(insights.report({})["summary"]["orders"], 1001)
+
+    def test_invalid_client_rolls_back_offer(self):
+        self.client = 999999
+        with self.assertRaises(ValueError):
+            self.save()
+        self.assertEqual(storage.quotes(), [])
+
+    def test_counteroffer_ambiguous_units(self):
+        for m in [
+            "800 beige polyester rugs at $22",
+            "800 carpets at USD 22",
+            "Qty: 600 at $22",
+            "$22.00/㎡",
+            "$22 per square meter",
+            "500 units at $22,50",
+            "20.5 days at $22",
+            "1.500 units at $22",
+        ]:
+            with self.subTest(message=m), self.assertRaises(ValueError):
+                selling.negotiate(dict(self.req, message=m))
+        self.assertEqual(
+            selling.parse_price("$22 or USD 22.00", None), Decimal("22.00")
+        )
+
+    def test_conflicting_buyer_specification(self):
+        for m in [
+            "500 wool rugs at $22",
+            "DEMO-03 at USD 22",
+            "蓝色地毯 500 张，22 美元",
+            "$22 for 500 rugs 120x180cm",
+        ]:
+            with self.subTest(message=m), self.assertRaises(ValueError):
+                selling.negotiate(dict(self.req, message=m))
+        m = "500 beige polyester rugs at $22 per rug, 160 x 230 cm"
+        self.assertEqual(
+            selling.negotiate(dict(self.req, message=m))["rows"][0]["qty"], 500
+        )
+        data = dict(self.req, quantity=1000, message="1,000 rugs at USD 22 per rug")
+        self.assertEqual(selling.negotiate(data)["rows"][0]["qty"], 1000)
+
+    def test_unsupported_scope_is_explicit(self):
+        for q in [
+            "巴西近3个月销售额",
+            "sales in Brazil",
+            "sales in India",
+            "上半年营收",
+            "3月销售额",
+            "美国和英国销售额",
+            "DEMO-01销售趋势",
+            "今年销售额",
+            "近3个月与近6个月销售趋势",
+        ]:
+            with self.subTest(question=q), self.assertRaises(ValueError):
+                insights.report(dict(question=q))
+
+    def test_market_aliases_and_dates(self):
+        self.assertEqual(
+            insights.report(dict(question="US sales in the last three months"))[
+                "months"
+            ],
+            3,
+        )
+        for name, country in [
+            ("US", "美国"),
+            ("U.K.", "英国"),
+            ("USA", "美国"),
+            ("United States", "美国"),
+            ("Australia", "澳大利亚"),
+        ]:
+            r = insights.report(
+                dict(question=f"sales in the {name} in the last 3 months")
+            )
+            self.assertEqual((r["market"], r["months"]), (country, 3))
+            self.assertEqual(
+                r["summary"], insights.report(dict(market=country, months=3))["summary"]
+            )
+
+    def test_ranking_uses_requested_metric(self):
+        for question, key, descending in [
+            ("毛利率最高的国家", "margin", True),
+            ("哪个产品利润最高", "gross", True),
+            ("客户订单数排名", "orders", True),
+            ("毛利率最低的国家", "margin", False),
+        ]:
+            r = insights.report(dict(question=question))
+            self.assertEqual(r["sort_key"], key)
+            values = [row[key] for row in r["rows"]]
+            self.assertGreater(len(values), 1)
+            self.assertEqual(values, sorted(values, reverse=descending))
+
+    def test_total_matches_every_market_and_month(self):
+        for months in (1, 3, 6, 12):
+            r = insights.report(dict(months=months))
+            for key in ("orders", "revenue", "cost", "gross", "qty"):
+                for breakdown in ("markets", "trend"):
+                    self.assertEqual(
+                        sum(row[key] for row in r[breakdown]), r["summary"][key]
+                    )
 
     def test_analysis(self):
         a = insights.report(dict(question="近三个月哪个国家销售额最高？"))

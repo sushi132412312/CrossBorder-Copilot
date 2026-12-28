@@ -50,7 +50,12 @@ def parse_rules(message):
     if sku:
         fields["sku"] = sku.upper()
         text = text.replace(sku, " ")
+    text = re.sub(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d.,]\d)",lambda m:m[0].replace(",",""),text)
     sizes = re.findall(r"(?<![\d.])(\d{1,5})\s*(?:cm|厘米)?\s*[x×*]\s*(\d{1,5})(?![\d.])\s*(?:cm|厘米)?", text)
+    widths = re.findall(r"(?<![\d.])(\d{1,5})\s*cm\s+wide\b",text)
+    lengths = re.findall(r"(?<![\d.])(\d{1,5})\s*cm\s+long\b",text)
+    if widths and lengths:
+        sizes.append((unique(widths), unique(lengths)))
     if sizes:
         w, h = unique(sizes)
         fields["size"] = {"width_cm": int(w), "length_cm": int(h)}

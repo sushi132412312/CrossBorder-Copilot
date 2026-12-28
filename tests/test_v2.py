@@ -58,6 +58,51 @@ class WorkspaceTests(unittest.TestCase):
                 sheet["gross_profit"] / sheet["total_price"], Decimal(".25")
             )
 
+    def test_catalog_eligibility_and_minimum_price_grid(self):
+        for product in storage.catalog():
+            moq = product["moq"]
+            quantities = {
+                1,
+                moq - 1,
+                moq,
+                moq + 1,
+                199,
+                200,
+                299,
+                300,
+                499,
+                500,
+                999,
+                1000,
+            }
+            for qty in sorted(quantities - {0}):
+                for days in [9, 10, 15, 18, 20, 25, None]:
+                    for offer in compare_suppliers(product, qty, days):
+                        valid = (
+                            product["unit_cost"] is not None
+                            and qty >= offer["moq"]
+                            and (days is None or days >= offer["days"])
+                        )
+                        self.assertEqual(offer["eligible"], valid)
+                        if not valid:
+                            with self.assertRaises(ValueError):
+                                quote_sheet(product, qty, offer["id"], 25, days)
+                            continue
+                        for pct in (0, 25, 30, "99.99"):
+                            s = quote_sheet(product, qty, offer["id"], pct, days)
+                            price = s["unit_price"]
+                            self.assertEqual(s["total_price"], price * qty)
+                            self.assertEqual(s["total_cost"], offer["cost"] * qty)
+                            self.assertEqual(
+                                s["gross_profit"], s["total_price"] - s["total_cost"]
+                            )
+                            # One cent lower must miss the target, even near 100%.
+                            factor = 100 - Decimal(pct)
+                            self.assertLess(
+                                (price - Decimal(".01")) * factor, offer["cost"] * 100
+                            )
+                            self.assertGreaterEqual(price * factor, offer["cost"] * 100)
+
     def test_dialogue_memory_and_separation(self):
         a = self.chat("帮我找一款米色涤纶地毯")
         self.assertEqual(a["status"], "clarify")
@@ -83,6 +128,34 @@ class WorkspaceTests(unittest.TestCase):
         self.assertNotIn("sheet", a)
         b = self.chat("取消期限，重新比价", a["thread"])
         self.assertEqual(b["state"]["factory"], "B")
+
+    def test_fastest_vs_cheapest(self):
+        for phrase in ("哪家生产最快", "fastest supplier"):
+            r = self.chat("DEMO-01 500张 20天 " + phrase)
+            self.assertEqual(r["offers"][0]["id"], "E")
+            self.assertEqual(r["sheet"]["factory"]["days"], 10)
+            self.assertIn("生产最快", r["note"])
+            next_turn = self.chat("按30%毛利率报价", r["thread"])
+            self.assertEqual(next_turn["sheet"]["factory"]["id"], "E")
+        self.assertEqual(
+            self.chat("DEMO-01 500 张 20 天内比价")["sheet"]["factory"]["id"], "C"
+        )
+
+    def test_numeric_inputs(self):
+        self.assertEqual(self.chat("DEMO-01 1,000 张")["sheet"]["quantity"], 1000)
+        for text in [
+            "DEMO-01 500张 20.5天内",
+            "DEMO-01 500张 -1天内",
+            "DEMO-01 5,50张",
+        ]:
+            with self.subTest(message=text), self.assertRaises(ValueError):
+                self.chat(text)
+
+    def test_english_dimensions_without_model(self):
+        r = self.chat("We need 150 gray polyester rugs, 230 cm long and 160 cm wide.")
+        self.assertEqual(r["state"]["sku"], "DEMO-04")
+        with self.assertRaises(ValueError):
+            self.chat("160x230 cm, 100 cm wide and 230 cm long")
 
     def test_missing_cost_blocks_quote(self):
         a = self.chat("DEMO-05 60张")

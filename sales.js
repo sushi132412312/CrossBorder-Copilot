@@ -157,21 +157,35 @@ function analyst(question = "", months = "12") {
   $("page").innerHTML =
     `<section class="panel pad stack"><form class="row wrap" id="askForm"><input id="question" name="question" placeholder="按市场、商品或客户查询成交数据…" maxlength="400" value="${esc(label)}">${periodSelect()}<select id="market" name="market" aria-label="市场"><option value="">全部市场</option>${options(data.crm.markets)}</select><button type="submit" class="primary">查询分析</button></form>${chips()}<small>问题中的市场和月份优先。只统计已记录的模拟成交，支持近 1、3、6、12 个月。</small></section><section id="report" class="panel pad"></section>`;
   $("months").value = months;
+  let revision = 0;
+  $("askForm").oninput = () => {
+    revision++;
+    $("report").textContent = "查询条件已更改，请重新查询。";
+  };
   wire("askForm", async (args) => {
+    const version = ++revision;
     const host = $("report");
     host.textContent = "正在查询…";
     let r;
     try {
       r = await api("/api/analytics", { ...args, use_model: modelOn() });
     } catch (e) {
-      host.textContent = e.message;
+      if (version === revision) host.textContent = e.message;
       return;
     }
-    if ($("report") !== host) return;
+    if ($("report") !== host || revision !== version) return;
     $("months").value = String(r.months);
     $("market").value = r.market;
     const buyer = ["repeat", "customers"].includes(r.plan);
     const top = r.rows[0];
+    const metric =
+      top &&
+      {
+        gross: "毛利润 " + cash(top.gross),
+        revenue: "销售额 " + cash(top.revenue),
+        margin: "毛利率 " + top.margin + "%",
+        orders: "订单数 " + top.orders,
+      }[r.sort_key];
     const intro = !top
       ? "未找到符合条件的成交记录。"
       : r.plan === "trend"
@@ -180,7 +194,7 @@ function analyst(question = "", months = "12") {
           ? `优先关注 ${top.label}，区间内采购 ${top.orders} 次，距最近一单 ${top.days} 天。`
           : r.plan === "low_margin"
             ? `在毛利率低于 25% 的商品中，${top.label} 销售额最高，为 ${cash(top.revenue)}。`
-            : `${top.label} 排名第一，${r.plan === "profit" ? "毛利润 " + cash(top.gross) : "销售额 " + cash(top.revenue)}。`;
+            : `${top.label} 排在首位，${metric || "销售额 " + cash(top.revenue)}。`;
     host.innerHTML = `<div class="row wrap"><h2>${r.title}</h2>${engine(r)}<small class="push">${r.start} — ${r.end}　${r.market || "全部市场"}</small></div><p class="result">${esc(intro)}</p>
   ${r.plan === "trend" ? trendChart(r.rows) : ""}
   <div class="scroll"><table><thead><tr><th>项目</th><th>订单</th><th>销售额</th><th>毛利润</th><th>毛利率</th>${buyer ? "<th>距上次成交</th><th>RFM</th>" : ""}</tr></thead><tbody>

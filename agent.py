@@ -17,6 +17,7 @@ from copilot import (
 )
 
 ACTIONS = ["search_products", "compare_suppliers", "quote", "knowledge"]
+FASTEST = r"最快|最短|fastest|shortest (?:production|lead) time"
 POLICY = r"certif|认证|甲醛|防火|REACH|质保|保修|warranty|退换|refund|交期怎么算|怎么清洗|清洁|机洗|防水|保养|护理|怎么选|色卡|区别|样品|运费|政策|贸易条款|差别|是什么|FOB|CIF|DDP|material difference|return policy|sample|swatch"
 
 
@@ -81,7 +82,8 @@ def rule_route(text, state):
     if re.search(POLICY, text, re.IGNORECASE):
         return "knowledge"
     if re.search(
-        r"比价|供应商|工厂对比|采购推荐|最快|哪家|supplier|compare prices|factory",
+        FASTEST
+        + r"|比价|供应商|工厂对比|采购推荐|哪家|supplier|compare prices|factory",
         text,
         re.IGNORECASE,
     ):
@@ -167,6 +169,8 @@ def respond(body, previous, products, kb):
             # Specific requests take priority over a conflicting weak model classification.
             has_intent = re.search(
                 POLICY
+                + "|"
+                + FASTEST
                 + r"|比价|供应商|找一款|报价|毛利率|采购推荐|改成|改为|选哪家|quote|supplier|DEMO-\d+|\d+\s*(张|units|rugs|cm)",
                 text,
                 re.IGNORECASE,
@@ -262,12 +266,16 @@ def respond(body, previous, products, kb):
         margin_rate(pct)
         state["margin_pct"] = str(pct)
     state.setdefault("margin_pct", "25")
-    deadline = unique(re.findall(r"(-?\d+)\s*(?:天|days?)", text, re.IGNORECASE))
+    deadline = unique(
+        re.findall(r"(-?\d+(?:[.,]\d+)?)\s*(?:天|days?)", text, re.IGNORECASE)
+    )
     if body.get("deadline") not in (None, ""):
         deadline = body["deadline"]
     if re.search("不限|取消期限|no deadline", text, re.IGNORECASE):
         state.pop("deadline", None)
     elif deadline is not None:
+        if not re.fullmatch(r"[1-9]\d{0,8}", str(deadline)):
+            raise ValueError("生产天数必须是正整数。")
         state["deadline"] = positive(deadline)
     state["action"] = route
     spec = {k: state[k] for k in ("sku", "color", "material", "size") if k in state}
@@ -295,6 +303,10 @@ def respond(body, previous, products, kb):
         )
     gap = call("check_moq", lambda: max(0, p["moq"] - qty))
     offers = call("compare_suppliers", compare_suppliers, p, qty, state.get("deadline"))
+    fastest = route == "compare_suppliers" and re.search(FASTEST, text, re.IGNORECASE)
+    if fastest:
+        # The cost-ranked input breaks ties between equally fast suppliers.
+        offers.sort(key=lambda item: (not item["eligible"], item["days"]))
     result["offers"] = offers
     if gap:
         return finish(
@@ -330,9 +342,10 @@ def respond(body, previous, products, kb):
     best = offers[0]
     count = sum(o["eligible"] for o in offers)
     if route == "compare_suppliers":
+        reason = "生产最快" if fastest else "总成本最低"
         return finish(
             "compared",
-            f"{count} 家工厂满足条件，{best['name']}的总成本最低。预计生产 {best['days']} 天，运输时间另计。",
+            f"{count} 家工厂满足条件，{best['name']}{reason}。预计生产 {best['days']} 天，运输时间另计。",
         )
     return finish(
         "quoted",

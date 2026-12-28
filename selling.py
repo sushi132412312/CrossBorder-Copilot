@@ -7,8 +7,13 @@ from decimal import Decimal
 import crm
 import storage
 from business import SUPPLIERS, compare_suppliers, quote_sheet
-from copilot import margin_rate, positive
+from copilot import margin_rate, parse_rules, positive
 from insights import decision
+
+USD_PRICE = re.compile(
+    r"(?:USD\s*|\$\s*)(\d+(?:\.\d+)?)(?!\d|[.,]\d)|(?<![\d.,])(\d+(?:\.\d+)?)\s*(?:美元|美金|USD\b)",
+    re.IGNORECASE,
+)
 
 
 def parse_price(text, value):
@@ -24,17 +29,21 @@ def parse_price(text, value):
         re.IGNORECASE,
     ):
         raise ValueError("客户留言中的单价必须为正数。")
-    found = re.findall(
-        r"(?:USD\s*|\$\s*)(\d+(?:\.\d+)?)(?![\d.,]\d)|(\d+(?:\.\d+)?)\s*(?:美元|美金|USD\b)",
+    if re.search(
+        r"㎡|平方米|平米|sq\.?\s*(?:m|ft)|square (?:met|feet|foot)|(?:/|per\s+)\s*m[²2]",
         text,
-        re.IGNORECASE,
-    )
-    numbers = {a or b for a, b in found}
-    if len(numbers) > 1 or re.search(
-        r"\d,\d{3}|\btotal\b|总价|总额", text, re.IGNORECASE
+        re.I,
+    ):
+        raise ValueError("目前仅支持每张地毯的美元单价，不能按面积报价。")
+    found = USD_PRICE.findall(text)
+    numbers = [a or b for a, b in found]
+    if len(set(map(Decimal, numbers))) > 1 or re.search(
+        r"\d,\d|\btotal\b|总价|总额", text, re.IGNORECASE
     ):
         raise ValueError("请只保留一个美元单价，不要使用千位分隔符或总价。")
-    raw = next(iter(numbers)) if numbers else str(value or "")
+    if not numbers and re.search(r"\$|USD|美元|美金", text, re.I):
+        raise ValueError("请核对留言中的美元单价，例如 USD 22.00。")
+    raw = numbers[0] if numbers else str(value or "")
     if (
         numbers
         and value not in (None, "")
@@ -60,10 +69,22 @@ def scenarios(db, data):
     text = str(data.get("message") or "").strip()
     if len(text) > 700:
         raise ValueError("请将客户留言缩短到 700 字以内。")
+    # Strip thousands separators only in explicitly labelled unit counts.
+    text = re.sub(
+        r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?=\s*(?:张|条|件|块|units?\b|pcs?\b|pieces?\b|rugs?\b|carpets?\b))",
+        lambda m: m[0].replace(",", ""),
+        text,
+        flags=re.I,
+    )
     counter = parse_price(text, data.get("offer"))
-    amounts = re.findall(r"(\d+)\s*(?:units?|pcs|pieces?|张|条)", text, re.IGNORECASE)
-    deadlines = re.findall(r"(\d+)\s*(?:天|days?)", text, re.IGNORECASE)
-    if any(int(n) != qty for n in amounts) or any(int(d) != limit for d in deadlines):
+    # Remove the price first so "$22 per rug" never means a quantity of 22.
+    stated = parse_rules(USD_PRICE.sub(" ", text))
+    if any(
+        stated[k] != p[k] for k in ("sku", "color", "material", "size") if k in stated
+    ):
+        raise ValueError("留言中的商品编号或规格与所选商品不一致，请核实后再计算。")
+    deadlines = re.findall(r"(-?\d+(?:\.\d+)?)\s*(?:天|days?)", text, re.IGNORECASE)
+    if stated.get("quantity", qty) != qty or any(d != str(limit) for d in deadlines):
         raise ValueError("留言中的数量或生产天数与表单不一致，请核实后再计算。")
     if p["unit_cost"] is None:
         raise ValueError("缺少成本，无法评估还价。")
