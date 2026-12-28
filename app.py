@@ -1,64 +1,156 @@
 """Local interview demo. Start with python app.py --open."""
+
 import argparse
-from contextlib import nullcontext
-from local_model import local_server
 import json
+import re
 import webbrowser
+from contextlib import nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import storage
+from business import SUPPLIERS
 from copilot import ROOT, analyze, model_available
+from knowledge import Knowledge
+from local_model import local_server
+from quotation import pdf
 
 
 class Handler(BaseHTTPRequestHandler):
-    def reply(self, payload, code=200):
-        html = isinstance(payload,bytes)
-        data = payload if html else json.dumps(payload,ensure_ascii=False,default=str).encode()
+    def reply(self, payload, code=200, mime=None):
+        data = payload if mime else storage.encode(payload).encode()
         self.send_response(code)
-        self.send_header("Content-Type", ("text/html" if html else "application/json")+"; charset=utf-8")
-        self.send_header("Content-Length",str(len(data)))
-        self.send_header("Cache-Control","no-store")
-        self.send_header("X-Frame-Options","DENY")
+        self.send_header("Content-Type", mime or "application/json; charset=utf-8")
+        if mime == "application/pdf":
+            self.send_header(
+                "Content-Disposition",
+                'attachment; filename="VERALOOM-' + self.path.split("/")[-1] + '"',
+            )
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
         self.end_headers()
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.path=="/":
-            return self.reply((ROOT/"index.html").read_bytes())
-        if self.path=="/health":
-            return self.reply({"app":"CrossBorder Copilot","model":model_available(),"local":self.server.local_model})
-        self.reply({},404)
+        if self.headers.get("Host") not in [
+            f"{n}:{self.server.server_port}" for n in ("localhost", "127.0.0.1")
+        ]:
+            return self.reply({}, 403)
+        assets = {
+            "/": ("index.html", "text/html"),
+            "/app.js": ("app.js", "text/javascript"),
+            "/style.css": ("style.css", "text/css"),
+        }
+        if self.path in assets:
+            name, mime = assets[self.path]
+            return self.reply((ROOT / name).read_bytes(), mime=mime + "; charset=utf-8")
+        if self.path == "/health":
+            return self.reply(
+                {
+                    "app": "CrossBorder Copilot",
+                    "version": "2.0",
+                    "model": model_available(),
+                    "local": self.server.local_model,
+                    "search": self.server.kb.engine,
+                }
+            )
+        if self.path == "/api/init":
+            return self.reply(
+                dict(
+                    products=storage.catalog(),
+                    suppliers=SUPPLIERS,
+                    threads=storage.sessions(),
+                    docs=self.server.kb.docs,
+                    quotes=storage.quotes(),
+                )
+            )
+        if re.fullmatch("/api/threads/[a-f0-9]{32}", self.path):
+            return self.reply(storage.history(self.path.split("/")[-1]))
+        match = re.fullmatch(r"/api/quotes/([1-9][0-9]{0,12})[.]pdf", self.path)
+        if match:
+            rows = storage.quotes(int(match[1]))
+            if rows:
+                return self.reply(pdf(rows[0]), mime="application/pdf")
+        self.reply({}, 404)
 
     def do_POST(self):
-        if self.path!="/chat":
-            return self.reply({},404)
-        hosts = [f"{name}:{self.server.server_port}" for name in ("127.0.0.1","localhost")]
-        if self.headers.get("Host") not in hosts or self.headers.get("Origin") not in [None]+["http://"+h for h in hosts]:
-            return self.reply({"error":"仅允许本地请求。"},403)
-        if self.headers.get_content_type()!="application/json":
-            return self.reply({"error":"请提交 JSON。"},415)
+        if self.path not in (
+            "/chat",
+            "/api/chat",
+            "/api/preview",
+            "/api/quotes",
+            "/api/product",
+            "/api/search",
+        ):
+            return self.reply({}, 404)
+        hosts = [
+            f"{name}:{self.server.server_port}" for name in ("127.0.0.1", "localhost")
+        ]
+        if self.headers.get("Host") not in hosts or self.headers.get("Origin") not in [
+            None
+        ] + ["http://" + h for h in hosts]:
+            return self.reply({"error": "仅允许本地请求。"}, 403)
+        if self.headers.get_content_type() != "application/json":
+            return self.reply({"error": "请提交 JSON。"}, 415)
         try:
-            size = int(self.headers.get("Content-Length",0))
+            size = int(self.headers.get("Content-Length", 0))
             if not 0 < size <= 20000:
                 raise ValueError("请求长度无效。")
             body = json.loads(self.rfile.read(size))
-            if not isinstance(body,dict):
+            if not isinstance(body, dict):
                 raise ValueError("需要 JSON 对象。")
-            answer = analyze(body.get("message"),body.get("quantity"),body.get("margin_pct",25),
-                             body.get("use_model") is True)
+            if any(
+                not isinstance(v, (str, bool, int, float, type(None)))
+                for v in body.values()
+            ):
+                raise ValueError("字段格式不正确。")
+            if self.path == "/api/chat":
+                answer = storage.chat(body, self.server.kb)
+            elif self.path == "/api/search":
+                answer = self.server.kb.search(str(body.get("query", ""))[:500])
+            elif self.path == "/api/product":
+                answer = storage.update(body)
+            elif self.path in ("/api/preview", "/api/quotes"):
+                answer = storage.price(body, self.path == "/api/quotes")
+            else:
+                answer = analyze(
+                    body.get("message"),
+                    body.get("quantity"),
+                    body.get("margin_pct", 25),
+                    body.get("use_model") is True,
+                )
+        except (TypeError, KeyError, OverflowError):
+            return self.reply({"error": "请核对请求字段。"}, 400)
         except ValueError as exc:
-            return self.reply({"error":str(exc)},400)
+            return self.reply({"error": str(exc)}, 400)
         self.reply(answer)
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port",type=int,default=8765)
-    parser.add_argument("--open",action="store_true")
-    parser.add_argument("--local",action="store_true",help="Start the installed local Qwen model")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--open", action="store_true")
+    parser.add_argument(
+        "--local", action="store_true", help="Start the installed local Qwen model"
+    )
+    parser.add_argument(
+        "--test-db",
+        action="store_true",
+        help="Use a separate database for integration checks",
+    )
     args = parser.parse_args()
-    with (local_server() if args.local else nullcontext()), ThreadingHTTPServer(("127.0.0.1",args.port),Handler) as server:
+    if args.test_db:
+        storage.DB = storage.DB.with_name("integration.sqlite3")
+    storage.init()
+    with (
+        local_server() if args.local else nullcontext(),
+        ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server,
+    ):
         server.local_model = args.local
+        server.kb = Knowledge()
         url = f"http://127.0.0.1:{server.server_port}/"
-        print("CrossBorder Copilot  "+url+"   |   Ctrl+C to stop",flush=True)
+        print("CrossBorder Copilot  " + url + "   |   Ctrl+C to stop", flush=True)
         if args.open:
             webbrowser.open(url)
         try:

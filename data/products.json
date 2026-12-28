@@ -7,9 +7,12 @@
       "product_type": "rug",
       "color": "beige",
       "material": "polyester",
-      "size": { "width_cm": 160, "length_cm": 230 },
+      "size": {
+        "width_cm": 160,
+        "length_cm": 230
+      },
       "moq": 100,
-      "unit_cost": 18.00,
+      "unit_cost": 18.0,
       "lead_time": null
     },
     {
@@ -17,9 +20,12 @@
       "product_type": "rug",
       "color": "beige",
       "material": "polyester",
-      "size": { "width_cm": 200, "length_cm": 300 },
+      "size": {
+        "width_cm": 200,
+        "length_cm": 300
+      },
       "moq": 80,
-      "unit_cost": 27.00,
+      "unit_cost": 27.0,
       "lead_time": null
     },
     {
@@ -27,9 +33,12 @@
       "product_type": "rug",
       "color": "beige",
       "material": "wool",
-      "size": { "width_cm": 160, "length_cm": 230 },
+      "size": {
+        "width_cm": 160,
+        "length_cm": 230
+      },
       "moq": 50,
-      "unit_cost": 48.00,
+      "unit_cost": 48.0,
       "lead_time": null
     },
     {
@@ -37,9 +46,12 @@
       "product_type": "rug",
       "color": "grey",
       "material": "polyester",
-      "size": { "width_cm": 160, "length_cm": 230 },
+      "size": {
+        "width_cm": 160,
+        "length_cm": 230
+      },
       "moq": 80,
-      "unit_cost": 18.50,
+      "unit_cost": 18.5,
       "lead_time": null
     },
     {
@@ -47,9 +59,337 @@
       "product_type": "rug",
       "color": "blue",
       "material": "cotton",
-      "size": { "width_cm": 120, "length_cm": 180 },
+      "size": {
+        "width_cm": 120,
+        "length_cm": 180
+      },
       "moq": 60,
       "unit_cost": null,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-06",
+      "product_type": "rug",
+      "color": "beige",
+      "material": "polyester",
+      "size": {
+        "width_cm": 140,
+        "length_cm": 200
+      },
+      "moq": 100,
+      "unit_cost": 14.0,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-07",
+      "product_type": "rug",
+      "color": "grey",
+      "material": "polyester",
+      "size": {
+        "width_cm": 140,
+        "length_cm": 200
+      },
+      "moq": 100,
+      "unit_cost": 14.5,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-08",
+      "product_type": "rug",
+      "color": "blue",
+      "material": "polyester",
+      "size": {
+        "width_cm": 140,
+        "length_cm": 200
+      },
+      "moq": 100,
+      "unit_cost": 15.0,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-09",
+      "product_type": "rug",
+      "color": "beige",
+      "material": "wool",
+      "size": {
+        "width_cm": 140,
+        "length_cm": 200
+      },
+      "moq": 50,
+      "unit_cost": 33.6,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-10",
+      "product_type": "rug",
+      "color": "grey",
+      "material": "wool",
+      "size": {
+        "width_cm": 140,
+        "length_cm": 200
+      },
+      "moq": 50,
+      "unit_cost": 34.1,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-11",
+      "product_type": "rug",
+      "color": "blue",
+      "material": "wool",
+      "size": {
+        "width_cm": 140,
+        "length_cm": 200
+      },
+      "moq": 50,
+      "unit_cost": 34.6,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-12",
+      "product_type": "rug",
+      "color": "beige",
+      "material": "cotton",
+      "size": {
+        "width_cm": 140,
+        "length_cm": 200
+      },
+      "moq": 60,
+      "unit_cost": 12.6,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-13",
+      "product_type": "rug",
+      "color": "grey",
+      "material": "cotton",
+      "size": {
+        "width_cm": 140,
+        "length_cm": 200
+      },
+      "moq": 60,
+      "unit_cost": 13.1,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-14",
+      "product_type": "rug",
+      "color": "blue",
+      "material": "cotton",
+      "size": {
+        "width_cm": 140,
+        "length_cm": 200
+      },
+      "moq": 60,
+      "unit_cost": 13.6,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-15",
+      "product_type": "rug",
+      "color": "beige",
+      "material": "polyester",
+      "size": {
+        "width_cm": 180,
+        "length_cm": 270
+      },
+      "moq": 100,
+      "unit_cost": 24.3,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-16",
+      "product_type": "rug",
+      "color": "grey",
+      "material": "polyester",
+      "size": {
+        "width_cm": 180,
+        "length_cm": 270
+      },
+      "moq": 100,
+      "unit_cost": 24.8,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-17",
+      "product_type": "rug",
+      "color": "blue",
+      "material": "polyester",
+      "size": {
+        "width_cm": 180,
+        "length_cm": 270
+      },
+      "moq": 100,
+      "unit_cost": 25.3,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-18",
+      "product_type": "rug",
+      "color": "beige",
+      "material": "wool",
+      "size": {
+        "width_cm": 180,
+        "length_cm": 270
+      },
+      "moq": 50,
+      "unit_cost": 58.32,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-19",
+      "product_type": "rug",
+      "color": "grey",
+      "material": "wool",
+      "size": {
+        "width_cm": 180,
+        "length_cm": 270
+      },
+      "moq": 50,
+      "unit_cost": 58.82,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-20",
+      "product_type": "rug",
+      "color": "blue",
+      "material": "wool",
+      "size": {
+        "width_cm": 180,
+        "length_cm": 270
+      },
+      "moq": 50,
+      "unit_cost": 59.32,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-21",
+      "product_type": "rug",
+      "color": "beige",
+      "material": "cotton",
+      "size": {
+        "width_cm": 180,
+        "length_cm": 270
+      },
+      "moq": 60,
+      "unit_cost": 21.87,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-22",
+      "product_type": "rug",
+      "color": "grey",
+      "material": "cotton",
+      "size": {
+        "width_cm": 180,
+        "length_cm": 270
+      },
+      "moq": 60,
+      "unit_cost": 22.37,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-23",
+      "product_type": "rug",
+      "color": "blue",
+      "material": "cotton",
+      "size": {
+        "width_cm": 180,
+        "length_cm": 270
+      },
+      "moq": 60,
+      "unit_cost": 22.87,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-24",
+      "product_type": "rug",
+      "color": "beige",
+      "material": "polyester",
+      "size": {
+        "width_cm": 240,
+        "length_cm": 340
+      },
+      "moq": 100,
+      "unit_cost": 40.8,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-25",
+      "product_type": "rug",
+      "color": "grey",
+      "material": "polyester",
+      "size": {
+        "width_cm": 240,
+        "length_cm": 340
+      },
+      "moq": 100,
+      "unit_cost": 41.3,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-26",
+      "product_type": "rug",
+      "color": "blue",
+      "material": "polyester",
+      "size": {
+        "width_cm": 240,
+        "length_cm": 340
+      },
+      "moq": 100,
+      "unit_cost": 41.8,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-27",
+      "product_type": "rug",
+      "color": "beige",
+      "material": "wool",
+      "size": {
+        "width_cm": 240,
+        "length_cm": 340
+      },
+      "moq": 50,
+      "unit_cost": 97.92,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-28",
+      "product_type": "rug",
+      "color": "grey",
+      "material": "wool",
+      "size": {
+        "width_cm": 240,
+        "length_cm": 340
+      },
+      "moq": 50,
+      "unit_cost": 98.42,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-29",
+      "product_type": "rug",
+      "color": "blue",
+      "material": "wool",
+      "size": {
+        "width_cm": 240,
+        "length_cm": 340
+      },
+      "moq": 50,
+      "unit_cost": 98.92,
+      "lead_time": null
+    },
+    {
+      "sku": "DEMO-30",
+      "product_type": "rug",
+      "color": "beige",
+      "material": "cotton",
+      "size": {
+        "width_cm": 240,
+        "length_cm": 340
+      },
+      "moq": 60,
+      "unit_cost": 36.72,
       "lead_time": null
     }
   ]

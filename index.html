@@ -1,224 +1,67 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CrossBorder Copilot · 询盘工作台</title>
-<link rel="icon" href="data:,">
-<style>
-*{box-sizing:border-box}
-:root{--green:#145748;--ink:#192e29;--muted:#626f68;--line:#e1e5df;--paper:#fff;--mint:#e5f2e9}
-body{margin:0;background:#f4f5f0;color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
-.wrap{width:min(1152px,93%);margin:auto}
-header{background:#fff;border-bottom:1px solid var(--line)}
-.row,header .wrap{display:flex;align-items:center;gap:12px}
-header .wrap{min-height:70px}
-.logo{display:grid;place-items:center;background:var(--green);border-radius:10px;width:36px;height:36px}
-.brand{font-size:19px;font-weight:650;letter-spacing:-.6px}
-.right{margin-left:auto}
-.muted,small,label{color:var(--muted);font-size:13px}
-.badge{padding:4px 10px;border-radius:6px;background:#eff1ec;font-size:12px;font-weight:550;white-space:nowrap}
-.mint{color:var(--green);background:var(--mint)}
-.warm{color:#934812;background:#fff0d9}
-.hero{margin:30px 0 21px;align-items:flex-end}
-h1,h2,h3,p{margin:0}
-h1{font-size:30px;letter-spacing:-1px}
-h2{font-size:18px;letter-spacing:-.3px}
-h3{font-size:15px}
-.eyebrow{color:var(--green);font-weight:700;font-size:11px;letter-spacing:2px}
-main{display:grid;grid-template-columns: .89fr 1.11fr;gap:18px;align-items:start}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:24px;box-shadow:0 3px 6px #203e301f}
-hr{border:0;border-top:1px solid var(--line);margin:20px 0}
-button,input,textarea,select{font:inherit;color:inherit}
-button,select{cursor:pointer}
-button{border:1px solid #d6dfd8;background:#fff;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:550;transition:background .15s}
-button:hover{background:#eef4ef}
-button:disabled{opacity:.55;cursor:wait}
-.examples{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
-.examples button{font-size:12px;padding:7px 10px}
-button[aria-pressed=true]{color:var(--green);border-color:#659687;background:#e8f3ed}
-textarea,input,select{border-radius:9px;border:1px solid #cfd8d1;background:#fdfefc;padding:11px;width:100%}
-:is(textarea,input,select,button):focus-visible{outline:3px solid #9fc8b6;outline-offset:1px}
-textarea{resize:vertical;display:block;margin:7px 0 15px;line-height:1.65;min-height:126px;font-size:15px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-input{margin-top:6px;font-size:15px;color:var(--ink)}
-input::placeholder{font-size:13px}
-.mainbtn{background:var(--green);color:white;width:100%;padding:13px;margin-top:18px;border:0;font-size:15px;display:flex;justify-content:center;align-items:center;gap:14px}
-.mainbtn:hover{background:#0d4136}
-.hint{font-size:12px;color:var(--muted);margin-top:11px}
-.product{margin:19px 0;gap:15px}
-.rug{width:60px;height:74px;margin:4px 2px;background:repeating-linear-gradient(90deg,#fff2 0px 1px,transparent 1px 3px),repeating-linear-gradient(0deg,#422c1112 0px 1px,transparent 1px 3px),var(--rug,#d7c2a2);border:4px double #fff9;outline:2px solid var(--rug,#d7c2a2);display:grid;place-items:center;flex-shrink:0}
-.rug:after{content:"";height:25px;width:25px;transform:rotate(45deg);border:4px double #fff9;outline:1px solid #5b441e55}
-.product h3{font-size:19px}
-code{font:12px Consolas,monospace;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 15px}
-.stat+.stat{border-left:1px solid var(--line);padding-left:18px}
-.stat>div{font-weight:600;font-size:21px;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
-#note{padding:11px 13px;border-radius:8px;font-size:13px;margin-top:14px}
-#price{margin-top:18px}
-.pricebox{background:#174f41;color:#fff;border-radius:12px;padding:16px 19px;margin-top:11px}
-.pricebox small{color:#d4e5da}
-.pricebox strong{display:block;line-height:1.5;font-size:24px;overflow-wrap:anywhere}
-#draft{line-height:1.65;margin-top:12px;color:#32433e;font-size:15px;background:#f6f7f3;border-radius:9px;padding:14px}
-#tabs{display:flex;gap:7px;flex-wrap:wrap}
-#tabs button{padding:5px 9px}
-.copy{font-size:12px;white-space:nowrap}
-.trace{margin-top:19px;padding:19px 23px}
-#steps{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
-.step{display:flex;gap:8px;align-items:center;color:var(--green);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:12px}
-.step b{font:13px Consolas,monospace}
-.step small{font-size:11px}
-footer{padding:18px 0 28px;font-size:12px;color:var(--muted)}
-#error{color:#ac412c;margin-top:8px}
-#mode{max-width:170px;width:auto;padding:7px;font-size:13px}
-[hidden]{display:none!important}
-@media(max-width:870px){main{grid-template-columns:1fr}.hero{margin:18px 0}.panel{padding:18px}.wrap{width:94%}.desktop{display:none}}
-@media(max-width:510px){.brand{font-size:16px}header .wrap{gap:7px;min-height:58px}.panel{padding:15px}.stat+.stat{padding-left:10px}.stat>div{font-size:18px}.pricebox strong{font-size:19px}h1{font-size:24px}.pair{gap:9px}.row{gap:8px}.product h3{font-size:17px}.examples button{padding:6px}.examples{gap:4px}.logo{width:31px;height:31px}#mode{max-width:132px}.hero{flex-wrap:wrap}}
-</style>
-<header><div class="wrap">
-<div class="logo"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#f8f7eb" stroke-linejoin="round" stroke-width="1.7"><path d="M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></div>
-<div class="brand">CrossBorder Copilot</div><span class="muted desktop"> ｜　B2B 运营工作台</span>
-<span class="badge warm right">模拟数据</span>
-</div></header>
-<div class="wrap">
-<div class="row hero"><div><div class="eyebrow">VERALOOM　/　RUGS</div><h1>询盘与报价</h1></div>
-<select aria-label="解析模式" class="right" id="mode"><option value="offline">离线规则模式</option></select>
-</div>
-<main>
-<form class="panel" id="form">
-<div class="row"><h2>买家询盘</h2><small class="right">中 / 英文</small></div>
-<div class="examples" id="examples"></div>
-<label for="message">询盘原文</label>
-<textarea id="message" rows="4" maxlength="3000" required></textarea>
-<div class="pair">
-<label>已确认数量（张）<input type="number" id="qty" min="1" max="999999999" placeholder="沿用原文数量"></label>
-<label>目标毛利率（%）<input type="number" id="margin" min="0" max="99.99" step="0.01" value="25" required></label>
-</div>
-<p class="hint">确认数量会覆盖原文数量。毛利率仅供内部计算。</p>
-<p id="disclosure" class="hint" hidden>模型模式会向配置的模型服务发送询盘原文，请只使用模拟数据。</p>
-<button id="run" class="mainbtn" type="submit">分析询盘 <span aria-hidden="true">→</span></button>
-<div id="error" role="alert"></div>
-<hr>
-<h3>录入提示</h3>
-<p class="hint">每次处理一款地毯。请写明 SKU 或颜色、材质和尺寸（cm）。数量请带单位，如 80 张或 80 units。</p>
-</form>
-<section class="panel" aria-live="polite">
-<div class="row"><h2>处理结果</h2><span class="badge right" id="status">分析中</span></div>
-<div id="item" hidden>
-<div class="row product"><div class="rug" id="rug" aria-hidden="true"></div><div><code id="sku"></code><h3 id="title"></h3><small id="dimensions"></small></div></div>
-<div class="stats">
-<div class="stat"><small>采购数量</small><div id="quantity"></div></div>
-<div class="stat"><small>起订量</small><div id="moq"></div></div>
-<div class="stat"><small id="metric"></small><div id="delta"></div></div>
-</div></div>
-<div id="note"></div>
-<div id="price" hidden>
-<div class="row"><h3>内部参考报价</h3><small class="right">USD · 不含运税</small></div>
-<div class="pricebox"><div class="pair"><div><small>报价单价</small><strong id="unit"></strong></div><div><small>订单总额</small><strong id="total"></strong></div></div>
-<small id="profit"></small></div>
-</div>
-<div id="mail" hidden>
-<hr><div class="row"><div id="tabs"></div><button class="right copy" id="copy">复制英文</button></div>
-<p id="draft" lang="en"></p><div class="hint">仅生成草稿，未发送邮件。</div>
-</div>
-</section>
-</main>
-<section class="panel trace">
-<div class="row"><h3>工具调用记录</h3><code class="right" id="source"></code></div>
-<div id="steps"></div>
-<details id="inference" hidden style="margin-top:14px">
-<summary id="model-info"></summary>
-<pre id="args" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
-</details>
-</section>
-<footer>CrossBorder Copilot　·　5 款虚构商品　·　仅供演示，所有工厂条件与交期均需核实。</footer>
-</div>
-<script>
-const $=id=>document.getElementById(id);
-const examples=[
- ["小单询价","Hi, we are looking for 80 beige polyester rugs, 160 × 230 cm. Can you confirm the MOQ, unit price and lead time?",25],
- ["正常报价","客户想采购 200 张米色涤纶地毯，尺寸 160×230 cm，请报价。",40],
- ["缺少数量","I'm interested in beige wool rugs, 160 × 230 cm. Could you tell me the minimum order quantity and price per piece?",25],
- ["成本待核","Please quote 60 units of DEMO-05.",25],
- ["自然语言尺寸","We need 150 gray polyester rugs, each 160 cm wide and 230 cm long.",25]
-];
-const money=n=>Number(n).toLocaleString("en-US",{style:"currency",currency:"USD"});
-const labels={below_moq:"未达起订量",need_quantity:"待补数量",need_cost:"待核成本",quoted:"可报价",no_match:"无匹配",clarify:"待补规格"};
-function put(id,text){$(id).textContent=text}
-function show(id,on){$(id).hidden=!on}
-function pressed(el,yes){el.setAttribute("aria-pressed",String(yes))}
-function draw(r){
- const p=r.product,q=r.quote,n=r.fields.quantity;
- put("status",labels[r.status]);$("status").className="badge right "+(q?"mint":"warm");
- put("note",r.note+(!p&&r.matches?.length?" 候选："+r.matches.join("、"):""));
- $("note").className=q?"mint":"warm";
- show("item",p);show("price",q);show("mail",r.buyer||r.supplier);
- if(p){
-   put("sku",p.sku);put("title",p.label);put("dimensions",p.dimensions+"　·　交期待确认");
-   $("rug").style.setProperty("--rug",({grey:"#9b9f99",blue:"#7a979f",beige:"#d5bd9e"})[p.color]);
-   put("quantity",n?n+" 张":"未提供");put("moq",p.moq+" 张");
-   put("metric",r.gap?"起订缺口":"单位成本");
-   put("delta",r.gap?r.gap+" 张":p.unit_cost==null?"待核实":money(p.unit_cost));
- }
- if(q){
-   put("unit",money(q.unit_price));put("total",money(q.total_price));
-   put("profit","总成本 "+money(q.total_cost)+"　·　毛利润 "+money(q.gross_profit));
- }
- $("tabs").replaceChildren();
- for(const [type,label] of [["supplier","工厂询价"],["buyer","买家回复"]]){
-   if(!r[type])continue;
-   let b=document.createElement("button");b.textContent=label+"草稿";
-   b.onclick=()=>{for(const tab of $("tabs").children)pressed(tab,tab===b);put("draft",r[type]);put("copy","复制英文")};
-   $("tabs").append(b);
- }
- $("tabs").firstChild?.click();
- put("source",r.source+(p?" / "+p.sku:""));
- $("steps").replaceChildren();
- for(const t of r.trace){
-   if(t.model){
-     show("inference",true);
-     put("model-info",t.model+"　·　"+(t.usage.total_tokens?t.usage.total_tokens+" tokens　·　":"")+"查看模型提取的参数");
-     put("args",JSON.stringify(t.arguments,null,2));
-   }
-   const part=document.createElement("div");part.className="step";part.textContent="✓";
-   const b=document.createElement("b");b.textContent=t.tool;
-   const ms=document.createElement("small");ms.textContent=t.ms+" ms";
-   part.append(b,ms);$("steps").append(part);
- }
-}
-let version=0;
-function clearResult(){
- version++;for(const id of ["item","price","mail","inference"])show(id,false);
- put("status","待分析");$("status").className="badge right";$("note").className="";
- put("note","请点击「分析询盘」更新结果。");put("source","");put("steps","");put("error","");
-}
-async function run(){
- clearResult();const v=version;put("status","分析中");put("note","正在核对询盘…");
- try{
-  const response=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({message:$("message").value,quantity:$("qty").value,margin_pct:$("margin").value,use_model:$("mode").value==="model"})});
-  const data=await response.json();if(v!==version)return;
-  if(!response.ok)throw Error(data.error);
-  draw(data);
- }catch(e){if(v===version){put("error",e.message);put("status","请核对输入");put("note","未生成报价。")}}
-}
-$("form").onsubmit=e=>{e.preventDefault();run()};
-$("form").oninput=e=>{clearResult();if(e.target.id==="message"){
- $("qty").value="";for(const b of $("examples").children)pressed(b,false);
-}};
-let localModel=false;
-$("mode").onchange=()=>{clearResult();show("disclosure",!localModel&&$("mode").value==="model")};
-$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("draft").textContent);put("copy","已复制")}
-catch{const range=document.createRange();range.selectNodeContents($("draft"));window.getSelection().removeAllRanges();window.getSelection().addRange(range);put("copy","按 Ctrl+C")}};
-for(const [name,text,margin] of examples){
- const b=document.createElement("button");b.type="button";b.textContent=name;
- b.onclick=()=>{for(const item of $("examples").children)pressed(item,item===b);
- $("message").value=text;$("qty").value="";$("margin").value=margin;run()};
- $("examples").append(b);
-}
-fetch("/health").then(r=>r.json()).then(d=>{
- localModel=!!d.local;
- if(d.model)$("mode").add(new Option(localModel?"本地 Qwen 2.5":"模型工具调用","model"));
- if(localModel)$("mode").value="model";
-}).catch(()=>{}).finally(()=>{if(!version)$("examples").firstChild.click()});
-</script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CrossBorder Copilot · 采购工作台</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <svg
+          viewBox="0 0 36 36"
+          fill="none"
+          stroke="#8ce3c4"
+          stroke-width="2.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 11L18 4l14 7-14 7zM4 18l14 7 14-7M4 25l14 7 14-7" />
+        </svg>
+        <div>CrossBorder<small>C O P I L O T</small></div>
+      </div>
+      <div class="navhead">工作空间</div>
+      <nav id="nav"></nav>
+      <div class="navhead row">最近会话<button id="allThreads" class="plain push">全部</button></div>
+      <div id="recent"></div>
+      <div class="account">
+        <span>VL</span>
+        <div>VERALOOM<small>地毯业务 · 模拟数据</small></div>
+      </div>
+    </aside>
+    <div id="scrim"></div>
+    <div class="content">
+      <header>
+        <button class="plain mobile" aria-label="展开菜单" id="menu"></button>
+        <div class="crumb">工作空间　 /　</div>
+        <strong id="crumb"></strong>
+        <div class="push row">
+          <span class="dot"></span
+          ><select id="mode" aria-label="切换解析模式">
+            <option value="offline">规则模式</option>
+          </select>
+          <span class="tag amber">演示环境</span>
+        </div>
+      </header>
+      <div class="pagehead row">
+        <div>
+          <h1 id="title"></h1>
+          <div id="caption"></div>
+        </div>
+        <button id="create" class="primary push"></button>
+      </div>
+      <main id="page"><div class="empty">正在读取本地工作空间…</div></main>
+    </div>
+    <dialog id="dialog">
+      <div class="row">
+        <h2 id="dialogTitle"></h2>
+        <button id="close" aria-label="关闭" class="plain push"></button>
+      </div>
+      <div id="detail"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
 </html>
