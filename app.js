@@ -9,6 +9,8 @@ const money = (n) =>
   n == null ? "待核实" : Number(n).toLocaleString("en-US", { style: "currency", currency: "USD" });
 const number = (n) => Number(n).toLocaleString("en-US");
 const paths = {
+  freight:
+    "M2 5h12v12H8m-4 0H2V5m12 4h4l4 5v3h-2m-4 0h-2M6 15a2 2 0 1 0 0 4 2 2 0 1 0 0-4M18 15a2 2 0 1 0 0 4 2 2 0 1 0 0-4",
   dashboard: "M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z",
   negotiation: "M3 7h17l-4-4m5 14H4l4 4",
   users: "M15 21v-2a6 6 0 0 0-12 0v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M16 4a4 4 0 0 1 0 7m1 3q5 1 5 7",
@@ -39,6 +41,7 @@ const menu = {
   overview: ["经营看板", "dashboard", "模拟成交订单 · 美元计价 · 本月截至今天"],
   chat: ["询盘工作台", "chat", "多轮选品、工厂比价与英文报价"],
   negotiate: ["智能议价", "negotiation", "核对客户还价、毛利底线和备选方案"],
+  freight: ["物流测算", "freight", "上海出运 · 模拟费率与汇率 · 税费、目的地操作及末端配送另计"],
   clients: ["客户管理", "users", "关联报价、安排跟进与记录模拟成交"],
   analysis: ["数据助手", "chart", "自然语言查询 · 仅汇总已成交的演示订单"],
   products: ["商品目录", "box", "查看规格、维护演示成本与起订量"],
@@ -53,6 +56,7 @@ const examples = [
   ["材质对比", "羊毛和涤纶地毯有什么区别？"],
   ["自然语言选品", "We need 150 gray polyester rugs, each 160 cm wide and 230 cm long."],
   ["补充数量", "改为 300 张，按 30% 毛利率报价。"],
+  ["含运费报价", "DEMO-01，500 张，20 天内生产，发往洛杉矶，含运费每张 25 美元，目标毛利率 25%，报价。"],
 ];
 let data,
   health,
@@ -143,6 +147,7 @@ function view(key, render = true) {
       kb: knowledge,
       overview: dashboard,
       negotiate: bargain,
+      freight: freight,
       clients: customers,
       analysis: analyst,
       listing: listing,
@@ -216,6 +221,16 @@ function workspace() {
 }
 function pricing(r) {
   current = null;
+  if (r?.shipping_inputs) {
+    $("pricing").innerHTML =
+      goods(r.product) +
+      '<div class="stack"><p>' +
+      esc(r.note) +
+      "</p>" +
+      btn("查看物流与成本明细", "freight-open", "chat", "primary") +
+      "</div>";
+    return;
+  }
   if (!r?.sheet) {
     $("pricing").innerHTML =
       (r?.product ? goods(r.product) : "") +
@@ -230,7 +245,8 @@ function pricing(r) {
  <div id="estimate"></div>
  <div class="row" style="margin-top:12px">${btn(icon("check") + "同步到对话", "sync", "", "full")}${btn(icon("save") + "保存报价", "save", "", "primary full")}</div>
  <div class="hint" style="margin-top:9px">编辑仅影响预览。保存后可下载英文 PDF。</div>
- ${btn(icon("negotiation") + " 评估买家还价", "sales-bid", "", "full accent bid")}`;
+ ${btn(icon("negotiation") + " 评估买家还价", "sales-bid", "", "full accent bid")}
+ ${btn(icon("freight") + " 加入运费测算", "freight-open", "", "full accent bid")}`;
   function update() {
     const id = ++priceVersion;
     for (const option of $("factory").options) {
@@ -255,6 +271,7 @@ function pricing(r) {
       try {
         const q = await api("/api/preview", inputs);
         if (id !== priceVersion) return;
+        q.constraints = s.constraints;
         renderPrice(q);
       } catch (e) {
         if (id === priceVersion)
@@ -262,6 +279,10 @@ function pricing(r) {
             '<div class="note">' + esc(e.message) + " 请将新数量同步到对话重新比价。</div>";
       }
     }, 170);
+  }
+  if (s.constraints?.fixed_qty) {
+    $("qty").readOnly = true;
+    $("qty").title = "客户锁定数量，需在会话中确认允许改量";
   }
   for (const id of ["qty", "margin", "factory"]) $(id).oninput = update;
   renderPrice(s);
@@ -372,8 +393,10 @@ function snapshot(s) {
     "报价单 " + qid(s.id),
     `${goods(s.product)}<div class="stack"><p>${s.created}　至　${s.expiry}　·　USD</p>
  <div class="message">数量　${s.quantity} 张　 ×　${money(s.unit_price)}\n报价总额　${money(s.total_price)}\n内部毛利　${money(s.gross_profit)}\n供应商　${s.factory.name}</div>
+ ${s.shipping ? shippingDetails(s) : ""}
  <small>买家版 PDF 仅含商品、金额、有效期和报价条件。</small>${download(s.id)}
- <div class="row">${quoteLink(s.id)}${btn("继续议价", "sales-bid", s.id, "full")}</div></div>`,
+ <div class="row">${quoteLink(s.id)}${s.shipping ? "" : btn("继续议价", "sales-bid", s.id, "full")}</div>
+ ${btn(s.shipping ? "重新测算物流" : "加入运费测算", "freight-open", s.id, "full")}</div>`,
   );
 }
 async function act(action, val, b) {
@@ -382,6 +405,7 @@ async function act(action, val, b) {
     return;
   }
   if (action === "nav") view(val);
+  if (action === "freight-open") return openFreight(val);
   if (action.startsWith("sales-")) return salesAction(action.slice(6), val, b);
   if (action === "history")
     modal("会话记录", '<div class="stack">' + (historyList() || "暂无会话") + "</div>");
@@ -391,7 +415,7 @@ async function act(action, val, b) {
     view("chat");
   }
   if (action === "example") {
-    if ([0, 1, 3].includes(Number(val))) {
+    if ([0, 1, 3, 5].includes(Number(val))) {
       thread = null;
       turns = [];
       view("chat");
@@ -479,6 +503,7 @@ async function act(action, val, b) {
         deadline: s.deadline,
         expected_price: s.unit_price,
         expected_cost: s.total_cost,
+        ...s.constraints,
       });
       await refresh();
       snapshot(data.quotes.find((q) => q.id === res.id));

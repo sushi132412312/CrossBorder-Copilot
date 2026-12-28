@@ -59,14 +59,34 @@ def pdf(sheet):
     text(56, 398, "TOTAL   /   USD", 11, green, True)
     text(539, 399, usd(sheet["total_price"]), 18, green, True, True)
     text(44, 492, "Commercial notes", 15, ink, True)
-    for i, line in enumerate(
-        [
+    shipping = sheet.get("shipping")
+    if shipping:
+        notes = [
+            shipping["title"] + "   /   Simulated freight quotation",
+            {
+                "CIF": "Ocean freight and cargo insurance included to the named port.",
+                "FOB": "Main carriage and cargo insurance excluded. Buyer arranges freight.",
+                "AIR": "Air freight included to the named airport. Insurance excluded.",
+            }[shipping["mode"]],
+            "Import duties, taxes, destination handling and final delivery excluded.",
+            "Indicative production: "
+            + str(sheet["factory"]["days"])
+            + " days."
+            + (
+                " Transit arranged by buyer."
+                if shipping["mode"] == "FOB"
+                else " Estimated transit: " + str(shipping["days"]) + " days."
+            ),
+            "Schedule and trade terms require written confirmation.",
+        ]
+    else:
+        notes = [
             "Prices are indicative and apply to the quantity and specifications above.",
             "Freight, insurance, taxes and duties are excluded.",
             "Production schedule and delivery date require written confirmation.",
             "Please confirm the delivery destination and requested trade terms.",
         ]
-    ):
+    for i, line in enumerate(notes):
         text(46, 527 + i * 25, line, 10, muted)
     box(44, 753, 507, 1, "#D7E4E1")
     text(

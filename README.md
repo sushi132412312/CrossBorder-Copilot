@@ -1,10 +1,40 @@
-# CrossBorder Copilot 3.0.1
+# CrossBorder Copilot 3.1.0
 
 A local B2B workspace for sourcing rugs, negotiating prices and following up with buyers. The Chinese UI supports bilingual inquiries, local Qwen inference, cited handbook search and deterministic pricing. VERALOOM, all 30 products, five suppliers, 200 starter accounts and 1,000 historical sales are synthetic. No email, order or payment is sent.
 
 ![Local sales dashboard with simulated sales, profit, market rankings and follow-up tasks](dashboard-preview.png)
 
-## What's new in 3.0.1
+## Try a freight quote in 3.1
+
+Open **询盘工作台** and click **含运费报价**. The example asks for 500 DEMO-01 rugs, production within 20 days, shipment to Los Angeles and a buyer price of USD 25 per rug. Choose **查看物流与成本明细** to compare freight scenarios. You can also open **物流测算** directly.
+
+![Freight simulation with supplier costs, shipping, FX and margin floors](freight-preview.png)
+
+| Illustrative CIF Los Angeles calculation | USD |
+| --- | ---: |
+| Goods from the cheapest eligible supplier | 8,600.00 |
+| Packing at 0.50 per rug | 250.00 |
+| Origin handling per shipment | 100.00 |
+| Freight at 2.40 per rug | 1,200.00 |
+| Illustrative insurance per shipment | 50.00 |
+| **Total seller cost** | **10,200.00** |
+| Revenue at the buyer's price | 12,500.00 |
+| Gross profit at the buyer's price | 2,300.00 |
+
+At USD 25 the simulated gross margin is **18.40%**. The 25% target requires **USD 27.20** per rug. The save button shows the higher of the target floor and the buyer price. Saving the CIF counteroffer gives USD 13,600 in revenue and USD 3,400 in gross profit **only after** the operator confirms a simulated sale. The buyer PDF describes freight coverage and excludes internal costs.
+
+All rates, costs, production times and transit days are editable examples or synthetic catalog values. The three routes start in Shanghai and serve Los Angeles, Hamburg and Tokyo. The calculator uses per-rug freight plus shipment-level charges. Currency conversion uses an editable CNY, EUR or GBP rate per USD. The ledger and PDF remain in USD. No exchange feed, customs calculation or carrier booking is connected.
+
+The simulation compares FOB Shanghai (buyer-arranged freight), CIF to a named seaport (freight and insurance included) and a separate air estimate to an airport (freight included, insurance excluded). Import duties, taxes, destination handling and last-mile delivery are excluded. Production plus transit estimates time to port or airport only. Confirm route, rates, coverage and delivery terms with the parties before use. See the [ICC Academy overview of CIF](https://academy.iccwbo.org/incoterms/article/incoterms-2020-cip-or-cif/).
+
+### Commercial safeguards
+
+- Separate fiber percentages, deposits and target margins. Ask for clarification on ambiguous percentages. Require a margin target when a discount or markup is supplied.
+- Preserve fastest-supplier preference across quantity changes. Exclude forbidden quantity or deadline changes from negotiation options before model selection.
+- Distinguish production, transit and arrival windows. Ask for a destination on unrecognized routes. Door delivery requires separate verification.
+- Sales totals, units sold and repeat-buyer rate have distinct answers. Repeat-buyer rate divides customers with at least two purchases by all purchasing customers within the selected period and market. An empty period has no rate.
+
+## Earlier improvements in 3.0.1
 
 - Ask for the fastest supplier to rank eligible factories by production time. Standard comparisons still rank by cost.
 - Parse English width and length descriptions and quantities such as 1,000 units. Check buyer messages against the selected SKU, specifications, quantity and production window before quoting. Flag area-based prices for review.
@@ -62,6 +92,8 @@ flowchart TD
     Compare --> Pricing
     Pricing --> Preview[Preview and English drafts]
     Preview --> Snapshot[Revalidate and save snapshot]
+    Preview --> Freight[Freight, time windows and FX]
+    Freight --> Snapshot
     Snapshot --> PDF[Buyer PDF]
     Preview --> Negotiation[Compare counteroffer options]
     Negotiation --> Snapshot
@@ -83,7 +115,9 @@ flowchart TD
 | `quotation.py` | Single-page customer-facing English PDF with a seven-day validity period. |
 | `selling.py` | Compare counteroffers against eligible suppliers, recheck negotiated snapshots and render catalog-based listing drafts. Qwen can prioritize a strategy or title attribute. |
 | `crm.py` | Account stages, due dates, activity log, follow-up drafts, quote ownership and simulated sales. |
-| `insights.py` | Seven predefined reports with bound parameters on a read-only connection. Model output can select a report but cannot supply SQL. |
+| `terms.py` | Resolve common Chinese and English commercial terms and locked constraints. |
+| `logistics.py`, `freight.js` | Compare simulated shipping options, display USD and converted costs, revalidate terms and save a quote. |
+| `insights.py` | Nine predefined reports with bound parameters on a read-only connection. Model output can select a report but cannot supply SQL. |
 | `sales.js`, `sales.css` | Dashboard, customer profiles, negotiation, report tables and listing editor. |
 | `app.py`, `index.html`, `app.js`, `style.css` | Local API, responsive workbench, editable product catalog, supplier comparison, history and knowledge search. |
 
@@ -91,7 +125,7 @@ flowchart TD
 
 The demo stores conversation text and quotes locally in `.local/workspace.sqlite3`. Initial catalog rows come from `data/products.json`. Use **商品目录** to change cost or MOQ after the first launch. A blank cost blocks pricing. Supplier settings live in `data/suppliers.json`.
 
-The effective MOQ is the larger of the product and factory thresholds. Apply the factory multiplier and one volume discount to the base cost, round the resulting cost to cents, then round **up** the unit price `cost / (1 - margin)` to cents before multiplying by quantity. No freight, insurance, duty or tax is included. Production days exclude transit. The app assumes the cheapest eligible supplier unless the operator selects another. A preview edit must be synced to the conversation to update its draft. Save rechecks the cost and price.
+The effective MOQ is the larger of the product and factory thresholds. Apply the factory multiplier and one volume discount to the base cost, round the resulting cost to cents, then round **up** the unit price `cost / (1 - margin)` to cents before multiplying by quantity. Standard goods-only quotes exclude freight, insurance, duty and tax. The freight calculator separately applies the charges described above. Production days exclude transit. The app assumes the cheapest eligible supplier unless the operator selects another. A preview edit must be synced to the conversation to update its draft. Save rechecks the cost and price.
 
 ### Sales metrics
 
@@ -100,6 +134,8 @@ On the first V3 launch, the app adds CRM and sales tables alongside existing con
 Reports cover 1, 3, 6 or 12 calendar months including the partial current month. Gross margin is total gross profit divided by total revenue. Rankings show up to ten rows. The low-margin report ranks products below 25% gross margin by revenue. The repeat-buyer report includes customers with at least two purchases in the period. It adds three 1–5 scores for recency, frequency and monetary value (RFM), then uses revenue to break ties. This heuristic helps prioritize follow-up. It does not predict conversions.
 
 ### API
+
+- `POST /api/freight` accepts `{"sku":"DEMO-01","quantity":500,"deadline":20,"lane":"LAX","offer":"25","margin_pct":25}`. Lane IDs are `LAX`, `HAM` and `TYO`. To save a snapshot, submit the original inputs plus the response's `expected` string and a `mode` of `FOB`, `CIF` or `AIR` to `POST /api/freight/quotes`. A changed result or ineligible option blocks saving.
 
 - `POST /api/chat` accepts `{"message":"DEMO-01 500 张，20 天内比价","use_model":true}`. Send the returned `thread` with follow-up messages. `GET /api/threads/{id}` replays the conversation.
 - `GET /api/init` supplies workspace data. `POST /api/product` updates a catalog record. `POST /api/search` retrieves passages.
@@ -117,11 +153,15 @@ With the virtual environment activated, run these checks from the project root. 
 python -m unittest discover -s tests -v
 python evaluate_v2.py
 python evaluate_v2.py --local
+python evaluate_v31.py
+python evaluate_v31.py --local
 ```
 
-All 58 regression tests passed locally, including price boundaries, snapshot immutability, customer PDF checks, negotiation, ledger reconciliation, simultaneous wins and reporting. The catalog grid covered 2,520 product, quantity and deadline combinations. It checked 17,516 eligible prices at four margins and 8,221 ineligible supplier selections. A local Edge smoke test with Qwen also exercised a new buyer, negotiation, PDF download, simulated win, dashboard update, reports and listing copy.
+All 78 regression tests passed locally, including price boundaries, snapshot immutability, customer PDF checks, negotiation, ledger reconciliation, simultaneous wins and reporting. The catalog grid covered 2,520 product, quantity and deadline combinations. It checked 17,516 eligible prices at four margins and 8,221 ineligible supplier selections. A local Edge smoke test with Qwen also exercised a new buyer, negotiation, PDF download, simulated win, dashboard update, reports and listing copy.
 
-The CPU evaluation reuses nine fixed V2 development scenarios. It measures the sourcing conversation only. The rules now recognize separately stated English dimensions, closing the earlier one-case gap.
+The V3.1 acceptance script passed **9/9** in rules mode and **9/9** with local Qwen. It checks composition, deposit, arrival, non-negotiable conditions, multi-turn preferences, sales totals, unit volume, repeat-buyer rate and a freight quote. It cross-checks sales metrics against independent queries in a temporary database. The local run requires model token usage.
+
+The separate CPU evaluation below reuses nine fixed V2 development scenarios. It measures the sourcing conversation only. The rules now recognize separately stated English dimensions, closing the earlier one-case gap.
 
 | Scenario group | Rules + MiniLM | Qwen + rules + MiniLM |
 | --- | ---: | ---: |

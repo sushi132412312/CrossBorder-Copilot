@@ -185,20 +185,25 @@ function analyst(question = "", months = "12") {
         revenue: "销售额 " + cash(top.revenue),
         margin: "毛利率 " + top.margin + "%",
         orders: "订单数 " + top.orders,
+        qty: "销量 " + number(top.qty) + " 张",
       }[r.sort_key];
     const intro = !top
       ? "未找到符合条件的成交记录。"
-      : r.plan === "trend"
-        ? `区间销售额 ${cash(r.summary.revenue)}，综合毛利率 ${r.summary.margin}%。`
-        : r.plan === "repeat"
-          ? `优先关注 ${top.label}，区间内采购 ${top.orders} 次，距最近一单 ${top.days} 天。`
-          : r.plan === "low_margin"
-            ? `在毛利率低于 25% 的商品中，${top.label} 销售额最高，为 ${cash(top.revenue)}。`
-            : `${top.label} 排在首位，${metric || "销售额 " + cash(top.revenue)}。`;
+      : r.plan === "repeat_rate"
+        ? `复购率 ${top.repeat_rate}% · 区间内 ${top.buyers} 位成交客户中有 ${top.repeaters} 位至少成交两次。`
+        : r.plan === "summary"
+          ? `销售额合计 ${cash(top.revenue)}，销量 ${number(top.qty)} 张，毛利润 ${cash(top.gross)}，综合毛利率 ${top.margin}%，客单价 ${cash(top.average_order)}。`
+          : r.plan === "trend"
+            ? `区间销售额 ${cash(r.summary.revenue)}，综合毛利率 ${r.summary.margin}%。`
+            : r.plan === "repeat"
+              ? `优先关注 ${top.label}，区间内采购 ${top.orders} 次，距最近一单 ${top.days} 天。`
+              : r.plan === "low_margin"
+                ? `在毛利率低于 25% 的商品中，${top.label} 销售额最高，为 ${cash(top.revenue)}。`
+                : `${top.label} 排在首位，${metric || "销售额 " + cash(top.revenue)}。`;
     host.innerHTML = `<div class="row wrap"><h2>${r.title}</h2>${engine(r)}<small class="push">${r.start} — ${r.end}　${r.market || "全部市场"}</small></div><p class="result">${esc(intro)}</p>
   ${r.plan === "trend" ? trendChart(r.rows) : ""}
-  <div class="scroll"><table><thead><tr><th>项目</th><th>订单</th><th>销售额</th><th>毛利润</th><th>毛利率</th>${buyer ? "<th>距上次成交</th><th>RFM</th>" : ""}</tr></thead><tbody>
-  ${r.rows.map((v) => `<tr><td>${buyer ? btn(esc(v.label), "sales-client", v.id, "plain accent") : esc(v.label)}</td><td>${v.orders}</td><td>${cash(v.revenue)}</td><td>${cash(v.gross)}</td><td>${v.margin}%</td>${buyer ? `<td>${v.days} 天</td><td>${v.rfm}/15</td>` : ""}</tr>`).join("")}</tbody></table></div>${buyer ? '<p class="hint">RFM 根据近期购买、区间购买次数和金额各评 1–5 分，相加用于排序。复购列表只选至少成交两次的客户，分数不代表成交概率。</p>' : ""}`;
+  <div class="scroll"><table><thead><tr><th>项目</th><th>订单</th><th>销量（张）</th><th>销售额</th><th>毛利润</th><th>毛利率</th>${buyer ? "<th>距上次成交</th><th>RFM</th>" : ""}</tr></thead><tbody>
+  ${r.rows.map((v) => `<tr><td>${buyer ? btn(esc(v.label), "sales-client", v.id, "plain accent") : esc(v.label)}</td><td>${v.orders}</td><td>${number(v.qty)}</td><td>${cash(v.revenue)}</td><td>${cash(v.gross)}</td><td>${v.margin}%</td>${buyer ? `<td>${v.days} 天</td><td>${v.rfm}/15</td>` : ""}</tr>`).join("")}</tbody></table></div>${buyer ? '<p class="hint">RFM 根据近期购买、区间购买次数和金额各评 1–5 分，相加用于排序。复购列表只选至少成交两次的客户，分数不代表成交概率。</p>' : ""}`;
   });
   $("askForm").requestSubmit();
 }
@@ -261,6 +266,8 @@ function bargain(sheet = null, customer = null) {
  <div class="pair"><label>客户单价（USD）<input name="offer" type="number" min=".01" step=".01" value="${sheet ? "" : 22}" placeholder="可从留言识别"></label><label>最低毛利率（%）<input name="margin_pct" type="number" required min="0" max="99.99" step=".01" value="${esc(margin)}"></label></div>
  <label>客户留言（可选）<textarea name="message" rows="3" placeholder="例如 Can you offer $22 per piece?">${example}</textarea></label>
  <small>留言和表单同时提供单价时须一致。仅支持美元，不含运税。</small>
+ <label>供应商<select name="supplier"><option value="">按成本自动比价</option>${data.suppliers.map((o) => `<option value="${o.id}" ${o.id === sheet?.factory.id ? "selected" : ""}>${o.name} · ${o.days} 天</option>`).join("")}</select></label>
+ <div class="row wrap locks"><label><input type="checkbox" name="fixed_qty" ${sheet?.constraints?.fixed_qty ? "checked" : ""}>数量固定</label><label><input type="checkbox" name="fixed_days" ${sheet?.constraints?.fixed_days ? "checked" : ""}>不能延期</label></div>
  <label>关联至客户<select name="client">${clients(customer)}</select></label>
  <button class="primary" type="submit">${icon("ai")} 分析还价</button>
  </form></section><section class="panel pad" id="strategy"><div class="empty">输入客户还价，查看毛利与还价策略。</div></section></div>`;
@@ -268,7 +275,13 @@ function bargain(sheet = null, customer = null) {
     host = $("strategy");
   let revision = 0;
   let usingExample = !!example;
+  function lockFields() {
+    form.elements.quantity.readOnly = form.elements.fixed_qty.checked;
+    form.elements.deadline.readOnly = form.elements.fixed_days.checked && !!form.elements.deadline.value;
+  }
+  lockFields();
   form.oninput = (e) => {
+    if (e.target.type === "checkbox") lockFields();
     if (usingExample && ["offer", "quantity", "sku"].includes(e.target.name)) {
       form.elements.message.value = "";
       usingExample = false;

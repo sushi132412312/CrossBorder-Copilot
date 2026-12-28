@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import crm
 import insights
+import logistics
 import selling
 import storage
 from business import SUPPLIERS
@@ -18,6 +19,8 @@ from local_model import local_server
 from quotation import pdf
 
 SALES_ROUTES = {
+    "/api/freight": logistics.estimate,
+    "/api/freight/quotes": logistics.save,
     "/api/customers": crm.profile,
     "/api/customer": crm.details,
     "/api/link": crm.link,
@@ -57,6 +60,7 @@ class Handler(BaseHTTPRequestHandler):
             "/style.css": ("style.css", "text/css"),
             "/sales.css": ("sales.css", "text/css"),
             "/sales.js": ("sales.js", "text/javascript"),
+            "/freight.js": ("freight.js", "text/javascript"),
         }
         if self.path in assets:
             name, mime = assets[self.path]
@@ -65,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(
                 {
                     "app": "CrossBorder Copilot",
-                    "version": "3.0.1",
+                    "version": "3.1.0",
                     "model": model_available(),
                     "local": self.server.local_model,
                     "search": self.server.kb.engine,
@@ -80,6 +84,8 @@ class Handler(BaseHTTPRequestHandler):
                     docs=self.server.kb.docs,
                     quotes=storage.quotes(),
                     crm=crm.directory(),
+                    lanes=logistics.LANES,
+                    fx=logistics.FX,
                 )
             )
         if re.fullmatch("/api/threads/[a-f0-9]{32}", self.path):

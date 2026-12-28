@@ -10,6 +10,8 @@ from copilot import ROOT, model_available
 from crm import MARKETS, month_start
 
 REPORTS = {
+    "summary": "区间合计",
+    "repeat_rate": "复购率",
     "markets": "市场销售额排行",
     "profit": "市场毛利润排行",
     "products": "商品销售额排行",
@@ -177,23 +179,37 @@ def report(data):
     start = month_start(today, months - 1).isoformat()
     end = today.isoformat()
     patterns = [
+        (
+            "repeat_rate",
+            r"复购率|回购率|repeat (?:purchase|buyer|customer) rate|repurchase rate",
+        ),
         ("repeat", r"复购|回购|rfm|retention|repeat|跟进"),
         (
             "low_margin",
             r"低毛利|毛利率低|利润率低|(?:毛利|利润).{0,5}(?<!最)低|low margin|thin margin",
         ),
         ("trend", r"趋势|走势|每月|逐月|按月|trend|monthly"),
+        (
+            "summary",
+            r"合计|总计|一共|总共|总销售额|销售总额|销售额总和|总毛利|总销量|客单价|average order value",
+        ),
         ("customers", r"客户|买家|buyer|customer"),
         ("products", r"商品|哪款|产品|sku|product|rug"),
         ("profit", r"利润|毛利|profit|margin"),
         (
             "markets",
-            r"市场|国家|销售额|销售收入|营收|订单数|订单量|order count|market|country|revenue|sales",
+            r"市场|国家|销售额|销售收入|营收|销量|销售量|订单数|订单量|order count|units sold|market|country|revenue|sales",
         ),
     ]
     match = next(
         (k for k, regex in patterns if re.search(regex, text, re.IGNORECASE)), None
     )
+    if match in ("markets", "profit") and not re.search(
+        r"排行|排名|比较|市场|国家|哪个|哪国|最高|最低|最多|最少|country|markets?|rank|top|highest|lowest",
+        text,
+        re.I,
+    ):
+        match = "summary"
     if text and re.search(
         r"预测|天气|库存|转化率|净利润|退款|forecast|inventory|drop table|delete from|;|--",
         text,
@@ -218,7 +234,20 @@ def report(data):
         book = portfolio(db, start, end, market)
     sort_key = "revenue"
     title = REPORTS[plan]
-    if plan in ("profit", "markets", "products", "customers"):
+    total = book["summary"]
+    repeaters = sum(r["orders"] >= 2 for r in book["customers"])
+    total.update(
+        repeaters=repeaters,
+        repeat_rate=round(100 * repeaters / total["buyers"], 2)
+        if total["buyers"]
+        else None,
+        average_order=round(total["revenue"] / total["orders"])
+        if total["orders"]
+        else None,
+    )
+    if plan in ("summary", "repeat_rate"):
+        rows = [{**total, "label": market or "全部市场"}] if total["orders"] else []
+    elif plan in ("profit", "markets", "products", "customers"):
         rows = book["markets" if plan == "profit" else plan]
         if re.search(r"利润率|毛利率|margin", text, re.I):
             sort_key = "margin"
@@ -226,6 +255,10 @@ def report(data):
             sort_key = "gross"
         elif re.search(r"订单数|订单量|order count", text, re.I):
             sort_key = "orders"
+        elif re.search(
+            r"销量|销售量|units sold|sales volume|quantity sold", text, re.I
+        ):
+            sort_key = "qty"
         ascending = bool(re.search(r"最低|最少|lowest|fewest", text, re.I))
         if sort_key != "revenue" or ascending:
             group = {"products": "商品", "customers": "客户"}.get(plan, "市场")
@@ -233,6 +266,7 @@ def report(data):
                 "gross": "毛利润",
                 "margin": "毛利率",
                 "orders": "订单数",
+                "qty": "销量",
                 "revenue": "销售额",
             }[sort_key]
             title = group + metric_name + "排行" + ("（升序）" if ascending else "")

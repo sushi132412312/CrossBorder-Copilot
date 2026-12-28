@@ -6,9 +6,10 @@ import re
 import urllib.request
 from time import perf_counter
 
+import logistics
+import terms
 from business import compare_suppliers, drafts, quote_sheet
 from copilot import (
-    margin_rate,
     model_available,
     model_fields,
     parse_rules,
@@ -17,7 +18,7 @@ from copilot import (
 )
 
 ACTIONS = ["search_products", "compare_suppliers", "quote", "knowledge"]
-FASTEST = r"最快|最短|fastest|shortest (?:production|lead) time"
+FASTEST = terms.FASTEST
 POLICY = r"certif|认证|甲醛|防火|REACH|质保|保修|warranty|退换|refund|交期怎么算|怎么清洗|清洁|机洗|防水|保养|护理|怎么选|色卡|区别|样品|运费|政策|贸易条款|差别|是什么|FOB|CIF|DDP|material difference|return policy|sample|swatch"
 
 
@@ -79,6 +80,13 @@ def answer_from_docs(message, docs):
 
 
 def rule_route(text, state):
+    if logistics.shipping_request(text) and (
+        state.get("sku")
+        or terms.matches(
+            r"报价|DEMO-\d+|\d+\s*(张|units?|rugs?)|quote|到货|到港|发往", text
+        )
+    ):
+        return "quote"
     if re.search(POLICY, text, re.IGNORECASE):
         return "knowledge"
     if re.search(
@@ -193,6 +201,33 @@ def respond(body, previous, products, kb):
     def finish(status, note):
         return {**result, "status": status, "note": note, "state": state}, state
 
+    if (
+        not explicit_action
+        and (previous.get("shipping") or logistics.shipping_request(text))
+        and (
+            terms.matches(
+                r"洛杉矶|汉堡|东京|Los Angeles|Hamburg|Tokyo|到港|送达|到货|仅商品|取消物流|不含运费|发往|生产|每张|报价|\d+\s*(张|units?|rugs?)|DEMO-\d+",
+                text,
+            )
+            or (
+                previous.get("shipping")
+                and re.fullmatch(r"(?i)(?:CIF|FOB|空运|\d+)", text)
+            )
+        )
+        and not terms.matches(r"区别|是什么|政策|what is|difference", text)
+    ):
+        route = result["action"] = "quote"
+    if previous.get("pending_pct") and terms.matches(
+        terms.MARGIN
+        + "|"
+        + terms.DEPOSIT
+        + "|"
+        + terms.MATERIAL
+        + "|"
+        + terms.DISCOUNT,
+        text,
+    ):
+        route = result["action"] = "quote"
     if route == "knowledge":
         docs = call("retrieve_" + kb.engine, kb.search, text)
         if re.search(
@@ -212,7 +247,9 @@ def respond(body, previous, products, kb):
             return finish("unknown", "演示手册中没有足够依据，请向供应商核实。")
         return finish("answered", excerpt or docs[0]["text"])
 
-    explicit = call("parse_rules", parse_rules, text)
+    explicit = call(
+        "parse_rules", parse_rules, re.sub(r"\d+(?:\.\d+)?\s*[%％]", " ", text)
+    )
     if re.fullmatch(r"\d+", text):
         explicit["quantity"] = positive(text)
     if body.get("quantity") not in (None, ""):
@@ -244,7 +281,8 @@ def respond(body, previous, products, kb):
                     else {
                         k: v
                         for k, v in state.items()
-                        if k in ("quantity", "margin_pct", "deadline")
+                        if k
+                        not in ("sku", "color", "material", "size", "factory", "pinned")
                     }
                 )
             else:
@@ -255,28 +293,42 @@ def respond(body, previous, products, kb):
             state = {
                 k: v for k, v in state.items() if k not in ("color", "material", "size")
             }
+    if (
+        state.get("fixed_qty")
+        and state.get("quantity")
+        and explicit.get("quantity", state["quantity"]) != state["quantity"]
+        and not terms.matches("允许改量|允许加量|可以增加数量", text)
+    ):
+        return finish("clarify", "数量已锁定。请先确认客户允许改量。")
     state.update(explicit)
-    if "quantity" in explicit and explicit["quantity"] != previous.get("quantity"):
+    if (
+        not state.get("pinned")
+        and "quantity" in explicit
+        and explicit["quantity"] != previous.get("quantity")
+    ):
         state.pop("factory", None)
-    pct = unique(re.findall(r"(-?\d+(?:\.\d+)?)\s*[%％]", text))
-    if pct and re.search(r"加价率|markup|off\b|折扣", text, re.IGNORECASE):
-        raise ValueError("请将加价率或折扣换算为目标毛利率后再报价。")
-    pct = body.get("margin_pct") if body.get("margin_pct") not in ("", None) else pct
-    if pct is not None:
-        margin_rate(pct)
-        state["margin_pct"] = str(pct)
-    state.setdefault("margin_pct", "25")
-    deadline = unique(
-        re.findall(r"(-?\d+(?:[.,]\d+)?)\s*(?:天|days?)", text, re.IGNORECASE)
+    old_deadline = state.get("deadline")
+    question = call("commercial_terms", terms.apply_terms, state, text, body)
+    if (
+        old_deadline
+        and state.get("fixed_days")
+        and state.get("deadline", 0) > old_deadline
+    ):
+        state["deadline"] = old_deadline
+        return finish("clarify", "生产期限已锁定，请先确认客户允许延期。")
+    if terms.matches(FASTEST + "|" + terms.CHEAPEST, text):
+        state.pop("pinned", None)
+        state.pop("factory", None)
+    requested = body.get("factory") or unique(
+        re.findall(r"(?:工厂|FACTORY)\s*([A-E])(?![A-Z])", text.upper())
     )
-    if body.get("deadline") not in (None, ""):
-        deadline = body["deadline"]
-    if re.search("不限|取消期限|no deadline", text, re.IGNORECASE):
-        state.pop("deadline", None)
-    elif deadline is not None:
-        if not re.fullmatch(r"[1-9]\d{0,8}", str(deadline)):
-            raise ValueError("生产天数必须是正整数。")
-        state["deadline"] = positive(deadline)
+    if requested:
+        state.update(factory=requested, pinned=True)
+    shipping_question = logistics.capture(state, text)
+    if question:
+        return finish("clarify", question)
+    if shipping_question:
+        return finish("clarify", shipping_question)
     state["action"] = route
     spec = {k: state[k] for k in ("sku", "color", "material", "size") if k in state}
     matches = call(
@@ -303,7 +355,7 @@ def respond(body, previous, products, kb):
         )
     gap = call("check_moq", lambda: max(0, p["moq"] - qty))
     offers = call("compare_suppliers", compare_suppliers, p, qty, state.get("deadline"))
-    fastest = route == "compare_suppliers" and re.search(FASTEST, text, re.IGNORECASE)
+    fastest = state.get("priority") == "fastest"
     if fastest:
         # The cost-ranked input breaks ties between equally fast suppliers.
         offers.sort(key=lambda item: (not item["eligible"], item["days"]))
@@ -319,14 +371,16 @@ def respond(body, previous, products, kb):
         return finish(
             "unavailable", "没有工厂满足当前条件。请放宽生产期限或调整采购量。"
         )
-    requested = body.get("factory") or unique(
-        re.findall(r"(?:工厂|FACTORY)\s*([A-E])(?![A-Z])", text.upper())
-    )
-    chosen = requested or (state.get("factory") if route == "quote" else None)
-    if not chosen or (
-        not requested and not any(o["id"] == chosen and o["eligible"] for o in offers)
-    ):
-        chosen = offers[0]["id"]
+    chosen = state["factory"] if state.get("pinned") else offers[0]["id"]
+    if not any(o["eligible"] and o["id"] == chosen for o in offers):
+        return finish(
+            "clarify", "指定工厂不符合条件，请换一家或选择「最低成本」重新比价。"
+        )
+    if state.get("shipping"):
+        args, note = call("compare_freight", logistics.from_chat, state)
+        result.pop("drafts", None)
+        result["shipping_inputs"] = args
+        return finish("shipping", note)
     sheet = call(
         "calculate_quote",
         quote_sheet,
@@ -337,6 +391,7 @@ def respond(body, previous, products, kb):
         state.get("deadline"),
     )
     result["sheet"] = sheet
+    sheet["constraints"] = {k: state.get(k, False) for k in ("fixed_qty", "fixed_days")}
     state["factory"] = chosen
     result["drafts"] = drafts(p, qty, sheet)
     best = offers[0]
@@ -349,5 +404,6 @@ def respond(body, previous, products, kb):
         )
     return finish(
         "quoted",
-        f"已按 {state['margin_pct']}% 目标毛利率计算 {qty} 张的报价。价格不含运税，交期待确认。",
+        (f"定金 {state['deposit_pct']}% 待确认。" if "deposit_pct" in state else "")
+        + f"已按 {state['margin_pct']}% 目标毛利率计算 {qty} 张的报价。价格不含运税，交期待确认。",
     )

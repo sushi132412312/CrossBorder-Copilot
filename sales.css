@@ -1,6 +1,98 @@
 aside {
   overflow-y: auto;
 }
+.locks label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.locks input {
+  width: 16px;
+  min-height: 0;
+  height: 16px;
+  accent-color: var(--green);
+}
+.shipping > .panel,
+.shipping details,
+.shipping form,
+#freightResult > * {
+  min-width: 0;
+}
+.shipping details > div {
+  margin-top: 14px;
+}
+.shipping h2 svg {
+  vertical-align: middle;
+}
+#freightResult {
+  grid-template-columns: minmax(0, 1fr);
+}
+.shiphero {
+  background: linear-gradient(110deg, #0b443f, #11675b);
+  color: white;
+  padding: 18px 20px;
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 12px;
+  font-size: 13px;
+}
+.shiphero strong {
+  display: block;
+  font-size: 24px;
+  letter-spacing: -0.5px;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+.shiphero small {
+  color: #bfeae1;
+}
+.shipment {
+  border-top: 1px solid var(--line);
+  padding: 10px 0 0;
+  gap: 6px;
+}
+.shipment button {
+  font-size: 12px;
+}
+.shipment .tag {
+  margin-left: auto;
+}
+.shiptable td,
+.shiptable th {
+  padding: 8px 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.shiptable :is(td, th):not(:first-child) {
+  text-align: right;
+}
+.shiptable tr:nth-child(7),
+.shiptable tr:nth-child(12) {
+  background: #ecf6f2;
+  color: #006458;
+  font-weight: 600;
+}
+@media (max-width: 550px) {
+  .shiphero {
+    padding: 13px;
+  }
+  .shiphero strong {
+    font-size: 17px;
+  }
+  .shipment button {
+    margin-left: 0;
+  }
+  .shipping > .panel {
+    padding: 14px;
+  }
+  .shiptable :is(td, th):first-child {
+    position: sticky;
+    left: 0;
+    background: #f6faf8;
+  }
+}
 aside > * {
   flex-shrink: 0;
 }

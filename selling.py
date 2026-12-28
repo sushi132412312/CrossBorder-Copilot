@@ -6,6 +6,7 @@ from decimal import Decimal
 
 import crm
 import storage
+import terms
 from business import SUPPLIERS, compare_suppliers, quote_sheet
 from copilot import margin_rate, parse_rules, positive
 from insights import decision
@@ -83,14 +84,44 @@ def scenarios(db, data):
         stated[k] != p[k] for k in ("sku", "color", "material", "size") if k in stated
     ):
         raise ValueError("留言中的商品编号或规格与所选商品不一致，请核实后再计算。")
-    deadlines = re.findall(r"(-?\d+(?:\.\d+)?)\s*(?:天|days?)", text, re.IGNORECASE)
-    if stated.get("quantity", qty) != qty or any(d != str(limit) for d in deadlines):
+    constraints = terms.constraints(text)
+    if terms.matches(terms.FREIGHT, text) or re.search(
+        r"per pair|/pair|每对|每双", text, re.I
+    ):
+        raise ValueError(
+            "议价仅支持单张货价。含运费、运输或到货条件请使用「物流测算」。"
+        )
+    if constraints.get("clarification"):
+        raise ValueError(constraints["clarification"])
+    if "margin_pct" in constraints and Decimal(constraints["margin_pct"]) != Decimal(
+        str(floor)
+    ):
+        raise ValueError("请核对留言和表单的毛利率。")
+    locked = terms.locks(text)
+    fixed_qty = locked["fixed_qty"] or data.get("fixed_qty") in (True, "on")
+    fixed_days = locked["fixed_days"] or data.get("fixed_days") in (True, "on")
+    if (
+        stated.get("quantity", qty) != qty
+        or constraints.get("deadline", limit) != limit
+    ):
         raise ValueError("留言中的数量或生产天数与表单不一致，请核实后再计算。")
+    if fixed_days and not limit:
+        raise ValueError("请填写锁定的生产天数。")
     if p["unit_cost"] is None:
         raise ValueError("缺少成本，无法评估还价。")
 
     def option(n, d, kind):
-        best = compare_suppliers(p, n, d)[0]
+        offers = compare_suppliers(p, n, d)
+        best = next(
+            (
+                o
+                for o in offers
+                if not data.get("supplier") or o["id"] == data["supplier"]
+            ),
+            None,
+        )
+        if best is None:
+            raise ValueError("未知供应商。")
         if not best["eligible"]:
             return None
         sheet = quote_sheet(p, n, best["id"], floor, d)
@@ -105,6 +136,7 @@ def scenarios(db, data):
         )
         return dict(
             kind=kind,
+            constraints=dict(fixed_qty=fixed_qty, fixed_days=fixed_days),
             factory=best,
             qty=n,
             deadline=d,
@@ -120,14 +152,14 @@ def scenarios(db, data):
     base = option(qty, limit, "base")
     rows = [base] if base else []
     if not base or not base["meets"]:
-        if limit:
+        if limit and not fixed_days:
             for days in sorted({s["days"] for s in SUPPLIERS if s["days"] > limit}):
                 row = option(qty, days, "extend")
                 if row and row["meets"]:
                     rows.append(row)
                     break
         for n in sorted({p["moq"], 500, 1000, *[s["min"] for s in SUPPLIERS]}):
-            if n <= qty:
+            if fixed_qty or n <= qty:
                 continue
             row = option(n, limit, "volume")
             if row and row["meets"]:
@@ -178,6 +210,7 @@ def save_offer(data):
             total_price=row["price"] * row["qty"],
             gross_profit=row["gross"],
             negotiation=row["kind"],
+            constraints=row["constraints"],
             tiers=[],
         )
         today = date.today()

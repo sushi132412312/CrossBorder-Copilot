@@ -162,6 +162,9 @@ def price(data, save=False):
         )
         if not save:
             return sheet
+        sheet["constraints"] = {
+            k: data.get(k) is True for k in ("fixed_days", "fixed_qty")
+        }
         if str(sheet["unit_price"]) != data.get("expected_price") or str(
             sheet["total_cost"]
         ) != data.get("expected_cost"):
