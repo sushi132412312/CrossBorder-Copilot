@@ -1,0 +1,18 @@
+[
+  {
+    "case_id": "Q01",
+    "input": {
+      "sku": "DEMO-01",
+      "quantity": 200,
+      "target_margin": 0.40
+    },
+    "expected": {
+      "meets_moq": true,
+      "currency": "USD",
+      "unit_price": 30.00,
+      "total_cost": 3600.00,
+      "total_price": 6000.00,
+      "gross_profit": 2400.00
+    }
+  }
+]

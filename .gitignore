@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+.venv/
+*.log
+.pytest_cache/
+.local/
+*.gguf
+*.zip
+*.pem
+*.key
+面试速记.md
+抖音-*.md
+CrossBorder-Copilot-实战路线图.md
