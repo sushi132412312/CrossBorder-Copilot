@@ -1,6 +1,9 @@
 """Local-only document readers. All extracted values are untrusted until reviewed."""
 
 import re
+import logistics
+import terms
+from selling import USD_PRICE, parse_price
 from collections import Counter
 from decimal import Decimal
 from io import BytesIO
@@ -261,6 +264,17 @@ def inquiry(body):
         clean,
     )
     fields = parse_rules(clean)
+    conditions = terms.constraints(clean)
+    if USD_PRICE.search(clean):
+        conditions["offer"] = str(parse_price(clean, None))
+    # A request for a USD quote alone does not supply a target price.
+    question = logistics.capture(
+        conditions,
+        clean if "offer" in conditions else re.sub(r"(?i)USD|美元|美金", "", clean),
+    )
+    fields.update(conditions)
+    if fields.get("lane"):
+        fields["destination"] = logistics.LANES[fields["lane"]]["name"]
     requested = [
         label
         for label, pattern in [
@@ -284,6 +298,8 @@ def inquiry(body):
     )
     if not fields.get("quantity"):
         missing.append("采购数量")
+    if question or conditions.get("clarification"):
+        missing.append(question or conditions["clarification"])
     return dict(
         fields=fields,
         requested=requested,

@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 import re
+from datetime import date
 from decimal import Decimal
 
 import storage
@@ -21,6 +22,12 @@ def init(db):
             id INTEGER PRIMARY KEY, batch INTEGER REFERENCES imports(id),
             identity TEXT NOT NULL UNIQUE, payload TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS offer_reviews(
+            id INTEGER PRIMARY KEY, evidence INTEGER REFERENCES evidence(id),
+            status TEXT NOT NULL, expiry TEXT, note TEXT,
+            created TEXT DEFAULT (datetime('now','localtime'))
+        );
+        CREATE INDEX IF NOT EXISTS review_history ON offer_reviews(evidence,id);
     """)
 
 
@@ -142,23 +149,86 @@ def commit(body):
     return dict(count=len(indices), batch=batch)
 
 
-def records(kind=None):
+def records(kind=None, db=None):
+    if db is None:
+        with storage.connect() as conn:
+            return records(kind, conn)
+    result = []
+    for r in db.execute(
+        """SELECT e.id,e.payload,i.filename,i.kind,i.created,
+                      a.id revision,a.status,a.expiry,a.note,a.created reviewed
+               FROM evidence e JOIN imports i ON e.batch=i.id
+               LEFT JOIN offer_reviews a ON a.id=(SELECT MAX(id) FROM offer_reviews WHERE evidence=e.id)
+               WHERE ? IS NULL OR i.kind=? ORDER BY e.id DESC""",
+        (kind, kind),
+    ):
+        item = dict(r)
+        item.update(json.loads(item.pop("payload")))
+        item["source"] = item.pop("filename")
+        if item["kind"] == "offers":
+            item["status"] = item["status"] or "pending"
+            if (
+                item["status"] == "approved"
+                and item["expiry"] < date.today().isoformat()
+            ):
+                item["status"] = "expired"
+        result.append(item)
+    return result
+
+
+def review_offer(body):
+    from copilot import positive
+
+    key = positive(body.get("id"))
+    status = body.get("status")
+    note = str(body.get("note") or "").strip()
+    if status not in ("approved", "disabled") or not 1 <= len(note) <= 200:
+        raise ValueError("请选择核实或停用并填写 1–200 字审核依据。")
+    expiry = None
+    if status == "approved":
+        try:
+            expiry = date.fromisoformat(str(body.get("expiry")))
+        except ValueError:
+            raise ValueError("请填写供应商确认的有效期。") from None
+        if expiry < date.today():
+            raise ValueError("不能启用已过期的报价。")
     with storage.connect() as db:
-        return [
-            dict(
-                json.loads(r["payload"]),
-                source=r["filename"],
-                id=r["id"],
-                kind=r["kind"],
-                created=r["created"],
-            )
-            for r in db.execute(
-                """SELECT e.id,e.payload,i.filename,i.kind,i.created
-                 FROM evidence e JOIN imports i ON e.batch=i.id
-                 WHERE ? IS NULL OR i.kind=? ORDER BY e.id DESC""",
-                (kind, kind),
-            )
+        db.execute("BEGIN IMMEDIATE")
+        offers = records("offers", db)
+        row = next((r for r in offers if r["id"] == key), None)
+        if not row or row["revision"] != body.get("revision"):
+            raise ValueError("报价审核状态已变化，请刷新。")
+        if status == "approved":
+            storage.product(db, row["sku"])
+            for old in offers:
+                if (
+                    old["sku"] == row["sku"]
+                    and old["supplier"].casefold() == row["supplier"].casefold()
+                    and old["status"] == "approved"
+                    and old["id"] != key
+                ):
+                    db.execute(
+                        "INSERT INTO offer_reviews(evidence,status,note) VALUES(?, 'disabled',?)",
+                        (old["id"], f"已由记录 D{key} 替代"),
+                    )
+        db.execute(
+            "INSERT INTO offer_reviews(evidence,status,expiry,note) VALUES(?,?,?,?)",
+            (key, status, expiry.isoformat() if expiry else None, note),
+        )
+    return {"id": key}
+
+
+def registry():
+    costs = {p["sku"]: p["unit_cost"] for p in storage.catalog()}
+    rows = records("offers")
+    for r in rows:
+        base = costs.get(r["sku"])
+        r["warning"] = alert(r["unit_cost"], base) if base else "目录中无基准价"
+    with storage.connect() as db:
+        events = [
+            dict(r) for r in db.execute("SELECT * FROM offer_reviews ORDER BY id DESC")
         ]
+    return dict(rows=rows, events=events)
 
 
 def history():
@@ -183,6 +253,8 @@ def compare(body):
             continue
         latest.add(supplier)
         reasons = []
+        if r["status"] in ("expired", "disabled"):
+            reasons.append("已过期" if r["status"] == "expired" else "已停用")
         if qty < r["moq"]:
             reasons.append(f"还差 {r['moq'] - qty} 张")
         if days and r["days"] > days:
@@ -208,7 +280,15 @@ def passages():
             text = f"{r['color']} {r['material']} rug · {r['size']['width_cm']} × {r['size']['length_cm']} cm。导入时 MOQ {r['moq']} 张，成本 USD {r['unit_cost']}。最新数值请查商品目录。"
         else:
             title = r["sku"] + " · " + r["supplier"]
-            text = f"供应商报价记录，待核实。USD {r['unit_cost']}/张，MOQ {r['moq']} 张，生产交期 {r['days']} 天。"
+            state = {
+                "pending": "待核实",
+                "approved": "已核实",
+                "expired": "已过期",
+                "disabled": "已停用",
+            }[r["status"]]
+            text = f"供应商报价记录，{state}。USD {r['unit_cost']}/张，MOQ {r['moq']} 张，生产交期 {r['days']} 天。"
+            if r["expiry"]:
+                text += f"有效至 {r['expiry']}。"
         result.append(
             dict(
                 id=f"D{r['id']}",
@@ -217,6 +297,10 @@ def passages():
                 keywords="",
                 source=r["source"] + " · " + r["location"] + " · " + r["created"],
                 imported=True,
+                supplier=r.get("supplier"),
+                sku=r.get("sku"),
+                status=r.get("status"),
+                revision=r.get("revision"),
                 kind=r["kind"],
             )
         )

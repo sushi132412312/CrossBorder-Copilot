@@ -13,6 +13,7 @@ from document_readers import inquiry
 import insights
 import logistics
 import selling
+import sourcing
 import storage
 from business import SUPPLIERS
 from copilot import ROOT, analyze, model_available
@@ -25,6 +26,8 @@ UPLOADS = {
     "/api/documents/commit": documents.commit,
 }
 SALES_ROUTES = {
+    "/api/tasks/confirm": sourcing.confirm,
+    "/api/offers/review": documents.review_offer,
     **UPLOADS,
     "/api/documents/compare": documents.compare,
     "/api/documents/inquiry": inquiry,
@@ -72,7 +75,28 @@ class Handler(BaseHTTPRequestHandler):
             "/freight.js": ("freight.js", "text/javascript"),
             "/documents.js": ("documents.js", "text/javascript"),
             "/documents.css": ("documents.css", "text/css"),
+            "/tasks.js": ("tasks.js", "text/javascript"),
+            "/tasks.css": ("tasks.css", "text/css"),
+            "/api/benchmark": ("data/benchmark.json", "application/json"),
         }
+        if self.path == "/api/offers":
+            return self.reply(documents.registry())
+        if self.path == "/api/tasks":
+            return self.reply(sourcing.history())
+        task = re.fullmatch(r"/api/tasks/([1-9][0-9]{0,8})(\.pdf)?", self.path)
+        if task:
+            try:
+                with storage.connect() as db:
+                    result = sourcing.get(db, task[1])
+            except ValueError:
+                return self.reply({}, 404)
+            if not task[2]:
+                return self.reply(result)
+            if not result["confirmed"]:
+                return self.reply({"error": "请先确认报价。"}, 409)
+            return self.reply(
+                pdf(dict(result["sheet"], id=result["id"])), mime="application/pdf"
+            )
         if self.path in ("/catalog-template.xlsx", "/supplier-example.pdf"):
             return self.reply(
                 (ROOT / "data" / self.path[1:]).read_bytes(),
@@ -87,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(
                 {
                     "app": "CrossBorder Copilot",
-                    "version": "3.2.0",
+                    "version": "3.3.0",
                     "model": model_available(),
                     "local": self.server.local_model,
                     "search": self.server.kb.engine,
@@ -117,6 +141,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if self.path not in SALES_ROUTES and self.path not in (
+            "/api/tasks",
             "/chat",
             "/api/chat",
             "/api/preview",
@@ -147,6 +172,8 @@ class Handler(BaseHTTPRequestHandler):
                 for v in body.values()
             ):
                 raise ValueError("字段格式不正确。")
+            if self.path == "/api/tasks":
+                return self.stream_task(body)
             if self.path in SALES_ROUTES:
                 answer = SALES_ROUTES[self.path](body)
             elif self.path == "/api/chat":
@@ -169,6 +196,27 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as exc:
             return self.reply({"error": str(exc)}, 400)
         self.reply(answer)
+
+    def stream_task(self, body):
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Connection", "close")
+        self.end_headers()
+
+        def emit(event):
+            self.wfile.write((storage.encode(event) + "\n").encode())
+            self.wfile.flush()
+
+        try:
+            result = sourcing.start(body, emit)
+            emit(dict(result=result))
+        except ConnectionError:
+            return
+        except Exception as exc:
+            self.log_error("Task failed (%s)", type(exc).__name__)
+            emit(dict(error="任务执行失败，请检查输入或服务日志。"))
 
 
 if __name__ == "__main__":

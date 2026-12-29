@@ -45,6 +45,9 @@ function documentCenter(kind = "offers", focusSku = "") {
  <div id="compareDocs"></div>
  <section class="panel"><div class="paneltop row wrap"><h2>导入记录</h2><small>最近 30 批</small><div class="push">${btn("前往知识库 " + icon("go"), "nav", "kb", "plain accent")}</div></div>
  <div id="batches" class="scroll"></div></section></div>`;
+  if (kind === "offers")
+    $("compareDocs").insertAdjacentHTML("beforebegin", '<section class="panel" id="reviewDesk"></section>');
+  if (kind === "offers") reviewDesk();
   const root = $("center"),
     out = $("review");
   root.querySelectorAll("[data-kind]").forEach((b) => (b.onclick = () => documentCenter(b.dataset.kind)));
@@ -185,20 +188,37 @@ function setupMail(out, fail) {
         f.sku,
         f.quantity,
         f.color,
-        f.material,
+        f.material_pct && f.material ? f.material_pct + "% " + f.material : f.material,
         "rugs",
         f.size && `${f.size.width_cm} × ${f.size.length_cm} cm`,
+        f.required_mode === "INCLUDED" ? "含运费" : f.required_mode === "AIR" ? "空运" : f.required_mode,
+        f.destination,
+        f.deposit_pct && f.deposit_pct + "% 定金",
+        f.deadline && f.deadline + " 天内生产",
+        f.arrival_days && f.arrival_days + (f.arrival_scope === "port" ? " 天内到港" : " 天内到货"),
+        f.transit_days && f.transit_days + " 天运输",
+        f.offer && "每张 USD " + f.offer,
+        f.margin_pct && f.margin_pct + "% 毛利率",
       ]
         .filter(Boolean)
         .join(" ");
       out.innerHTML = `<div class="stack"><div class="row wrap">${badge("提取结果")} <strong>${esc(item)}</strong>${esc(email)}</div>
  <div>客户询问　${esc(requested.join("、") || "未明确")}　${missing.length ? badge("待补充 " + missing.join("、"), "amber") : badge("规格与数量齐全")}</div>
- <div class="row wrap"><button id="toChat" class="primary">带入询盘工作台</button><small>只填入规格、数量和问题，发送前可修改。</small></div></div>`;
+ <div class="row wrap"><button id="toChat" class="primary">带入询盘工作台</button><button id="toTask">带入采购任务</button><small>带入已识别的条件，不含邮箱，执行前可修改。</small></div></div>`;
+      if (f.unsupported_terms || f.clarification || (f.shipping && !f.lane)) {
+        $("toChat").disabled = $("toTask").disabled = true;
+        return;
+      }
+      $("toTask").onclick = () => {
+        view("tasks", false);
+        taskPage(item);
+      };
       $("toChat").onclick = () => {
         thread = null;
         turns = [];
         view("chat");
-        $("prompt").value = item + (requested.length ? "，请确认" + requested.join("、") : "");
+        $("prompt").value =
+          item + (requested.length ? "，请确认" + requested.join("、").replace("美元单价", "单价") : "");
         $("prompt").focus();
       };
     } catch (e) {
@@ -213,7 +233,7 @@ function setupComparison(skus, sku) {
     host.innerHTML = `<div class="panel pad row wrap">${icon("factory")} <strong>供应商比价</strong><span class="hint">先预览示例，确认导入后即可按数量和生产期限比较同款报价。</span></div>`;
     return;
   }
-  host.innerHTML = `<section class="panel"><div class="paneltop row wrap"><h2>供应商比价</h2>${badge("PDF · 待核实", "amber")}<small>每家取该 SKU 最近导入的一条报价，未计运费和税费，不改动目录成本。</small></div>
+  host.innerHTML = `<section class="panel"><div class="paneltop row wrap"><h2>供应商比价</h2>${badge("PDF · 含待核实记录", "amber")}<small>仅供初筛，每家显示最新导入价。正式模拟报价请前往采购任务。</small></div>
  <form class="row wrap pad" id="docForm"><label>商品编号<select id="documentSku">${skus.map((s) => `<option ${s === sku ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
  <label>采购数量（张）<input type="number" min="1" max="999999999" id="docQty" required value="500"></label>
  <label>最长生产天数<input type="number" min="1" max="999999999" id="docDays" placeholder="不限" value="20"></label>

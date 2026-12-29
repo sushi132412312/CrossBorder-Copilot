@@ -207,6 +207,7 @@ def respond(body, previous, products, kb):
 
     if (
         not explicit_action
+        and not re.search(r"知识库|查文档|查资料", text)
         and (previous.get("shipping") or logistics.shipping_request(text))
         and (
             terms.matches(
@@ -248,7 +249,14 @@ def respond(body, previous, products, kb):
                 docs.sort(key=lambda d: d["id"] != key)
         result["sources"] = docs
         if not docs:
-            return finish("unknown", "演示手册中没有足够依据，请向供应商核实。")
+            return finish(
+                "unknown",
+                "未找到匹配的有效资料，请核对 SKU、供应商名称或向供应商核实。",
+            )
+        if docs[0].get("kind") == "offers":
+            return finish(
+                "answered", "\n".join(d["title"] + " · " + d["text"] for d in docs)
+            )
         if docs[0].get("imported"):
             return finish("answered", "导入资料摘录，内容待核实。\n" + docs[0]["text"])
         return finish("answered", excerpt or docs[0]["text"])

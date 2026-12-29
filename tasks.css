@@ -1,0 +1,213 @@
+.taskGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(295px, 30%);
+  gap: 18px;
+  align-items: start;
+}
+#review .tag {
+  white-space: normal;
+}
+#taskSteps progress {
+  display: block;
+  height: 7px;
+  width: 100%;
+  margin-bottom: 18px;
+  accent-color: var(--green);
+}
+.taskGrid > *,
+.taskLeft,
+.taskLine,
+#taskOutput,
+#bench,
+.taskGrid .stack {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.taskGrid .stack,
+#bench {
+  grid-template-columns: minmax(0, 1fr);
+}
+#requestText {
+  width: 100%;
+  resize: vertical;
+  line-height: 1.8;
+  padding: 14px;
+  background: #f8fbfa;
+}
+.taskHistory {
+  grid-column: 1/-1;
+}
+.taskHistory .scroll,
+#offerList {
+  max-height: 352px;
+}
+.taskSummary {
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stepRow {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  position: relative;
+  padding-bottom: 22px;
+  font-size: 13px;
+}
+.stepRow > span {
+  background: #dff4ec;
+  color: var(--green);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-weight: 700;
+}
+.stepRow svg {
+  width: 15px;
+}
+.stepRow.running > span {
+  background: var(--green);
+  color: white;
+}
+.stepRow.blocked > span {
+  color: #955412;
+  background: #fff0d8;
+}
+.stepRow:has(+ .stepRow)::before {
+  content: "";
+  position: absolute;
+  top: 27px;
+  bottom: 3px;
+  left: 11px;
+  border-left: 2px solid var(--line);
+}
+.stepRow strong {
+  display: block;
+  font-weight: 500;
+  line-height: 24px;
+}
+.stepRow small {
+  font-size: 11px;
+  line-height: 24px;
+}
+.taskTime {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.taskSum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 18px 21px;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #103c3b, #116357);
+  color: white;
+  gap: 16px 32px;
+}
+.taskSum > div:first-child {
+  margin-right: auto;
+}
+.taskSum small {
+  display: block;
+  color: #c0e1d9;
+}
+.taskSum b {
+  font-size: 26px;
+  letter-spacing: -0.5px;
+}
+.taskSum strong {
+  font-size: 17px;
+  font-weight: 500;
+}
+.taskLine {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0 12px;
+}
+.taskLine .row {
+  margin-bottom: 7px;
+}
+.taskLine summary,
+.benchGroup summary {
+  font-size: 13px;
+  color: var(--green);
+  padding-top: 6px;
+}
+.benchGroup {
+  padding: 8px 4px;
+  border-top: 1px solid var(--line);
+}
+.benchGroup summary {
+  font-size: 15px;
+  font-weight: 600;
+}
+#batchArchive {
+  min-width: 0;
+}
+#taskOutput:empty,
+#reviewDesk:empty {
+  display: none;
+}
+@media (max-height: 970px) {
+  nav button {
+    padding: 8px 12px;
+  }
+  nav {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+  }
+  .brand {
+    margin-bottom: 20px;
+  }
+}
+@media (max-height: 780px) {
+  nav button {
+    padding: 6px 10px;
+  }
+  aside {
+    padding-top: 15px;
+  }
+  .brand {
+    margin-bottom: 12px;
+  }
+}
+@media (max-width: 1100px) {
+  .taskGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .taskSteps {
+    grid-row: 2;
+  }
+}
+@media (max-width: 650px) {
+  .taskSummary {
+    max-width: 165px;
+  }
+  .taskGrid .push {
+    margin-left: 0;
+  }
+  .taskGrid .row.wrap {
+    gap: 8px;
+  }
+  .taskSum b {
+    font-size: 22px;
+  }
+  .taskGrid .pad {
+    padding: 15px;
+  }
+  .taskGrid .row.wrap button {
+    font-size: 12px;
+    padding: 7px 8px;
+  }
+  #requestText {
+    min-height: 135px;
+  }
+  .taskSum {
+    gap: 12px;
+  }
+  .taskSum > div:first-child {
+    width: 100%;
+  }
+}

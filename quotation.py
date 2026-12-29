@@ -8,6 +8,8 @@ from reportlab.pdfgen.canvas import Canvas
 
 
 def pdf(sheet):
+    if "lines" in sheet:
+        return batch_pdf(sheet)
     out = BytesIO()
     c = Canvas(out, pagesize=A4)
     title = f"VL-{sheet['id']:05d}"
@@ -93,5 +95,106 @@ def pdf(sheet):
         44, 778, "FICTIONAL PRODUCT DATA    /    FOR DEMONSTRATION ONLY", 8, muted, True
     )
     text(551, 778, "1  /  1", 9, muted, False, True)
+    c.save()
+    return out.getvalue()
+
+
+def batch_pdf(sheet):
+    out = BytesIO()
+    c = Canvas(out, pagesize=A4)
+    title = f"VT-{sheet['id']:05d}"
+    c.setTitle("VERALOOM | " + title)
+    c.setAuthor("CrossBorder Copilot")
+    green, ink, muted = "#09695D", "#153337", "#566E71"
+
+    def text(x, y, label, size=10, color=ink, bold=False, right=False, width=240):
+        font = "Helvetica-Bold" if bold else "Helvetica"
+        size = min(size, size * width / max(1, c.stringWidth(label, font, size)))
+        c.setFillColor(color)
+        c.setFont(font, size)
+        (c.drawRightString if right else c.drawString)(x, 842 - y, label)
+
+    def box(y, h, color):
+        c.setFillColor(color)
+        c.rect(40, 842 - y - h, 515, h, stroke=0, fill=1)
+
+    def usd(value):
+        return f"{Decimal(str(value)):,.2f}"
+
+    box(35, 3, green)
+    text(40, 71, "VERALOOM", 18, green, True)
+    text(555, 70, "DEMO   /   NON-BINDING", 9, muted, True, True)
+    text(40, 121, "Quotation", 30, ink, True)
+    text(555, 117, title, 14, ink, True, True)
+    for x, key, val in [
+        (40, "ISSUED", sheet["created"]),
+        (218, "VALID THROUGH", sheet["expiry"]),
+        (
+            389,
+            "BASIS   /   USD",
+            sheet["shipping"]["title"] if sheet["shipping"] else "Goods only",
+        ),
+    ]:
+        text(x, 156, key, 9, muted, True)
+        text(x, 174, val, 11)
+    box(198, 30, green)
+    for x, label in [
+        (51, "ITEM   /   SPECIFICATION"),
+        (306, "UNITS"),
+        (411, "UNIT PRICE"),
+        (544, "AMOUNT"),
+    ]:
+        text(x, 217, label, 9, "#FFFFFF", True, x != 51)
+    y = 228
+    for i, l in enumerate(sheet["lines"]):
+        p = l["product"]
+        if i % 2:
+            box(y, 46, "#F4F8F7")
+        text(51, y + 18, f"{p['color'].title()} {p['material']} rug", 10, ink, True)
+        text(
+            51,
+            y + 33,
+            p["sku"] + "   /   " + p["dimensions"].replace("×", "x"),
+            9,
+            muted,
+            width=182,
+        )
+        for x, val, width in [
+            (306, f"{l['quantity']:,}", 66),
+            (411, usd(l["unit_price"]), 95),
+            (544, usd(l["total_price"]), 123),
+        ]:
+            text(x, y + 26, val, 10, ink, False, True, width)
+        y += 46
+    box(y, 46, "#DCF2EC")
+    text(51, y + 28, "TOTAL   /   USD", 10, green, True)
+    text(306, y + 28, f"{sheet['quantity']:,}", 10, green, True, True, 70)
+    text(544, y + 29, usd(sheet["total_price"]), 16, green, True, True, 220)
+    notes = {
+        None: "Freight and insurance excluded.",
+        "CIF": "Includes ocean freight and insurance to the indicated port.",
+        "FOB": "Main carriage and cargo insurance excluded. Buyer arranges freight.",
+        "AIR": "Includes air freight to the indicated airport.",
+    }
+    text(40, y + 80, "Commercial notes", 12, ink, True)
+    text(
+        40,
+        y + 100,
+        notes[sheet["shipping"]["mode"] if sheet["shipping"] else None],
+        10,
+        muted,
+        width=510,
+    )
+    text(
+        40,
+        y + 117,
+        "Duties, taxes, destination handling and final delivery excluded. Confirm timing in writing.",
+        10,
+        muted,
+        width=510,
+    )
+    box(763, 1, "#D1DFDB")
+    text(40, 786, "FICTIONAL DATA   /   FOR DEMONSTRATION ONLY", 8, muted, True)
+    text(555, 786, "1   /   1", 9, muted, False, True)
     c.save()
     return out.getvalue()

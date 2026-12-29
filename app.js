@@ -41,6 +41,7 @@ const icon = (name) =>
 const menu = {
   overview: ["经营看板", "dashboard", "模拟成交订单 · 美元计价 · 本月截至今天"],
   chat: ["询盘工作台", "chat", "多轮选品、工厂比价与英文报价"],
+  tasks: ["采购任务", "trace", "多款比价 · 询盘条件核对 · 确认后生成客户版 PDF"],
   negotiate: ["智能议价", "negotiation", "核对客户还价、毛利底线和备选方案"],
   freight: ["物流测算", "freight", "上海出运 · 模拟费率与汇率 · 税费、目的地操作及末端配送另计"],
   clients: ["客户管理", "users", "关联报价、安排跟进与记录模拟成交"],
@@ -51,6 +52,7 @@ const menu = {
   quotes: ["报价记录", "page", "保留历史报价快照，可随时下载买家版 PDF"],
   documents: ["文档中心", "folder", "在本机解析演示资料 · 核对后写入本地工作空间"],
   kb: ["知识库", "book", "VERALOOM 演示手册与导入记录 · 供应商信息需另行核实"],
+  benchmark: ["评测中心", "chart", "开发集测量与本机任务记录 · 合成数据不能代表真实询盘准确率"],
 };
 const examples = [
   ["工厂比价", "采购 500 张米色涤纶地毯，160×230 cm，20 天内生产完成，帮我比价。"],
@@ -148,6 +150,8 @@ function view(key, render = true) {
       quotes: archive,
       kb: knowledge,
       documents: documentCenter,
+      tasks: () => taskPage(),
+      benchmark: benchmarkPage,
       overview: dashboard,
       negotiate: bargain,
       freight: freight,
@@ -300,6 +304,16 @@ function renderPrice(s) {
 }
 async function send(text, extra = {}) {
   if (busy || !text.trim()) return;
+  if (
+    !extra.action &&
+    !/查文档|查资料|知识库/.test(text) &&
+    (new Set(text.toUpperCase().match(/[A-Z]+-\d+/g)).size > 1 || /已核实|批量报价|采购任务/.test(text))
+  ) {
+    view("tasks", false);
+    taskPage(text);
+    notify("已带入采购任务，请核对比价范围并执行");
+    return;
+  }
   busy = true;
   const prompt = $("prompt");
   prompt.value = text;
@@ -371,6 +385,8 @@ function archive() {
  ${data.quotes.map((s) => `<tr><td>${qid(s.id)}</td><td>${s.created}</td><td>${s.product.sku}</td><td>${s.quantity}</td><td>${money(s.total_price)}</td><td>${s.expiry}</td><td>${btn("详情", "snapshot", s.id, "plain")}　${download(s.id)}</td></tr>`).join("")}</tbody></table>`
       : '<div class="empty"><h2>还没有已保存的报价</h2><p>在工作台确认价格后，点击「保存报价」。</p></div>'
   }</div>`;
+  $("page").insertAdjacentHTML("afterbegin", '<div id="batchArchive"></div>');
+  taskArchive($("batchArchive"));
 }
 function knowledge() {
   $("page").innerHTML =

@@ -1,0 +1,1491 @@
+{
+  "mode": "Qwen + MiniLM",
+  "passed": 120,
+  "count": 120,
+  "mean": 338.88,
+  "p95": 1330.07,
+  "tokens": 3112,
+  "fallbacks": 0,
+  "cases": [
+    {
+      "group": "询盘字段",
+      "text": "Quote 120 grey wool rugs 160 x 230 cm, CIF Hamburg. Target USD 22 per rug, production within 17 days.",
+      "expected": [
+        120,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        120,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 8.36,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 120 grey wool rugs 160 x 230 cm, CIF Tokyo. Target $22 each, production within 17 days.",
+      "expected": [
+        120,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        120,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.61,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 120 grey wool rugs 160 x 230 cm, CIF Los Angeles. Target USD 22.00, production within 17 days.",
+      "expected": [
+        120,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        120,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.69,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 120 grey wool rugs 160 x 230 cm, FOB Shanghai, ship to Tokyo. Target 22 USD, production within 17 days.",
+      "expected": [
+        120,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "actual": [
+        120,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "passed": true,
+      "ms": 0.39,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 275 grey wool rugs 160 x 230 cm, CIF Hamburg. Target USD 22 per rug, production within 17 days.",
+      "expected": [
+        275,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        275,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.39,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 275 grey wool rugs 160 x 230 cm, CIF Tokyo. Target $22 each, production within 17 days.",
+      "expected": [
+        275,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        275,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.23,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 275 grey wool rugs 160 x 230 cm, CIF Los Angeles. Target USD 22.00, production within 17 days.",
+      "expected": [
+        275,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        275,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.25,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 275 grey wool rugs 160 x 230 cm, FOB Shanghai, ship to Tokyo. Target 22 USD, production within 17 days.",
+      "expected": [
+        275,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "actual": [
+        275,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "passed": true,
+      "ms": 0.28,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 500 grey wool rugs 160 x 230 cm, CIF Hamburg. Target USD 22 per rug, production within 17 days.",
+      "expected": [
+        500,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        500,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.26,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 500 grey wool rugs 160 x 230 cm, CIF Tokyo. Target $22 each, production within 17 days.",
+      "expected": [
+        500,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        500,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.25,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 500 grey wool rugs 160 x 230 cm, CIF Los Angeles. Target USD 22.00, production within 17 days.",
+      "expected": [
+        500,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        500,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.42,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 500 grey wool rugs 160 x 230 cm, FOB Shanghai, ship to Tokyo. Target 22 USD, production within 17 days.",
+      "expected": [
+        500,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "actual": [
+        500,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "passed": true,
+      "ms": 0.49,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 1010 grey wool rugs 160 x 230 cm, CIF Hamburg. Target USD 22 per rug, production within 17 days.",
+      "expected": [
+        1010,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        1010,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.48,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 1010 grey wool rugs 160 x 230 cm, CIF Tokyo. Target $22 each, production within 17 days.",
+      "expected": [
+        1010,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        1010,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.38,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 1010 grey wool rugs 160 x 230 cm, CIF Los Angeles. Target USD 22.00, production within 17 days.",
+      "expected": [
+        1010,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        1010,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.41,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 1010 grey wool rugs 160 x 230 cm, FOB Shanghai, ship to Tokyo. Target 22 USD, production within 17 days.",
+      "expected": [
+        1010,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "actual": [
+        1010,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "passed": true,
+      "ms": 0.43,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 2000 grey wool rugs 160 x 230 cm, CIF Hamburg. Target USD 22 per rug, production within 17 days.",
+      "expected": [
+        2000,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        2000,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.43,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 2000 grey wool rugs 160 x 230 cm, CIF Tokyo. Target $22 each, production within 17 days.",
+      "expected": [
+        2000,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        2000,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.44,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 2000 grey wool rugs 160 x 230 cm, CIF Los Angeles. Target USD 22.00, production within 17 days.",
+      "expected": [
+        2000,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        2000,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.47,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 2000 grey wool rugs 160 x 230 cm, FOB Shanghai, ship to Tokyo. Target 22 USD, production within 17 days.",
+      "expected": [
+        2000,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "actual": [
+        2000,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "passed": true,
+      "ms": 0.43,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-01",
+      "expected": "DEMO-01",
+      "actual": "DEMO-01",
+      "passed": true,
+      "ms": 15.27,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-02",
+      "expected": "DEMO-02",
+      "actual": "DEMO-02",
+      "passed": true,
+      "ms": 10.13,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-03",
+      "expected": "DEMO-03",
+      "actual": "DEMO-03",
+      "passed": true,
+      "ms": 10.06,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-04",
+      "expected": "DEMO-04",
+      "actual": "DEMO-04",
+      "passed": true,
+      "ms": 11.55,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-05",
+      "expected": "DEMO-05",
+      "actual": "DEMO-05",
+      "passed": true,
+      "ms": 9.24,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-06",
+      "expected": "DEMO-06",
+      "actual": "DEMO-06",
+      "passed": true,
+      "ms": 9.64,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-07",
+      "expected": "DEMO-07",
+      "actual": "DEMO-07",
+      "passed": true,
+      "ms": 8.23,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-08",
+      "expected": "DEMO-08",
+      "actual": "DEMO-08",
+      "passed": true,
+      "ms": 9.86,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-09",
+      "expected": "DEMO-09",
+      "actual": "DEMO-09",
+      "passed": true,
+      "ms": 9.47,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-10",
+      "expected": "DEMO-10",
+      "actual": "DEMO-10",
+      "passed": true,
+      "ms": 8.25,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-11",
+      "expected": "DEMO-11",
+      "actual": "DEMO-11",
+      "passed": true,
+      "ms": 8.03,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-12",
+      "expected": "DEMO-12",
+      "actual": "DEMO-12",
+      "passed": true,
+      "ms": 8.1,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-13",
+      "expected": "DEMO-13",
+      "actual": "DEMO-13",
+      "passed": true,
+      "ms": 8.49,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-14",
+      "expected": "DEMO-14",
+      "actual": "DEMO-14",
+      "passed": true,
+      "ms": 8.9,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-15",
+      "expected": "DEMO-15",
+      "actual": "DEMO-15",
+      "passed": true,
+      "ms": 11.71,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-16",
+      "expected": "DEMO-16",
+      "actual": "DEMO-16",
+      "passed": true,
+      "ms": 11.62,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-17",
+      "expected": "DEMO-17",
+      "actual": "DEMO-17",
+      "passed": true,
+      "ms": 9.85,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-18",
+      "expected": "DEMO-18",
+      "actual": "DEMO-18",
+      "passed": true,
+      "ms": 8.5,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-19",
+      "expected": "DEMO-19",
+      "actual": "DEMO-19",
+      "passed": true,
+      "ms": 9.29,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-20",
+      "expected": "DEMO-20",
+      "actual": "DEMO-20",
+      "passed": true,
+      "ms": 8.09,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 羊毛和涤纶区别",
+      "expected": "M01",
+      "actual": [
+        "M01"
+      ],
+      "passed": true,
+      "ms": 10.87,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 色卡",
+      "expected": "M02",
+      "actual": [
+        "M02"
+      ],
+      "passed": true,
+      "ms": 7.11,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 试单",
+      "expected": "P01",
+      "actual": [
+        "P01"
+      ],
+      "passed": true,
+      "ms": 6.75,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 交期",
+      "expected": "P02",
+      "actual": [
+        "P02"
+      ],
+      "passed": true,
+      "ms": 6.22,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 报价有效期",
+      "expected": "P03",
+      "actual": [
+        "P03"
+      ],
+      "passed": true,
+      "ms": 7.95,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 阶梯折扣",
+      "expected": "P04",
+      "actual": [
+        "P04"
+      ],
+      "passed": true,
+      "ms": 9.72,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 破损",
+      "expected": "P05",
+      "actual": [
+        "P05"
+      ],
+      "passed": true,
+      "ms": 5.01,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 FOB",
+      "expected": "P06",
+      "actual": [
+        "P06"
+      ],
+      "passed": true,
+      "ms": 12.14,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 swatch",
+      "expected": "M02",
+      "actual": [
+        "M02"
+      ],
+      "passed": true,
+      "ms": 9.03,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 volume discount",
+      "expected": "P04",
+      "actual": [
+        "P04"
+      ],
+      "passed": true,
+      "ms": 8.29,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 refund",
+      "expected": "P05",
+      "actual": [
+        "P05"
+      ],
+      "passed": true,
+      "ms": 12.74,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 CIF",
+      "expected": "P06",
+      "actual": [
+        "P06"
+      ],
+      "passed": true,
+      "ms": 11.4,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 毛利率",
+      "expected": "P04",
+      "actual": [
+        "P04"
+      ],
+      "passed": true,
+      "ms": 10.86,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 试单起订量",
+      "expected": "P01",
+      "actual": [
+        "P01"
+      ],
+      "passed": true,
+      "ms": 11.28,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查文档 DEMO-01 Oak Mills 的交期",
+      "expected": "Oak Mills",
+      "actual": [
+        "Oak Mills"
+      ],
+      "passed": true,
+      "ms": 8.32,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查文档 DEMO-01 Oak Mills 的报价",
+      "expected": "Oak Mills",
+      "actual": [
+        "Oak Mills"
+      ],
+      "passed": true,
+      "ms": 4.25,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查文档 DEMO-01 Lake Textiles 的交期",
+      "expected": "Lake Textiles",
+      "actual": [
+        "Lake Textiles"
+      ],
+      "passed": true,
+      "ms": 4.04,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查文档 DEMO-01 Lake Textiles 的报价",
+      "expected": "Lake Textiles",
+      "actual": [
+        "Lake Textiles"
+      ],
+      "passed": true,
+      "ms": 2.62,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查文档 DEMO-01 Cedar Loom 的交期",
+      "expected": "Cedar Loom",
+      "actual": [
+        "Cedar Loom"
+      ],
+      "passed": true,
+      "ms": 2.23,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查文档 DEMO-01 Cedar Loom 的报价",
+      "expected": "Cedar Loom",
+      "actual": [
+        "Cedar Loom"
+      ],
+      "passed": true,
+      "ms": 3.29,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Northwind 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 14.34,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Northwind 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 14.75,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 ZZZZZ 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 22.47,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 ZZZZZ 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 21.18,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Oak Mill 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 21.49,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Oak Mill 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 25.64,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Cedar Mill 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 17.06,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Cedar Mill 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 15.29,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Lake Fabrics 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 12.18,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Lake Fabrics 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 16.72,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Orion 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 16.11,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Orion 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 17.68,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Elm Textiles 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 22.47,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Elm Textiles 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 17.3,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Meadow 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 11.97,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Meadow 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 12.95,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Sun Works 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 9.87,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Sun Works 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 11.07,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Nova 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 9.64,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Nova 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 19.26,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 500 张，20 天生产，毛利率 20%，最低成本",
+      "expected": "10750.00",
+      "actual": "10750.00",
+      "passed": true,
+      "ms": 1188.77,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 500 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "11470.00",
+      "actual": "11470.00",
+      "passed": true,
+      "ms": 964.19,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 500 张，DEMO-02 300 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "22054.00",
+      "actual": "22054.00",
+      "passed": true,
+      "ms": 985.1,
+      "tokens": 93,
+      "fallback": false
+    },
+    {
+      "group": "条件拦截",
+      "text": "DEMO-01 500 张，5 天生产",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 848.36,
+      "tokens": 72,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 550 张，20 天生产，毛利率 20%，最低成本",
+      "expected": "11825.00",
+      "actual": "11825.00",
+      "passed": true,
+      "ms": 904.71,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 550 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "12617.00",
+      "actual": "12617.00",
+      "passed": true,
+      "ms": 863.81,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 550 张，DEMO-02 300 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "23201.00",
+      "actual": "23201.00",
+      "passed": true,
+      "ms": 910.92,
+      "tokens": 93,
+      "fallback": false
+    },
+    {
+      "group": "条件拦截",
+      "text": "DEMO-01 550 张，5 天生产",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 732.96,
+      "tokens": 72,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 600 张，20 天生产，毛利率 20%，最低成本",
+      "expected": "12900.00",
+      "actual": "12900.00",
+      "passed": true,
+      "ms": 833.84,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 600 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "13764.00",
+      "actual": "13764.00",
+      "passed": true,
+      "ms": 733.63,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 600 张，DEMO-02 300 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "24348.00",
+      "actual": "24348.00",
+      "passed": true,
+      "ms": 847.37,
+      "tokens": 93,
+      "fallback": false
+    },
+    {
+      "group": "条件拦截",
+      "text": "DEMO-01 600 张，5 天生产",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 696.07,
+      "tokens": 72,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 750 张，20 天生产，毛利率 20%，最低成本",
+      "expected": "16125.00",
+      "actual": "16125.00",
+      "passed": true,
+      "ms": 794.04,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 750 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "17205.00",
+      "actual": "17205.00",
+      "passed": true,
+      "ms": 736.66,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 750 张，DEMO-02 300 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "27789.00",
+      "actual": "27789.00",
+      "passed": true,
+      "ms": 802.27,
+      "tokens": 93,
+      "fallback": false
+    },
+    {
+      "group": "条件拦截",
+      "text": "DEMO-01 750 张，5 天生产",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 682.8,
+      "tokens": 72,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 900 张，20 天生产，毛利率 20%，最低成本",
+      "expected": "19350.00",
+      "actual": "19350.00",
+      "passed": true,
+      "ms": 803.64,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 900 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "20646.00",
+      "actual": "20646.00",
+      "passed": true,
+      "ms": 707.9,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 900 张，DEMO-02 300 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "31230.00",
+      "actual": "31230.00",
+      "passed": true,
+      "ms": 827.74,
+      "tokens": 93,
+      "fallback": false
+    },
+    {
+      "group": "条件拦截",
+      "text": "DEMO-01 900 张，5 天生产",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 686.8,
+      "tokens": 72,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 100 张，优先最快生产",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 747.85,
+      "tokens": 71,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 100 张，生产最快，5 天内到港，CIF Tokyo",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 888.68,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 200 张，优先最快生产",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 789.13,
+      "tokens": 72,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 200 张，生产最快，5 天内到港，CIF Tokyo",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 748.55,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 300 张，优先最快生产",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 887.69,
+      "tokens": 72,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 300 张，生产最快，5 天内到港，CIF Tokyo",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 838.29,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 400 张，优先最快生产",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 864.83,
+      "tokens": 72,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 400 张，生产最快，5 天内到港，CIF Tokyo",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 841.09,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 500 张，优先最快生产",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 972.45,
+      "tokens": 72,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 500 张，生产最快，5 天内到港，CIF Tokyo",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 964.96,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "采购 500 张米色涤纶地毯，160×230cm，20 天内生产完成，发往洛杉矶，目标毛利率 25%，最低成本",
+      "expected": "13600.00",
+      "actual": "13600.00",
+      "passed": true,
+      "ms": 1253.46,
+      "tokens": 98,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "Please quote 500 beige polyester rugs 160x230 cm, CIF Los Angeles. Production within 20 days. Our target is USD 25 per rug. Lowest cost.",
+      "expected": "13600.00",
+      "actual": "13600.00",
+      "passed": true,
+      "ms": 3720.91,
+      "tokens": 101,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 500 张，DEMO-02 300 张，CIF Los Angeles，20 天内生产，毛利率25%，最低成本",
+      "expected": "25345.00",
+      "actual": "25345.00",
+      "passed": true,
+      "ms": 1727.14,
+      "tokens": 98,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 500 张，20 天内生产，仅用已核实的 PDF 报价",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 1330.07,
+      "tokens": 84,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 500 张，发往洛杉矶，含运费，22 天内到港，最低成本",
+      "expected": "18070.00",
+      "actual": "18070.00",
+      "passed": true,
+      "ms": 1762.76,
+      "tokens": 85,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 500 张，CIF Los Angeles，22 天内到港",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 1855.84,
+      "tokens": 80,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 80 张，DEMO-02 500 张，合并报价",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 1566.55,
+      "tokens": 81,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "Please quote DEMO-02 500 units and DEMO-09, same shipment.",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 15.27,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 500 张，含税送到东京",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 14.64,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 500 张，20 天生产，最低成本，客户目标价 USD 30 per rug",
+      "expected": "15000.00",
+      "actual": "15000.00",
+      "passed": true,
+      "ms": 1630.17,
+      "tokens": 86,
+      "fallback": false
+    }
+  ]
+}

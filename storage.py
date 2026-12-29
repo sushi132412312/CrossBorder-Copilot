@@ -42,6 +42,8 @@ def init():
                 created TEXT DEFAULT (datetime('now','localtime')));
             CREATE INDEX IF NOT EXISTS thread_turns ON turns(thread, id);
             CREATE TABLE IF NOT EXISTS quotes(id INTEGER PRIMARY KEY, data TEXT, created TEXT, expiry TEXT);
+            CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY, data TEXT NOT NULL,
+                created TEXT DEFAULT (datetime('now','localtime')),confirmed TEXT);
         """)
         db.executemany(
             "INSERT OR IGNORE INTO products VALUES(?,?)",

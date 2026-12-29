@@ -61,6 +61,7 @@ def parse_rules(message):
         fields["size"] = {"width_cm": int(w), "length_cm": int(h)}
     # Remove dimensions before identifying the requested order quantity.
     rest = re.sub(r"\d+\s*(?:cm|厘米)?\s*[x×*]\s*\d+\s*(?:cm|厘米)?", " ", text)
+    rest = re.sub(r"(?:usd|\$|eur|€|cny|¥)\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:per\s+(?:rug|piece|unit|carpet)\b|美元|美金)", " ", rest)
     amounts = re.findall(r"(?<![\d.,])(-?\d+(?:[.,]\d+)?)\s*(?:张|件|块|条|pcs?\b|units?\b|pieces?\b|(?:[a-z-]+\s+){0,4}(?:rugs?|carpets?)\b)", rest)
     amounts += re.findall(r"(?:数量|quantity|qty|采购|订购|order)\s*[:：]?\s*(-?\d+(?:[.,]\d+)?)", rest)
     if amounts:
