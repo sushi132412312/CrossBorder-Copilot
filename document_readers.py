@@ -202,7 +202,7 @@ def quote_rows(text):
         yield row
 
 
-def ocr_rows(text, kind, location):
+def ocr_rows(text, kind, location, low=None):
     location += " · OCR"
     if not text.strip():
         return [dict(location=location, errors=["OCR 未识别到清晰文字"])]
@@ -217,7 +217,7 @@ def ocr_rows(text, kind, location):
     if len(items) > 150:
         raise ValueError("提取超过 150 条，请拆分。")
     return [
-        dict(r, ocr=True, location=location + f" · {i + 1}")
+        dict(r, ocr=True, uncertain=low or [], location=location + f" · {i + 1}")
         for i, r in enumerate(items)
     ]
 
@@ -245,7 +245,8 @@ def pdf(blob, kind):
             scanned += 1
             if scanned > 5:
                 raise ValueError("单次最多识别 5 页扫描件，请拆分 PDF。")
-            rows.extend(ocr_rows(scan(blob, n - 1), kind, location))
+            raw, low = scan(blob, n - 1, review=True)
+            rows.extend(ocr_rows(raw, kind, location, low))
         elif kind == "offers":
             parsed = list(quote_rows(text))
             if all(row["errors"] for row in parsed) and "sku" in text.lower():

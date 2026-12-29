@@ -1,10 +1,25 @@
-# CrossBorder Copilot 3.4.0
+# CrossBorder Copilot 3.5.0
 
 A local B2B workspace for sourcing rugs, negotiating prices and following up with buyers. The Chinese UI supports bilingual inquiries, local Qwen inference, cited handbook search and deterministic pricing. VERALOOM, all 30 products, five suppliers, 200 starter accounts and 1,000 historical sales are synthetic. No email, order or payment is sent.
 
-## Try version 3.4
+## Try version 3.5
 
-Start with [Run locally](#run-locally). When upgrading from 3.3, reinstall [requirements.txt](requirements.txt) and restart the server. SQLite gains a table for local product photos. Previously confirmed tasks remain available. Run any unconfirmed 3.3 drafts again to apply the new checks.
+Start with [Run locally](#run-locally). Upgrading from 3.4 requires reinstalling [requirements.txt](requirements.txt) for Pydantic and restarting the server. The additive migration registers existing procurement tasks as separate V1 records. Previously confirmed PDFs remain available. Rerun unconfirmed legacy previews to apply the current rules.
+
+![Cost, speed and balanced plans for the same 500-rug request](procurement-preview.png)
+
+1. Open **采购任务 → 预算内最快** and select **仅演示工厂**. For 500 DEMO-01 rugs at a 25% margin and a USD 24 ceiling, the 10-day proposal at USD 25.27 is ineligible. The cheapest proposal takes 18 days at USD 22.94. The fastest feasible proposal takes **15 days at USD 23.52**. Raising the limit to USD 25.30 and selecting 均衡优先 reproduces the three choices above.
+2. Try **试算条件**. Change a price ceiling, margin or production window to compare results without adding a revision. Choose **生成新版本** to keep a change. **继续议价** accepts a short amendment such as `数量改为 800 张，其他条件不变`. For multiple products, name the SKU, e.g. `DEMO-02 改为 300 张`. Edit the full request for more complex replacements. Verify conditions and evidence before confirmation.
+3. Confirm the quotation and use **关联客户**. Revisions inherit the customer. **版本记录** shows quantities, requests, totals and confirmation state. A new draft leaves the previous confirmed version active. A newly confirmed revision supersedes it. Only the latest revision can be edited or confirmed. Select **新建独立任务** to start over.
+4. In **客户管理**, use the stage cards to filter the follow-up list. Open the customer's VT quote and choose **记录模拟成交**. Confirmation locks the family and records a single order with separate SKU lines. The dashboard counts one order and the product report reconciles the line quantities, revenue and cost. No external action is performed.
+
+### How a decision is made
+
+- The optional model returns a schema-constrained reading with a priority, first SKU, quantity, caps, supplier, exclusion and transport. Candidate values come from input spans. Pydantic validates the response. Only fields supported by the text and checked rules appear as verified. Missing fields can still be supplied by the rules. Disagreements are discarded and require explicit review. The model never sets prices. The trace shows retries, token counts and latency.
+- The planner filters suppliers by source, approval, MOQ, production deadline, exclusions, common factory and transport. For the selected shipping mode, it searches possible production deadlines. A dynamic program keeps non-dominated cost and sales totals for each relevant set of suppliers, applying per-unit and order caps. The balanced choice minimizes squared distance to the lowest cost and shortest production time, using equal weights after min-max scaling. Identical strategies can select the same plan.
+- The search covers up to eight distinct SKUs with one supplier per SKU and shared shipping. It preserves the existing ocean-first policy for flexible freight. Excessive search states, ambiguous changes or infeasible requests require clarification. Supported examples include `最多两家供应商`, `松原地毯除外`, `不需要同厂` and `每张别超过25美元`. A strict upper bound excludes equality. Natural language coverage remains limited, so check the complete request before confirming.
+
+### Image search and document review
 
 ![A reference image and five simulated rug matches after importing the sample catalog](vision-preview.png)
 
@@ -13,9 +28,9 @@ Start with [Run locally](#run-locally). When upgrading from 3.3, reinstall [requ
 3. Try **同厂采购**. For 500 DEMO-01 and 150 DEMO-02 rugs within 20 production days, the lowest common supplier is 禾川织造 at **USD 12,870** in goods cost. The cheaper split of USD 12,650 fails the common-supplier requirement. Review the cost and speed alternatives before confirming.
 4. In **文档中心**, upload a screenshot under **询盘邮件 → 识别截图**, verify the editable text and extract the inquiry. Import a scanned quotation under **供应商报价**. OCR rows start unchecked. Verify each against the original, then complete the separate supplier approval step.
 
-**Scope of checks.** Put each condition in its own comma-separated clause. Examples include `最高单价 USD 27.20`, `总预算 USD 13,600`, `指定供应商 Oak Mills`, `排除松原地毯`, `same supplier` and `只能海运`. The parser recognizes specific Chinese and English patterns. Check the extracted conditions against the request, especially after OCR. The planner compares cost-first and speed-first proposals, deduplicates identical choices and validates the selected snapshot again on confirmation. It does not exhaustively optimize every possible allocation. Rates and factory data are simulated.
+**Scope of checks.** Put each condition in its own comma-separated clause. Examples include `最高单价 USD 27.20`, `总预算 USD 13,600`, `指定供应商 Oak Mills`, `排除松原地毯`, `same supplier` and `只能海运`. The parser recognizes specific Chinese and English patterns. Check the extracted conditions against the request, especially after OCR. The planner compares three strategies and validates the selected snapshot again on confirmation. It does not exhaustively optimize every possible allocation. Rates and factory data are simulated.
 
-**How image search works.** OpenCV compares Lab color, spatial layout and gradient orientations, then returns up to five results within the recognized catalog filters. Scores are relative similarities. The app cannot infer material or actual dimensions from pixels. For best results, use a tightly cropped front view. Query images are processed locally. The sample screenshot includes products imported from the bundled spreadsheet.
+**How image search works.** OpenCV compares Lab color, spatial layout and gradient orientations, then returns up to five results within the recognized catalog filters. Scores are relative similarities. Blank images and matches below an experimental score of 30 are rejected. OCR review highlights text fragments scoring below 0.90. The app cannot infer material or actual dimensions from pixels. For best results, use a tightly cropped front view. Query images are processed locally. The sample screenshot includes products imported from the bundled spreadsheet.
 
 ### Combined procurement quotes
 
@@ -23,7 +38,7 @@ Start with [Run locally](#run-locally). When upgrading from 3.3, reinstall [requ
 
 1. Choose **多款合并报价 → 执行采购任务**. The default example requests 500 DEMO-01 rugs and 300 DEMO-02 rugs, with a 20-day production limit and a 25% target gross margin, CIF Los Angeles.
 2. Expand the candidates to check unit costs and exclusion reasons. With seed costs, the goods cost USD 16,538. Packing adds USD 400, origin handling USD 100, freight USD 1,920 and insurance USD 50. The total cost is **USD 19,008**. Per-rug sales prices of USD 27.05 and USD 39.40 produce a combined quote of **USD 25,345** and gross profit of **USD 6,337**.
-3. Review the English draft. **确认报价并生成 PDF** recalculates the quotation in a transaction, checks the stored preview and enables a buyer PDF. Find the immutable copy under **报价记录**. Task quotations use VT numbers and stay outside the single-product CRM and sales ledger.
+3. Review the English draft. **确认报价并生成 PDF** recalculates the quotation in a transaction, checks the stored preview and enables a buyer PDF. Find the immutable copy under **报价记录**. VT quotations can now be linked to a customer and recorded as a simulated sale.
 4. Try **按时到港**. If the customer allows any freight-inclusive method, the workflow checks ocean first and can try air when ocean misses the deadline. Explicit CIF requests stay on ocean. Missing data or infeasible items stop the entire quote for clarification.
 
 ### Approved supplier prices
@@ -144,10 +159,15 @@ flowchart TD
     Imports --> Offers[Preliminary supplier comparison]
     Offers --> ReviewPrice[Manual verification and expiry check]
     ReviewPrice --> Task[Procurement plan and ranked sources]
-    API --> Task
+    API --> Reading[Structured reading and evidence checks]
+    Reading --> Task
+    Task --> Revision[SQLite revision history]
+    Revision --> Task
     Task --> Limits[Supplier and transport restrictions]
     Limits --> Batch[Freight, margin and budget checks]
-    Batch --> Recheck[Review draft and revalidate snapshot]
+    Batch --> Frontier[Cost and production time frontier]
+    Frontier --> Recheck[Review draft and revalidate snapshot]
+    Recheck --> CRM
     Recheck --> PDF
     API --> State[SQLite thread and structured state]
     State --> Router[Qwen action choice with explicit intent checks]
@@ -179,7 +199,8 @@ flowchart TD
 | `sourcing.py`, `tasks.js`, `tasks.css` | Bounded tool execution, streamed trace, comparison, consolidated pricing, review and history. |
 | `limits.py` | Extract hard conditions and check suppliers, route, price and total before confirmation. |
 | `vision.py`, `vision.js`, `vision.css` | Synthetic gallery, image similarity, local photo management and OCR. |
-| `evaluate_v34.py`, `data/benchmark34.json` | Reuse the original 120 cases and report new coverage separately against the frozen 3.3 baseline. |
+| `negotiation.py`, `workflow.py`, `workflow.js` | Typed extraction, grounded fields, incremental changes, customer ownership and order accounting. |
+| `evaluate_v35.py`, `data/benchmark35.json` | Reuse the 221 previous cases and measure budget enforcement, ranking and missing fields on new examples. |
 | `agent.py`, `copilot.py` | Constrained action selection, field extraction, conflict checks, follow-ups and trace. Each failed model stage can retry once before falling back to rules. |
 | `document_readers.py`, `documents.py`, `documents.js` | Local parsing, preview, selective import, source tracking, inquiry extraction and comparison. |
 | `knowledge.py`, `data/knowledge.md` | Eight handbook sections plus imports. Normalized ONNX embeddings, keyword boosts and exact SKU matches return up to three candidates. Qwen can select a handbook passage or abstain. |
@@ -202,14 +223,16 @@ The effective MOQ is the larger of the product and factory thresholds. Apply the
 
 ### Sales metrics
 
-On the first V3 launch, the app adds CRM and sales tables alongside existing conversations and quotes. It seeds ten markets across the last twelve calendar months once. Historical sales are independent of current opportunities. Editing a customer stage or saving a quote never creates a sale. A confirmed simulated win uses the saved price and cost, with one sale per quotation ID.
+On the first V3 launch, the app adds CRM and sales tables alongside existing conversations and quotes. It seeds ten markets across the last twelve calendar months once. Historical sales are independent of current opportunities. Editing a customer stage or saving a quote never creates a sale. A confirmed simulated win uses the saved price and cost, with one sale per single-product quote or VT revision family.
 
 Reports cover 1, 3, 6 or 12 calendar months including the partial current month. Gross margin is total gross profit divided by total revenue. Rankings show up to ten rows. The low-margin report ranks products below 25% gross margin by revenue. The repeat-buyer report includes customers with at least two purchases in the period. It adds three 1–5 scores for recency, frequency and monetary value (RFM), then uses revenue to break ties. This heuristic helps prioritize follow-up. It does not predict conversions.
 
 ### API
 
 - `GET /api/photos/DEMO-01` returns the current JPEG. `POST /api/vision/search` accepts an optional `query` and an optional raw base64 `content` string. An empty object lists the gallery. `POST /api/vision/bind` accepts `sku` with `content` or `restore: true`. `POST /api/vision/ocr` takes `content` and returns editable text.
-- `GET /api/benchmark/v33` returns the frozen baseline.
+- `GET /api/benchmark/v34` and `GET /api/benchmark/v33` return the previous measurements.
+- To amend task 5 send `{"parent":5,"amend":true,"message":"数量改为 800 张"}` to `POST /api/tasks`. Pass `parent` with a full replacement message and omit `amend` to save an edited request. The response includes the version history in `flow`. Use `POST /api/tasks/simulate` with `parent` and `message` for a read-only calculation.
+- `POST /api/tasks/link` and `POST /api/tasks/win` take integer `task` and `client` IDs. Only the active confirmed version can be linked or won. When model fields were discarded, `POST /api/tasks/confirm` requires `reviewed: true` after operator review.
 
 - `GET /api/offers` lists imported offers and review events. `POST /api/offers/review` takes an evidence ID, current revision, status (approved or disabled), review note and expiry for approval.
 - `POST /api/tasks` accepts `{"message":"DEMO-01 500 张，DEMO-02 300 张，生产 20 天","source":"all","use_model":false}`. Source options are `all`, `verified` and `catalog`. Read newline-delimited JSON for individual tool events followed by the result.
@@ -240,15 +263,26 @@ python evaluate_v31.py
 python evaluate_v31.py --local
 python evaluate_v33.py
 python evaluate_v33.py --local
+python evaluate_v35.py
+python evaluate_v35.py --local
 python evaluate_v34.py
 python evaluate_v34.py --local
 ```
 
-All **114 regression tests** passed locally. Edge checks covered image search, text filtering, quantity handoff, over-budget blocking, same-supplier confirmation, PDF download, screenshot OCR, the assessment panel and 390-pixel layouts.
+All **158 regression tests** passed locally. They include a brute-force cross-check on 12 three-SKU scenarios, stale revisions, duplicate wins, simultaneous writes, ledger reconciliation, OCR, and blank image rejection. Edge checks covered trial calculations, model suggestions, human review, quantity amendments, linking and simulating a sale, the assessment panel and 390-pixel layouts. [GitHub Actions](.github/workflows/checks.yml) runs dependency checks, JavaScript syntax checks, tests and the rules benchmark without model weights.
 
-Open **评测中心** to inspect the [3.4 measurements](data/benchmark34.json) and the [3.3 baseline](data/benchmark.json). Both the rules configuration and the local Qwen + MiniLM configuration passed **221/221** synthetic cases. The original 120 prompts and expected results are unchanged. The 101 additions cover 48 procurement constraints, 10 supplier retrieval questions, 12 [separately authored cases](tests/fixtures/v34_holdout.json), 30 resized and recompressed swatches checked at rank five, and one rasterized sample quote checked on five fields.
+Both the rules and local Qwen + MiniLM configurations passed **321/321** synthetic cases. Inspect [the current measurements](data/benchmark35.json), [the 3.4 baseline](data/benchmark34.json) and the [separately written examples](tests/fixtures/v35_holdout.json). The first 221 prompts have unchanged expectations. The 100 additions exercise budget phrases, exclusions, supplier limits, time preference and independently phrased requests.
 
-In the recorded local run, 38 of the original tasks reached Qwen for ranking advice (3,112 reported tokens, zero fallbacks). Added cases exercise deterministic checks, retrieval, vision and OCR. Mean latency was 221.73 ms and nearest-rank P95 was 1,024.23 ms across this mixed workload, excluding server startup. These are synthetic development checks. They cannot measure real photo accuracy, generalization to unseen buyers or the independent contribution of Qwen. Run `python evaluate_v34.py --local --write` to refresh the bundled 3.4 results.
+| Diagnostic | Measured outcome |
+| --- | --- |
+| Expected blocks that incorrectly produced a quote | 0 of 44 |
+| Missing keys on separate extraction probes | 0 of 16 |
+| Fastest feasible supplier under a unit cap | 20 of 20 |
+| Reconstructed cheapest-or-fastest baseline on those same cases | 12 of 20 |
+
+The baseline chooses E when affordable and C otherwise for this one seed scenario. It is a controlled comparison with fixed factory prices. The recorded local run used 8,588 tokens across 47 cases with model usage and zero fallbacks. Mixed-workload mean latency was 657.50 ms and nearest-rank P95 was 4,164.76 ms, excluding model startup. Rules handle many cases in both runs. These results measure the whole system on synthetic cases and cannot establish independent model accuracy, performance on real buyer photos or production reliability. Use `python evaluate_v35.py --local --write` to refresh the current report.
+
+Open **评测中心** to compare the shared prompts and inspect new cases separately.
 
 Earlier coverage includes price boundaries, snapshot immutability, customer PDF checks, negotiation, ledger reconciliation, simultaneous wins and reporting. The catalog grid covered 2,520 product, quantity and deadline combinations. It checked 17,516 eligible prices at four margins and 8,221 ineligible supplier selections.
 

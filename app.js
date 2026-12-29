@@ -310,6 +310,9 @@ async function send(text, extra = {}) {
     !extra.action &&
     !/查文档|查资料|知识库/.test(text) &&
     (new Set(text.toUpperCase().match(/[A-Z]+-\d+/g)).size > 1 ||
+      /别超|低于\s*(?:usd|\$|\d)|除外|不选|不要(?:选|用|由)?(?:松原|禾川|澜庭|南岸|宜锦)|均衡优先|交期优先|at most \d+ suppliers/i.test(
+        text,
+      ) ||
       /已核实|批量报价|采购任务|同厂|同一.{0,2}(?:供应商|厂家|工厂)|(?:只|仅|禁止|不得|必须).{0,5}(?:海运|空运)|仅限|指定|排除|必须由|只允许|最高单价|上限|预算|不(?:得|能)?超过|最多|(?:美元|美金)\s*以内|budget|same (?:supplier|factory)|no air|sea only|exclude|maximum|must use|only use/i.test(
         text,
       ))

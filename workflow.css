@@ -1,0 +1,103 @@
+.decisionCards,
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.option35,
+.pipeline button {
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #dee7e4;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  align-content: start;
+  justify-content: stretch;
+  font-size: 13px;
+}
+.option35 b,
+.pipeline b {
+  font-size: 22px;
+  letter-spacing: -0.6px;
+  font-variant-numeric: tabular-nums;
+}
+.option35.selected,
+.pipeline .selected {
+  background: linear-gradient(125deg, #e2f6ee, #f4fcf9);
+  color: var(--green);
+  border-color: #72bcaa;
+}
+.option35.blocked {
+  background: #fff8ec;
+  grid-column: 1/-1;
+}
+#decisionPanel {
+  border-top: 3px solid #218c77;
+}
+#decisionPanel input {
+  min-width: 0;
+}
+#deltaForm input {
+  flex: 1;
+  min-width: min(225px, 100%);
+}
+#reviewLimit {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+}
+#versionLabel {
+  font-size: 12px;
+  color: var(--green);
+}
+#simForm input,
+#simForm select {
+  width: 100%;
+}
+.pipeline {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-bottom: 16px;
+}
+.pipeline button {
+  white-space: normal;
+}
+.pipeline b {
+  color: var(--green);
+  font-size: 24px;
+}
+#people {
+  max-width: 100%;
+}
+#taskSteps details {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+#taskSteps .trace35 {
+  padding: 12px;
+  background: #f3f8f6;
+  border-radius: 10px;
+}
+@media (max-width: 1060px) {
+  .pipeline {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .decisionCards {
+    grid-template-columns: 1fr;
+  }
+  .option35 {
+    padding: 12px;
+    grid-template-columns: 1fr auto;
+  }
+  .pipeline {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .option35 b {
+    font-size: 18px;
+  }
+  #deltaForm input {
+    flex-basis: 100%;
+  }
+}

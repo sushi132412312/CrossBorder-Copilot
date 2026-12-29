@@ -33,6 +33,7 @@ def connect():
 def init():
     from crm import init as init_crm
     from documents import init as init_documents
+    import workflow
 
     with connect() as db:
         db.executescript("""
@@ -50,6 +51,7 @@ def init():
             "INSERT OR IGNORE INTO products VALUES(?,?)",
             [(p["sku"], encode(p)) for p in CATALOG["products"]],
         )
+        workflow.init(db)
         init_crm(db)
         init_documents(db)
 

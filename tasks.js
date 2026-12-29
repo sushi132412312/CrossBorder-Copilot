@@ -1,5 +1,6 @@
 "use strict";
 const taskSamples = [
+  ["预算内最快", "DEMO-01 500 张，20 天内生产，毛利率 25%，最高单价 USD 24，生产最快。"],
   [
     "多款合并报价",
     "DEMO-01 500 张，DEMO-02 300 张，20 天内生产，目标毛利率 25%，CIF Los Angeles，按最低成本报价。",
@@ -15,11 +16,12 @@ const batchDownload = (id) =>
 const taskLabel = (t) => (t.confirmed ? "已确认" : t.status === "ready" ? "待确认" : "待补充");
 const taskTag = (t) => badge(taskLabel(t), t.confirmed ? "" : t.status === "ready" ? "amber" : "grey");
 
-function taskPage(message = taskSamples[0][1], source = "all") {
+function taskPage(message = taskSamples[0][1], source = "all", openId = null) {
   $("page").innerHTML = `<div class="taskGrid">
  <div class="stack taskLeft">
  <section class="panel pad stack">
- <div class="row wrap"><h2>采购需求</h2><div class="push row wrap">${taskSamples.map(([label], i) => `<button data-sample="${i}">${label}</button>`).join("")}</div></div>
+ <div class="row wrap"><h2>采购需求</h2><span id="versionLabel"></span><button class="plain accent push" id="freshTask">＋ 新建独立任务</button></div>
+ <div class="row wrap">${taskSamples.map(([label], i) => `<button data-sample="${i}">${label}</button>`).join("")}</div>
  <textarea id="requestText" aria-label="采购需求" rows="3" maxlength="1500">${esc(message)}</textarea>
  <small>每款先写 SKU 再写数量，最多 8 款，共用生产期限与毛利率（默认 25%）。未指定运输方式的含运需求优先测算 CIF。</small>
  <div class="row wrap"><select id="taskSource" aria-label="比价范围"><option value="all">演示工厂 + 已核实报价</option><option value="verified">仅已核实报价</option><option value="catalog">仅演示工厂</option></select>${btn("审核报价", "nav", "documents", "plain accent")}<button id="runTask" class="primary push">${icon("ai")} 执行采购任务</button></div>
@@ -33,6 +35,16 @@ function taskPage(message = taskSamples[0][1], source = "all") {
     choice = $("taskSource"),
     history = $("historyTasks");
   choice.value = source;
+  let parent = null;
+  function setParent(t) {
+    parent = t?.flow?.latest === t?.id && t && !t.flow.won ? t.id : null;
+    $("versionLabel").textContent = parent ? "编辑后保存为 V" + (t.flow.version + 1) : "独立需求";
+    $("runTask").textContent = parent ? "保存新版本并测算" : "执行采购任务";
+  }
+  $("freshTask").onclick = () => {
+    taskPage("");
+    $("requestText").focus();
+  };
   const reset = () => {
     $("taskOutput").innerHTML = "";
     $("taskSteps").innerHTML =
@@ -46,7 +58,8 @@ function taskPage(message = taskSamples[0][1], source = "all") {
     (b) =>
       (b.onclick = () => {
         msg.value = taskSamples[b.dataset.sample][1];
-        choice.value = b.dataset.sample === "2" ? "verified" : "all";
+        choice.value = b.dataset.sample === "3" ? "verified" : "all";
+        setParent(null);
         reset();
       }),
   );
@@ -61,36 +74,23 @@ function taskPage(message = taskSamples[0][1], source = "all") {
     if (!run.isConnected) return;
     msg.value = t.message;
     choice.value = t.source;
+    setParent(t);
     traceTask(t.steps, t);
     $("taskOutput").innerHTML = t.sheet
       ? taskSheet(t)
       : `<div class="panel pad stack"><h2>还需要确认</h2><div>${esc(t.question)}</div><div><button id="fixTask">补充采购条件</button></div></div>`;
     if ($("fixTask")) $("fixTask").onclick = () => msg.focus();
-    const options = t.sheet?.alternatives || t.alternatives;
-    if (options?.length) {
-      const hard = t.sheet?.conditions?.limits || t.limits || {};
-      const tags = [
-        hard.unit_cap && "每张 ≤ " + money(hard.unit_cap),
-        hard.total_cap && "整单 ≤ " + money(hard.total_cap),
-        hard.supplier && "指定 " + hard.supplier,
-        hard.exclude && "排除 " + hard.exclude.join("、"),
-        hard.common && "同厂",
-        hard.transport && (hard.transport === "sea" ? "仅海运" : "仅空运"),
-      ].filter(Boolean);
-      $("taskOutput").insertAdjacentHTML(
-        "beforeend",
-        `<section class="panel pad stack"><div class="row wrap"><h2>采购方案对比</h2>${tags.map((v) => badge(v)).join("")}</div>
-      <div class="scroll"><table><thead><tr><th>策略</th><th>供应商</th><th>生产</th><th>最高单价</th><th>销售总额</th><th>核验</th></tr></thead><tbody>
-      ${options.map((o, i) => `<tr><td>${o.priority === "cost" ? "成本优先" : "交期优先"}</td><td>${esc(o.names.join("、"))}</td><td>${o.days} 天</td><td>${money(o.unit)}</td><td>${money(o.total)}</td><td>${o.reason ? badge([+o.unit_gap && "单价超 " + money(o.unit_gap), +o.total_gap && "整单超 " + money(o.total_gap)].filter(Boolean).join(" · ") || o.reason, "amber") : badge(options.findIndex((x) => !x.reason) === i ? "已选" : "可行")}</td></tr>`).join("")}
-      </tbody></table></div><small>按成本和交期分别测算，相同组合只显示一次。超预算方案仅供讨论，不能确认。</small></section>`,
-      );
-    }
+    mountWorkflow(t, loadVersion, (change) => execute({ parent: t.id, amend: true, message: change }));
     const confirm = $("confirmTask");
     if (confirm)
       confirm.onclick = async () => {
         confirm.disabled = true;
         try {
-          const updated = await api("/api/tasks/confirm", { id: t.id });
+          const updated = await api("/api/tasks/confirm", {
+            id: t.id,
+            reviewed: $("reviewLimit")?.checked === true,
+          });
+          await refresh();
           if (run.isConnected && confirm.isConnected) {
             display(updated);
             reload();
@@ -101,8 +101,8 @@ function taskPage(message = taskSamples[0][1], source = "all") {
         }
       };
   };
-  history.onclick = async (e) => {
-    const id = e.target.closest("[data-task]")?.dataset.task;
+  history.onclick = (e) => loadVersion(e.target.closest("[data-task]")?.dataset.task);
+  async function loadVersion(id) {
     if (!id) return;
     const now = ++serial;
     try {
@@ -114,10 +114,14 @@ function taskPage(message = taskSamples[0][1], source = "all") {
     } catch (err) {
       notify(err.message);
     }
-  };
-  run.onclick = async () => {
+  }
+  if (openId) loadVersion(openId);
+  run.onclick = () => execute({ parent });
+  async function execute(extra) {
     ++serial;
-    reset();
+    if (!extra.amend) reset();
+    const previous = $("taskOutput");
+    previous.inert = true;
     lock(true);
     try {
       const res = await fetch("/api/tasks", {
@@ -127,6 +131,7 @@ function taskPage(message = taskSamples[0][1], source = "all") {
           message: msg.value,
           source: choice.value,
           use_model: $("mode").value === "model",
+          ...extra,
         }),
       });
       if (!res.ok) throw Error((await res.json()).error);
@@ -156,11 +161,12 @@ function taskPage(message = taskSamples[0][1], source = "all") {
       reload();
     } catch (err) {
       notify(err.message);
-      if (run.isConnected) reset();
+      if (run.isConnected && !extra.amend) reset();
     } finally {
+      previous.inert = false;
       lock(false);
     }
-  };
+  }
 }
 
 async function taskArchive(el, history = false) {
@@ -189,12 +195,17 @@ function traceTask(steps, t) {
     steps
       .map(
         (s) =>
-          `<div class="stepRow ${s.state}"><span>${s.state === "blocked" ? "!" : s.state === "running" ? "…" : icon("check")}</span><div><strong>${esc(s.title)}</strong>${s.detail ? `<div class="hint">${esc(s.detail)}</div>` : ""}${s.tool === "plan" ? `<small>${s.model_choice ? "模型建议 · " + (s.model_choice === "cost" ? "成本优先" : "交期优先") : s.fallback ? "模型失败，规则接管" : "规则规划"}${s.retries ? " · 重试 1 次" : ""}</small>` : ""}</div><small>${s.ms != null ? s.ms + " ms" : "…"}</small></div>`,
+          `<div class="stepRow ${s.state}"><span>${s.state === "blocked" ? "!" : s.state === "running" ? "…" : icon("check")}</span><div><strong>${esc(s.title)}</strong>${s.detail ? `<div class="hint">${esc(s.detail)}</div>` : ""}${s.tool === "plan" ? `<small>${s.model_choice ? "模型建议 · " + strategies[s.model_choice] : s.fallback ? "模型失败，规则接管" : "规则规划"}${s.retries ? " · 重试 1 次" : ""}</small>` : ""}</div><small>${s.ms != null ? s.ms + " ms" : "…"}</small></div>`,
       )
       .join("") +
     (t
       ? `<div class="row wrap taskTime">${badge(t.steps.length + " 步", "grey")}<small>${t.ms} ms　·　${t.tokens} Tokens</small></div>`
       : "");
+  if (t)
+    $("taskSteps").insertAdjacentHTML(
+      "beforeend",
+      `<details class="trace35"><summary>调用详情 · ${steps.filter((s) => s.retries).length} 步重试</summary>${steps.map((s) => `<p><b>${esc(s.tool)}</b>　${s.ms} ms · ${s.tokens || 0} Tokens · ${s.retries || 0} 次重试${s.fallback ? " · 规则接管" : ""}</p>`).join("")}</details>`,
+    );
 }
 
 function taskSheet(t) {
@@ -288,18 +299,21 @@ async function benchmarkPage() {
     const [report, runs, old] = await Promise.all([
       api("/api/benchmark"),
       api("/api/tasks"),
-      api("/api/benchmark/v33"),
+      api("/api/benchmark/v34"),
     ]);
     const bar = (title, rows) => {
       const pass = rows.filter((r) => r.passed).length;
       return `<div class="evalBar"><span>${esc(title)}</span><progress value="${pass}" max="${rows.length}"></progress><strong>${pass} / ${rows.length}</strong></div>`;
     };
     const groups = [...new Set(report.cases.map((r) => r.group))];
-    el.innerHTML = `<section class="panel pad stack"><div class="row wrap"><h2>V3.4 固定评测集</h2>${badge(report.mode)}<small class="push">随版本发布的测试结果</small></div>
+    const m = report.metrics;
+    el.innerHTML = `<section class="panel pad stack"><div class="row wrap"><h2>V3.5 固定评测集</h2>${badge(report.mode)}<small class="push">随版本发布的测试结果</small></div>
  <div class="taskSum"><div><small>通过案例</small><b>${report.passed} / ${report.count}</b></div><div><small>平均耗时 / P95</small><strong>${report.mean} / ${report.p95} ms</strong></div><div><small>模型 Token / 回退</small><strong>${number(report.tokens)} / ${report.fallbacks} 次</strong></div></div>
  <small>模板化中英文场景，部分题型重复不同参数。询盘、目录和供应商校验使用规则，手册检索可使用向量，采购任务可由模型建议排序。耗时包含本地数据操作，不含模型启动。</small>
  <h3>同题回归与新增覆盖</h3>
- ${bar("V3.3 原题", old.cases)}${bar("V3.4 相同题目", report.cases.slice(0, old.count))}${bar("V3.4 新增", report.cases.slice(old.count))}
+ ${bar("V3.4 原题", old.cases)}${bar("V3.5 相同题目", report.cases.slice(0, old.count))}${bar("V3.5 新增", report.cases.slice(old.count))}
+ <div class="taskSum"><div><small>条件遗漏 · 独立字段核对</small><strong>${m.missing} / ${m.checked}</strong></div><div><small>应拦截却放行</small><strong>${m.required - m.blocked} / ${m.required}</strong></div><div><small>预算内最快方案命中</small><strong>${m.best} / ${m.ranked}</strong></div></div>
+ <small>同一组 ${m.ranked} 道限价题中，只比较最高速度和最低成本的基线命中 ${m.pair} 道。该基线按固定演示价格重建。</small>
  <small>新增题单独统计。留出题为手写样例，图片题使用模拟纹样的缩放图，OCR 使用演示报价。结果仅描述本次运行。</small>
  ${groups
    .map((g) => {

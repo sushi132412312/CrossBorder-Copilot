@@ -11,6 +11,8 @@ import business
 import documents
 import logistics
 import limits
+import negotiation
+import workflow
 import selling
 import storage
 import terms
@@ -25,6 +27,20 @@ def requirements(body):
     if not isinstance(text, str) or not 1 <= len(text.strip()) <= 1500:
         raise ValueError("请输入 1–1500 字的采购需求。")
     original = text
+    if re.search(
+        r"(?:不能|不可|不能再|不得|别|不许|必须|拒绝|禁止|不接受|只允许|只能|只能找|必须找|must not|cannot|only use|never use)",
+        text,
+        re.I,
+    ):
+        for clause in negotiation.evidence(text):
+            if not clause["fields"] and re.search(
+                r"不能|不可|不得|禁止|必须|拒绝|别|不许|只能|must not|cannot|never use",
+                clause["source"],
+                re.I,
+            ):
+                raise ValueError(
+                    "限制条件不明确，请核对并重写「" + clause["source"] + "」。"
+                )
     hard, text = limits.extract(text)
     text = re.sub(
         r"(?i)\b(\d+)\s+(?:units?|pieces?|rugs?|pcs)\s+of\s+([a-z]+-\d+)\b",
@@ -99,13 +115,30 @@ def plan(body, req, step):
     if body.get("use_model") is True and model_available():
         for attempt in range(2):
             try:
-                choice, usage = agent.choose(
+                reading, usage = agent.choose(
                     text,
-                    ["cost", "fastest"],
-                    "Plan the ranking step. Select fastest for an explicit preference for speed or urgency. Otherwise choose cost. A deadline alone is not a speed preference.",
+                    ["cost", "fastest", "balanced"],
+                    "Read the purchase request. Extract first SKU, quantity, hard USD unit_cap and total_cap, required supplier, excluded supplier and shipping mode. Copy literal values without labels. Missing strings must be empty. Never invent amounts. A target is not a cap. Use fastest only if explicitly requested, balanced for compromise, otherwise cost. A deadline alone is not urgency.",
+                    max_tokens=140,
+                    schema=negotiation.schema(text),
                 )
+                if isinstance(reading, dict):
+                    choice, accepted, rejected = negotiation.audit(reading, req, text)
+                    step.update(verified=accepted, discarded=rejected)
+                elif reading in ("cost", "fastest", "balanced"):
+                    choice = reading
+                else:
+                    raise ValueError("无效模型输出")
                 step.update(tokens=usage.get("total_tokens", 0), model_choice=choice)
-                priority = choice
+                priority = (
+                    choice
+                    if not isinstance(reading, dict)
+                    or terms.matches(
+                        r"优先|快速|赶时间|急|尽快|rush|urgent|speed|soon|fast|short|均衡|balance",
+                        text,
+                    )
+                    else "cost"
+                )
                 break
             except (
                 OSError,
@@ -118,9 +151,11 @@ def plan(body, req, step):
                 step["retries"] = 1
         else:
             step["fallback"] = True
-    if terms.matches(terms.FASTEST + "|加急|urgent", text):
+    if terms.matches("均衡|平衡|balanced|compromise", text):
+        priority = "balanced"
+    elif terms.matches(terms.FASTEST + "|加急|urgent|交期优先", text):
         priority = "fastest"
-    elif terms.matches(terms.CHEAPEST, text):
+    elif terms.matches(terms.CHEAPEST + "|成本优先", text):
         priority = "cost"
     req["priority"] = priority
     req["sources"] = [s for s in ("verified", "catalog") if req["source"] in ("all", s)]
@@ -132,7 +167,9 @@ def plan(body, req, step):
         + ["price", "validate", "draft"]
     )
     step["detail"] = (
-        ("交期优先" if priority == "fastest" else "成本优先")
+        {"fastest": "交期优先", "cost": "成本优先", "balanced": "成本与交期均衡"}[
+            priority
+        ]
         + " · "
         + str(len(req["items"]))
         + " 款"
@@ -353,53 +390,125 @@ def validate(sheet):
 
 
 def alternatives(req, lines, ship):
+    """Find the cheapest admissible allocation at each production deadline.
+
+    Costs and prices are additive because the shipment allocation depends on quantities only.
+    Keep non-dominated (cost, sales price) states per supplier set where a count cap applies.
+    """
     groups = select(lines, req, (ship or {}).get("days") or 0)
     hard = req["conditions"]["limits"]
+    count = 1 if hard.get("common") else hard.get("max_suppliers", len(groups))
+    cap = limits.ceiling(hard, "unit_cap") if "unit_cap" in hard else D("Infinity")
+    budget = limits.ceiling(hard, "total_cap") if "total_cap" in hard else D("Infinity")
+    baseline = calculate(req, [dict(l) for l in lines], ship)
+    rate = 1 - margin_rate(req["margin"])
+    offers = []
+    for group, line in zip(groups, baseline["lines"]):
+        extra = line["total_cost"] - line["chosen"]["total"]
+        n = line["quantity"]
+        options = []
+        for o in group:
+            unit = max(
+                ((o["total"] + extra) / n / rate).quantize(
+                    CENT, rounding=ROUND_CEILING
+                ),
+                D(req["conditions"].get("offer", "0")),
+            )
+            options.append((o, unit))
+        offers.append((options, n))
+
+    def solve(days, enforce):
+        states = {frozenset(): [(D(0), D(0), [])]}
+        for options, n in offers:
+            new = {}
+            for factory_set, front in states.items():
+                for o, unit in options:
+                    if o["days"] > days or (enforce and unit > cap):
+                        continue
+                    vendors = (
+                        factory_set | {limits.canonical(o["name"])}
+                        if count < len(groups)
+                        else factory_set
+                    )
+                    if len(vendors) > count:
+                        continue
+                    for cost, revenue, picks in front:
+                        c = cost + o["total"]
+                        r = revenue + n * unit
+                        if enforce and r > budget:
+                            continue
+                        bucket = new.setdefault(vendors, [])
+                        if any(x <= c and y <= r for x, y, _ in bucket):
+                            continue
+                        bucket[:] = [
+                            item for item in bucket if item[0] < c or item[1] < r
+                        ]
+                        bucket.append((c, r, picks + [o]))
+                        if len(new) > 10000 or len(bucket) > 1024:
+                            raise ValueError("候选组合过多，请缩小供应商范围。")
+            states = new
+        return min(
+            (item for front in states.values() for item in front),
+            key=lambda x: x[:2],
+            default=None,
+        )
+
+    frontier = []
+    bounds = sorted({o["days"] for g in groups for o in g})
+    for days in bounds:
+        best = solve(days, True)
+        if best and (not frontier or best[0] < frontier[-1][0]):
+            frontier.append((*best, days))
     options = []
-    selected = None
-    seen = set()
-    for priority in (req["priority"], "cost", "fastest"):
-        picks = choose(groups, hard, priority)
-        ids = tuple(p["id"] for p in picks)
-        if ids in seen:
-            continue
-        seen.add(ids)
-        sheet = calculate(
-            dict(req, priority=priority),
+
+    def row(picks, label, reason=""):
+        s = calculate(
+            dict(req, priority=label),
             [dict(l, chosen=p) for l, p in zip(lines, picks)],
             ship,
         )
-        reason = ""
-        try:
-            limits.check(sheet)
-        except ValueError as exc:
-            reason = str(exc)
-        if not reason and not selected:
-            selected = sheet
-        unit = max(l["unit_price"] for l in sheet["lines"])
+        unit = max(l["unit_price"] for l in s["lines"])
         options.append(
             dict(
-                priority=priority,
+                priority=label,
                 names=list(dict.fromkeys(p["name"] for p in picks)),
                 days=max(p["days"] for p in picks),
-                total=sheet["total_price"],
+                total=s["total_price"],
+                cost=s["total_cost"],
                 unit=unit,
                 reason=reason,
-                unit_gap=max(D(0), unit - D(hard.get("unit_cap", unit))),
-                total_gap=max(
-                    D(0),
-                    sheet["total_price"]
-                    - D(hard.get("total_cap", sheet["total_price"])),
-                ),
+                unit_gap=max(D(0), unit - cap),
+                total_gap=max(D(0), s["total_price"] - budget),
             )
         )
-    if not selected:
+        return s
+
+    if not frontier:
+        base = solve(bounds[-1], False)
+        if not base:
+            raise ValueError("在指定的供应商数量上限内无法配齐商品，请调整工厂范围。")
+        row(base[2], "cost", "超出预算")
         exc = ValueError(
-            "预算与毛利要求冲突，已暂停报价。请与客户确认预算，或经批准后调整毛利率重新测算。"
+            "预算与毛利要求冲突，已暂停报价。请核对上限、采购数量或毛利率后重新测算。"
         )
         exc.alternatives = options
         raise exc
+    cheap, fast = frontier[-1], frontier[0]
+
+    def balance(x):
+        return ((x[0] - cheap[0]) / (fast[0] - cheap[0] or 1)) ** 2 + (
+            D(x[3] - fast[3]) / (cheap[3] - fast[3] or 1)
+        ) ** 2
+
+    plans = {"cost": cheap, "fastest": fast, "balanced": min(frontier, key=balance)}
+    sheets = {}
+    for name, entry in plans.items():
+        current = row(entry[2], name)
+        limits.check(current)
+        sheets[name] = current
+    selected = sheets[req["priority"]]
     selected["alternatives"] = options
+    selected["frontier"] = [dict(days=d, goods=c, total=r) for c, r, _, d in frontier]
     return selected
 
 
@@ -427,7 +536,15 @@ def execute(db, req, run):
         except ValueError:
             if i + 1 == len(req["modes"]):
                 raise
-    sheet = run("price", "对比备选方案与预算", lambda s: alternatives(req, lines, ship))
+
+    def optimize(step):
+        result = alternatives(req, lines, ship)
+        step["detail"] = (
+            f"{len(result['frontier'])} 个成本与交期折中点 · 三种策略 · 预算已核对"
+        )
+        return result
+
+    sheet = run("price", "约束优化与预算校验", optimize)
     run("validate", "复核供货条件和金额", lambda s: validate(sheet))
     sheet["draft"] = run("draft", "生成英文报价草稿", lambda s: draft(sheet))
     return sheet
@@ -452,6 +569,22 @@ def draft(sheet):
             "Demo only. No binding offer.",
         ]
     )
+
+
+def simulate(body):
+    key = positive(body["parent"])
+    with storage.connect() as db:
+        task = get(db, key)
+        delta = body.get("message")
+        if not isinstance(delta, str) or not 1 <= len(delta) <= 400:
+            raise ValueError("请输入要模拟的变更。")
+        text = negotiation.amend(task["message"], delta)
+        req = requirements(dict(message=text, source=task["source"]))
+        plan(dict(message=text), req, {})
+        sheet = execute(db, req, lambda tool, title, fn: fn({}))
+        return dict(
+            message=text, alternatives=sheet["alternatives"], total=sheet["total_price"]
+        )
 
 
 def start(body, emit=lambda event: None):
@@ -480,14 +613,39 @@ def start(body, emit=lambda event: None):
         source=body.get("source", "all"),
     )
     try:
+        parent = None
+        raw = body
+        body = negotiation.parse(raw)
+        parent = body["parent"]
+        if body["amend"]:
+            if not parent:
+                raise ValueError("请先选择要修改的报价版本。")
+            with storage.connect() as db:
+                previous = get(db, parent)
+            body["source"] = previous["source"]
+            task["change"] = body["message"]
+            task["message"] = body["message"] = negotiation.amend(
+                previous["message"], body["message"]
+            )
+        task["source"] = body["source"]
+        task["evidence"] = negotiation.evidence(body["message"])
         req = run("extract", "解析采购条件", lambda s: requirements(body))
+        task["source"] = req["source"]
+        task["request"] = req
+        task["review_required"] = bool(req["conditions"]["limits"])
+        steps[0]["detail"] = (
+            f"{len(req['items'])} 款商品 · {len(task['evidence'])} 段原文"
+        )
         task["limits"] = req["conditions"]["limits"]
         run("plan", "规划比价与运输步骤", lambda s: plan(body, req, s))
+        task["review_required"] |= bool(steps[1].get("discarded"))
         with storage.connect() as db:
             db.execute("BEGIN")
             sheet = execute(db, req, run)
         task.update(status="ready", sheet=sheet, request=req, source=req["source"])
     except ValueError as exc:
+        if not steps and raw.get("parent"):
+            raise
         task.update(status="clarify", question=str(exc))
         task["alternatives"] = getattr(exc, "alternatives", [])
     task.update(
@@ -495,10 +653,8 @@ def start(body, emit=lambda event: None):
         tokens=sum(s.get("tokens") or 0 for s in steps),
     )
     with storage.connect() as db:
-        task["id"] = db.execute(
-            "INSERT INTO tasks(data) VALUES(?)", (storage.encode(task),)
-        ).lastrowid
-    return task
+        db.execute("BEGIN IMMEDIATE")
+        return workflow.insert(db, task, parent)
 
 
 def get(db, key):
@@ -510,6 +666,7 @@ def get(db, key):
         id=row["id"],
         created=row["created"],
         confirmed=row["confirmed"],
+        flow=workflow.family(db, key),
     )
 
 
@@ -520,6 +677,12 @@ def confirm(body):
         if task["status"] != "ready":
             raise ValueError("请先补充采购条件。")
         if not task["confirmed"]:
+            if (
+                any(step.get("discarded") for step in task["steps"])
+                and body.get("reviewed") is not True
+            ):
+                raise ValueError("模型字段和原文不一致，请核对条件后确认。")
+            family = workflow.editable(db, task["id"])
             checked = requirements(task)
             for k in ("items", "conditions", "margin", "source"):
                 if checked[k] != task["request"][k]:
@@ -531,6 +694,14 @@ def confirm(body):
                 "UPDATE tasks SET confirmed=datetime('now','localtime') WHERE id=?",
                 (task["id"],),
             )
+            if family["client"]:
+                import crm
+
+                crm.add_event(
+                    db,
+                    family["client"],
+                    f"更新采购报价 VT-{task['id']:05d} · V{family['version']}",
+                )
         return get(db, task["id"])
 
 

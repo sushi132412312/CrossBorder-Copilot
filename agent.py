@@ -23,7 +23,7 @@ FASTEST = terms.FASTEST
 POLICY = r"certif|认证|甲醛|防火|REACH|质保|保修|warranty|退换|refund|交期怎么算|怎么清洗|清洁|机洗|防水|保养|护理|怎么选|色卡|区别|样品|运费|政策|贸易条款|差别|是什么|FOB|CIF|DDP|material difference|return policy|sample|swatch"
 
 
-def choose(message, choices, instruction, max_tokens=40):
+def choose(message, choices, instruction, max_tokens=40, schema=None):
     """One constrained model decision, never a free-form commercial assertion."""
     body = {
         "model": os.environ["COPILOT_MODEL"],
@@ -38,7 +38,8 @@ def choose(message, choices, instruction, max_tokens=40):
             "json_schema": {
                 "name": "decision",
                 "strict": True,
-                "schema": {
+                "schema": schema
+                or {
                     "type": "object",
                     "properties": {"choice": {"type": "string", "enum": choices}},
                     "required": ["choice"],
@@ -61,7 +62,10 @@ def choose(message, choices, instruction, max_tokens=40):
     )
     with urllib.request.urlopen(req, timeout=30) as r:
         payload = json.load(r)
-    selected = json.loads(payload["choices"][0]["message"]["content"])["choice"]
+    decision = json.loads(payload["choices"][0]["message"]["content"])
+    if schema is not None:
+        return decision, payload.get("usage") or {}
+    selected = decision["choice"]
     if selected not in choices:
         raise ValueError("Invalid model decision")
     return selected, payload.get("usage") or {}

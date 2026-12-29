@@ -33,6 +33,9 @@ function setupScreenshot(fail) {
       if (!text.isConnected) return;
       if (text.value !== initial) throw Error("正文已修改，未覆盖。请重新选择截图。");
       text.value = r.text;
+      button.parentElement.querySelector("small").textContent =
+        "请核对 SKU、数量、单价、币种与交期。" +
+        (r.uncertain?.length ? "低置信片段 · " + r.uncertain.slice(0, 6).join("、") : "");
       text.oninput();
       text.focus();
       notify("已识别截图，请核对原文后点击提取询盘");
@@ -96,7 +99,8 @@ function visualPage() {
         <div class="row wrap"><button data-order="${sku}" class="primary">采购询价</button><button data-bind="${sku}" class="plain accent push">管理图片</button></div></div>
         </article>`;
           })
-          .join("") || '<div class="hint">没有符合条件的商品，请减少筛选条件。</div>';
+          .join("") ||
+        '<div class="hint">' + esc(r.reason || "没有符合条件的商品，请减少筛选条件。") + "</div>";
     } catch (e) {
       if (current === version) title.textContent = e.message;
     }

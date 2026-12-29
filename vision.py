@@ -165,6 +165,13 @@ def search(body):
         )
     motif = motifs[0] if motifs else None
     probe = descriptor(image(decode(body))) if body.get("content") else None
+    if probe and (np.std(probe[1], axis=(0, 1)).max() < 2 or not probe[2].any()):
+        return dict(
+            matches=[],
+            filtered=list(spec),
+            visual=True,
+            reason="参考图过于单一，无法识别纹样。请上传清晰的商品正面图。",
+        )
     choices = []
     for p, blob, custom in gallery():
         style = None if custom else (int(p["sku"].split("-")[-1]) - 1) % 10
@@ -186,7 +193,14 @@ def search(body):
         )
     if probe:
         choices.sort(key=lambda r: -r["score"])
-        choices = choices[:5]
+        choices = [r for r in choices if r["score"] >= 30][:5]
+        if not choices:
+            return dict(
+                matches=[],
+                filtered=list(spec),
+                visual=True,
+                reason="暂无相似度达到 30 的匹配款，请检查规格或更换参考图。",
+            )
     return dict(
         matches=choices,
         filtered=list(spec) + (["style"] if motifs else []),
@@ -201,14 +215,15 @@ def engine():
     return RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
 
 
-def recognize(im):
+def recognize(im, *, review=False):
     im.thumbnail((1800, 1800))
     if min(im.size) < 480 and max(im.size) < 900:
         im = im.resize((im.width * 2, im.height * 2))
     with LOCK:
         result, _ = engine()(np.asarray(im)[:, :, ::-1].copy())
     if not result:
-        return ""
+        return ("", []) if review else ""
+    uncertain = [s for _, s, score in result if score < 0.9]
     rows = []
     for box, text, score in sorted(result, key=lambda r: np.mean(np.array(r[0])[:, 1])):
         y = np.mean(np.array(box)[:, 1])
@@ -216,10 +231,11 @@ def recognize(im):
         if not rows or abs(rows[-1][0] - y) > 0.48 * h:
             rows.append((y, []))
         rows[-1][1].append((box[0][0], text.strip()))
-    return "\n".join(" ".join(s for _, s in sorted(row)) for _, row in rows)
+    text = "\n".join(" ".join(s for _, s in sorted(row)) for _, row in rows)
+    return (text, uncertain) if review else text
 
 
-def scan(blob, index):
+def scan(blob, index, *, review=False):
     import pypdfium2 as pdfium
 
     with LOCK:
@@ -232,11 +248,11 @@ def scan(blob, index):
             im = bitmap.to_pil().convert("RGB")
             bitmap.close()
             page.close()
-    return recognize(im)
+    return recognize(im, review=review)
 
 
 def screenshot(body):
-    text = recognize(image(decode(body)))
+    text, uncertain = recognize(image(decode(body)), review=True)
     if not text or len(text) > 4000:
         raise ValueError("未识别到清晰的询盘文字或内容超过 4000 字，请裁剪后重试。")
-    return dict(text=text)
+    return dict(text=text, uncertain=uncertain)

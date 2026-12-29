@@ -132,9 +132,14 @@ def portfolio(db, start, end, market):
         values.append(market)
 
     def group(column):
+        source = "sales"
+        if column == "s.sku":
+            source = """(SELECT s.client,s.market,s.day,coalesce(i.sku,s.sku) sku,
+                coalesce(i.qty,s.qty) qty,coalesce(i.revenue,s.revenue) revenue,
+                coalesce(i.cost,s.cost) cost FROM sales s LEFT JOIN sale_items i ON i.sale=s.id)"""
         sql = f"""SELECT {column} label, count(*) orders, sum(s.revenue) revenue,
             sum(s.cost) cost, count(distinct s.client) buyers, sum(s.qty) qty,
-            max(s.day) last_day FROM sales s WHERE {where}
+            max(s.day) last_day FROM {source} s WHERE {where}
             GROUP BY label ORDER BY revenue DESC, label"""
         return [metric(r) for r in db.execute(sql, values)]
 

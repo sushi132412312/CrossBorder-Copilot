@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 import storage
+import workflow
 from copilot import CATALOG, positive
 
 MARKETS = {
@@ -169,6 +170,7 @@ def directory():
             ORDER BY c.updated DESC,c.id DESC""")
         people = [dict(r) for r in rows]
         links = [dict(r) for r in db.execute("SELECT * FROM quote_clients")]
+        batches = workflow.assignments(db)
         sold = [
             r[0] for r in db.execute("SELECT quote FROM sales WHERE quote IS NOT NULL")
         ]
@@ -177,6 +179,7 @@ def directory():
         markets=list(MARKETS),
         stages=STAGES,
         links=links,
+        batches=batches,
         sold=sold,
         today=date.today().isoformat(),
     )
@@ -208,6 +211,20 @@ def details(data):
             follow = "Thank you for your business. Is there anything else you need for your next project?"
         elif p["stage"] == "待寄样":
             follow = "Could you confirm the sample specifications and delivery destination? We will check the sample fee and timing."
+        elif batch := next(
+            (
+                x
+                for x in workflow.assignments(db)
+                if x["client"] == key and not x["won"]
+            ),
+            None,
+        ):
+            follow = f"I am following up on quotation VT-{batch['id']:05d} for {batch['qty']} rugs. "
+            follow += (
+                "The quotation has expired. Would you like an update?"
+                if batch["expiry"] < date.today().isoformat()
+                else "Would you like to review the quantities or production schedule?"
+            )
         elif last:
             quote = json.loads(last["data"])
             follow = f"I am following up on quotation VL-{last['id']:05d} for {quote['quantity']} rugs. "

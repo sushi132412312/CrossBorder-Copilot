@@ -15,6 +15,7 @@ import logistics
 import selling
 import sourcing
 import vision
+import workflow
 import storage
 from business import SUPPLIERS
 from copilot import ROOT, analyze, model_available
@@ -30,6 +31,9 @@ UPLOADS = {
     "/api/documents/commit": documents.commit,
 }
 SALES_ROUTES = {
+    "/api/tasks/link": workflow.link,
+    "/api/tasks/win": workflow.win,
+    "/api/tasks/simulate": sourcing.simulate,
     "/api/tasks/confirm": sourcing.confirm,
     "/api/offers/review": documents.review_offer,
     **UPLOADS,
@@ -81,7 +85,10 @@ class Handler(BaseHTTPRequestHandler):
             "/documents.css": ("documents.css", "text/css"),
             "/tasks.js": ("tasks.js", "text/javascript"),
             "/tasks.css": ("tasks.css", "text/css"),
-            "/api/benchmark": ("data/benchmark34.json", "application/json"),
+            "/api/benchmark": ("data/benchmark35.json", "application/json"),
+            "/api/benchmark/v34": ("data/benchmark34.json", "application/json"),
+            "/workflow.js": ("workflow.js", "text/javascript"),
+            "/workflow.css": ("workflow.css", "text/css"),
             "/api/benchmark/v33": ("data/benchmark.json", "application/json"),
             "/vision.css": ("vision.css", "text/css"),
             "/vision.js": ("vision.js", "text/javascript"),
@@ -124,7 +131,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(
                 {
                     "app": "CrossBorder Copilot",
-                    "version": "3.4.0",
+                    "version": "3.5.0",
                     "model": model_available(),
                     "local": self.server.local_model,
                     "search": self.server.kb.engine,
@@ -227,6 +234,8 @@ class Handler(BaseHTTPRequestHandler):
             emit(dict(result=result))
         except ConnectionError:
             return
+        except ValueError as exc:
+            emit(dict(error=str(exc)))
         except Exception as exc:
             self.log_error("Task failed (%s)", type(exc).__name__)
             emit(dict(error="任务执行失败，请检查输入或服务日志。"))

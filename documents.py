@@ -63,7 +63,8 @@ def read(body):
             import vision
             from document_readers import ocr_rows
 
-            rows = ocr_rows(vision.recognize(vision.image(blob)), kind, "图片")
+            text, low = vision.recognize(vision.image(blob), review=True)
+            rows = ocr_rows(text, kind, "图片", low)
     except ValueError as exc:
         if str(exc).isascii():
             raise ValueError("文档格式无效，请检查文件。") from None
@@ -117,7 +118,14 @@ def review(db, kind, rows):
                 else "无目录基准价，请核实 SKU 与单价"
             )
         if row.get("ocr"):
-            row["warning"] = "OCR 结果请核对原图 " + (row.get("warning") or "")
+            warning = (
+                "OCR 请逐项核对原图中的供应商、SKU、币种、单价、MOQ 和交期。"
+                if kind == "offers"
+                else "OCR 请核对原文。"
+            )
+            if row.get("uncertain"):
+                warning += " 低置信片段（< 0.90）" + "、".join(row["uncertain"][:6])
+            row["warning"] = warning + (row.get("warning") or "")
         seen.add(key)
 
 

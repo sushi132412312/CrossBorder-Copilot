@@ -7,6 +7,13 @@ const assigned = (id) => data.quotes.filter((q) => owner(q.id) === id);
 const closed = (c) => ["已成交", "已搁置"].includes(c.stage);
 const isDue = (c) => !closed(c) && c.due && c.due <= data.crm.today;
 const expiring = (c) => {
+  if (
+    !closed(c) &&
+    data.crm.batches.some(
+      (b) => b.client === c.id && !b.won && Date.parse(b.expiry) - Date.parse(data.crm.today) <= 172800000,
+    )
+  )
+    return true;
   const q = data.quotes.find((q) => q.id === c.latest_quote);
   return (
     !closed(c) &&
@@ -221,6 +228,7 @@ function customers(onlyDue = false) {
     $("people").innerHTML =
       `<table><thead><tr><th>客户 · ${rows.length} 位</th><th>市场</th><th>当前阶段</th><th>累计成交</th><th>下次跟进</th><th>最近报价</th><th></th></tr></thead><tbody>${rows.map((c) => `<tr><td>${btn(esc(c.name), "sales-client", c.id, "plain accent")} <small>#${c.id}</small></td><td>${c.market}</td><td>${badge(c.stage, c.stage === "已搁置" ? "grey" : "")}</td><td>${cash(c.revenue)}</td><td>${isDue(c) ? badge(c.due, "amber") : c.due || "—"}</td><td>${c.latest_quote ? btn(qid(c.latest_quote), "snapshot", c.latest_quote, "plain") : "—"} ${expiring(c) ? badge("临期或过期", "amber") : ""}</td><td>${btn("跟进", "sales-client", c.id)}</td></tr>`).join("")}</tbody></table>`;
   }
+  mountBoard();
   for (const id of ["query", "stage", "onlyDue"]) $(id).oninput = filter;
   filter();
 }
@@ -232,7 +240,8 @@ async function clientCard(id) {
     c.name,
     `<div class="stack">
  <div class="row wrap">${badge(c.market)} ${badge(c.stage, "grey")}<small>下次跟进　${c.due || "待安排"}</small>${btn("编辑 / 写跟进", "sales-edit", c.id, "primary push")}</div>
- <div class="row"><h3>已关联报价</h3>${btn("新建议价", "sales-start", c.id, "plain accent push")}</div>
+ ${customerBatches(c)}
+ <div class="row"><h3>单品报价</h3>${btn("新建议价", "sales-start", c.id, "plain accent push")}</div>
  ${qs.map((q) => `<div class="row wrap">${btn(qid(q.id), "snapshot", q.id)} ${money(q.total_price)} <small>至 ${q.expiry}</small><span class="push">${data.crm.sold.includes(q.id) ? badge("已记录") : q.expiry < data.crm.today ? badge("已过期", "grey") : btn("记录模拟成交", "sales-win", q.id)}</span></div>`).join("") || "<small>还没有报价。在报价记录中打开详情可关联客户。</small>"}
  <details><summary>成交记录 · ${r.orders.length} 笔 · ${cash(c.revenue)}</summary>${r.orders.map((o) => `<p class="hint">${o.day}　${o.sku}　${o.qty} 张　${cash(o.revenue)}</p>`).join("")}</details>
  <div class="row"><h3>英文跟进草稿</h3>${btn("复制英文", "copy", "", "push")}</div><div class="message" id="copytext">${esc(r.draft)}</div>
@@ -370,6 +379,11 @@ function listing(id) {
   $("writing").requestSubmit();
 }
 async function salesAction(action, val) {
+  if (action === "task") {
+    view("tasks", false);
+    taskPage(undefined, "all", Number(val));
+    return;
+  }
   if (action === "ask" || action === "markets") {
     view("analysis", false);
     analyst(
