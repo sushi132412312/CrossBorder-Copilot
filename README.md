@@ -1,6 +1,26 @@
-# CrossBorder Copilot 3.1.0
+# CrossBorder Copilot 3.2.0
 
 A local B2B workspace for sourcing rugs, negotiating prices and following up with buyers. The Chinese UI supports bilingual inquiries, local Qwen inference, cited handbook search and deterministic pricing. VERALOOM, all 30 products, five suppliers, 200 starter accounts and 1,000 historical sales are synthetic. No email, order or payment is sent.
+
+## Try the document center in 3.2
+
+Returning users should reinstall [requirements.txt](requirements.txt) in their virtual environment and restart the app. Existing workspace data is retained. For a new installation, see [Run locally](#run-locally).
+
+![Document center comparing three synthetic supplier quotes for 500 rugs within 20 production days](documents-preview.png)
+
+1. Open **文档中心 → 供应商报价 → 预览示例**. The [sample quotation](data/supplier-example.pdf) contains three synthetic offers for DEMO-01. Expand the extracts to verify each price, MOQ and production time. The third price is 48.9% below the seed cost, so it starts unchecked. To reproduce the screenshot, review and select all three, then choose **确认导入**.
+2. With 500 rugs and a 20-day limit, Oak Mills qualifies at **USD 8,800**. Lake Textiles needs 24 days and Cedar Loom requires 600 rugs. Change the limit to 25 and click **重新比价**. Lake Textiles now qualifies at **USD 8,400**, a USD 400 saving on goods alone. Imported offers stay separate from the five simulated factories used for customer quotes.
+3. Open **商品导入** and preview the [Excel template](data/catalog-template.xlsx). Confirm the rows, then look up DEMO-31 in **商品目录** or ask for a quote in **询盘工作台**. Re-uploading the same spreadsheet reports existing SKUs and preserves the catalog.
+4. Use **知识资料** to select text passages from a PDF. Find them in **知识库** or ask **查文档 Oak Mills** in chat. The source shows a filename and page or worksheet row. Search also includes confirmed product and offer records. Check the import date before using a historical value.
+5. In **询盘邮件**, choose **填入示例 → 提取询盘**. The example requests 80 beige polyester rugs in 160 × 230 cm and asks about MOQ, unit price and lead time. Review missing fields. The handoff fills a new chat draft with the product, quantity and questions. The email address stays out of the draft.
+
+### Supported documents and review rules
+
+- Upload one trusted demo file at a time, up to 3 MiB. Extraction uses local parsers and explicit field rules. Preview makes no database changes. Confirmation reparses the input and checks the preview against current data inside a transaction. SQLite stores selected records, extracted text and provenance. The app does not archive uploaded binaries.
+- **Excel** accepts a single visible XLSX sheet with up to 500 products and the template headers in the first ten rows. Use a letter prefix, hyphen and digits for each SKU. Colors are beige, grey and blue. Materials are polyester, wool and cotton. Enter positive whole centimeters, whole MOQs and USD costs with up to two decimals. Paste values only. Invalid rows and duplicates are blocked. Use the catalog editor for existing items.
+- **PDF** accepts text layers up to 30 pages, 12,000 characters per page and 150 records per upload. Scans need external OCR first. Encrypted files are unsupported. Use one supplier per page, with labels such as `Supplier: Oak Mills`, `SKU: DEMO-01`, `Unit price: USD 17.60 / pc`, `MOQ: 100 pcs` and `Lead time: 18 days` on separate lines. A simple table with the columns `SKU | Unit Price (USD) | MOQ | Lead time (days)` in that order also works. Other layouts may require reformatting.
+- **Comparison** uses the last imported offer per supplier and SKU, checks quantity and production time, then sorts eligible offers by goods value and days. Missing benchmarks and price differences of at least 30% require manual selection. Verify validity dates, currency, freight, tax and terms independently.
+- **Retrieval** splits reference PDFs into 600-character passages within each page. New records are searchable immediately, with local embeddings computed on the next search if installed. If any retrieved evidence comes from an import, the agent displays a direct extract and skips language-model passage selection. A configured external model may still receive the chat question. Use synthetic data only.
 
 ![Local sales dashboard with simulated sales, profit, market rankings and follow-up tasks](dashboard-preview.png)
 
@@ -81,6 +101,12 @@ The two installers download about 1.28 GB of pinned, SHA-256-checked assets into
 ```mermaid
 flowchart TD
     Web[Browser workspace] --> API[Python API]
+    API --> Parse[Local XLSX and PDF readers]
+    Parse --> Review[Select records and revalidate]
+    Review --> Imports[SQLite imports and source locations]
+    Imports --> KB
+    Imports --> Search
+    Imports --> Offers[Independent supplier offer comparison]
     API --> State[SQLite thread and structured state]
     State --> Router[Qwen action choice with explicit intent checks]
     Router --> Search[Catalog lookup and follow-up]
@@ -109,7 +135,8 @@ flowchart TD
 | Module | Responsibility |
 | --- | --- |
 | `agent.py`, `copilot.py` | Constrained action selection, field extraction, conflict checks, follow-ups and trace. Each failed model stage can retry once before falling back to rules. |
-| `knowledge.py`, `data/knowledge.md` | Eight citable sections. Mean-pooled, normalized ONNX embeddings with cosine search and keyword boosts return up to three candidates. In model mode Qwen selects a passage ID or abstains. The app renders the exact text and source. |
+| `document_readers.py`, `documents.py`, `documents.js` | Local parsing, preview, selective import, source tracking, inquiry extraction and comparison. |
+| `knowledge.py`, `data/knowledge.md` | Eight handbook sections plus imports. Normalized ONNX embeddings, keyword boosts and exact SKU matches return up to three candidates. Qwen can select a handbook passage or abstain. |
 | `business.py` | Filter by MOQ and production deadline, rank eligible offers by cost, then production days. An explicit fastest-supplier request prioritizes production time, breaking ties by cost. Recalculate quantity tiers at 500 and 1,000 units. |
 | `storage.py` | SQLite catalog, versioned thread state, turn history and quotation snapshots. Catalog edits do not change saved quotes. |
 | `quotation.py` | Single-page customer-facing English PDF with a seven-day validity period. |
@@ -135,6 +162,9 @@ Reports cover 1, 3, 6 or 12 calendar months including the partial current month.
 
 ### API
 
+- `POST /api/documents/preview` accepts `kind` (products, offers or notes), `name` and base64 `content`. Send these fields again with the returned `expected` and comma-separated zero-based `selected` indices such as `"0,2"` to `POST /api/documents/commit`.
+- `GET /api/documents` lists recent import batches and available offer SKUs. `POST /api/documents/compare` accepts `{"sku":"DEMO-01","quantity":500,"days":20}`. `POST /api/documents/inquiry` accepts a single `text` field with up to 4,000 characters.
+
 - `POST /api/freight` accepts `{"sku":"DEMO-01","quantity":500,"deadline":20,"lane":"LAX","offer":"25","margin_pct":25}`. Lane IDs are `LAX`, `HAM` and `TYO`. To save a snapshot, submit the original inputs plus the response's `expected` string and a `mode` of `FOB`, `CIF` or `AIR` to `POST /api/freight/quotes`. A changed result or ineligible option blocks saving.
 
 - `POST /api/chat` accepts `{"message":"DEMO-01 500 张，20 天内比价","use_model":true}`. Send the returned `thread` with follow-up messages. `GET /api/threads/{id}` replays the conversation.
@@ -157,7 +187,9 @@ python evaluate_v31.py
 python evaluate_v31.py --local
 ```
 
-All 78 regression tests passed locally, including price boundaries, snapshot immutability, customer PDF checks, negotiation, ledger reconciliation, simultaneous wins and reporting. The catalog grid covered 2,520 product, quantity and deadline combinations. It checked 17,516 eligible prices at four margins and 8,221 ineligible supplier selections. A local Edge smoke test with Qwen also exercised a new buyer, negotiation, PDF download, simulated win, dashboard update, reports and listing copy.
+All 89 regression tests passed locally, including 11 document tests covering selective imports, stale previews, duplicate handling, PDF tables, invalid files, unit validation, citations and email extraction. An Edge smoke test exercised both downloadable samples, price ranking, knowledge search, local Qwen routing, source details, email handoff and the 390-pixel mobile layout.
+
+Earlier coverage includes price boundaries, snapshot immutability, customer PDF checks, negotiation, ledger reconciliation, simultaneous wins and reporting. The catalog grid covered 2,520 product, quantity and deadline combinations. It checked 17,516 eligible prices at four margins and 8,221 ineligible supplier selections.
 
 The V3.1 acceptance script passed **9/9** in rules mode and **9/9** with local Qwen. It checks composition, deposit, arrival, non-negotiable conditions, multi-turn preferences, sales totals, unit volume, repeat-buyer rate and a freight quote. It cross-checks sales metrics against independent queries in a temporary database. The local run requires model token usage.
 

@@ -9,6 +9,7 @@ const money = (n) =>
   n == null ? "待核实" : Number(n).toLocaleString("en-US", { style: "currency", currency: "USD" });
 const number = (n) => Number(n).toLocaleString("en-US");
 const paths = {
+  folder: "M2 6v-2h7l2 3h11v13H2V6zm0 4h20",
   freight:
     "M2 5h12v12H8m-4 0H2V5m12 4h4l4 5v3h-2m-4 0h-2M6 15a2 2 0 1 0 0 4 2 2 0 1 0 0-4M18 15a2 2 0 1 0 0 4 2 2 0 1 0 0-4",
   dashboard: "M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z",
@@ -48,7 +49,8 @@ const menu = {
   listing: ["商品文案", "listing", "根据目录生成英文标题、描述与关键词"],
   vendors: ["供应商比价", "factory", "按采购量和生产期限筛选工厂，所有价格和排期均为模拟数据"],
   quotes: ["报价记录", "page", "保留历史报价快照，可随时下载买家版 PDF"],
-  kb: ["知识库", "book", "VERALOOM 演示手册 · 点击来源查看原文"],
+  documents: ["文档中心", "folder", "在本机解析演示资料 · 核对后写入本地工作空间"],
+  kb: ["知识库", "book", "VERALOOM 演示手册与导入记录 · 供应商信息需另行核实"],
 };
 const examples = [
   ["工厂比价", "采购 500 张米色涤纶地毯，160×230 cm，20 天内生产完成，帮我比价。"],
@@ -145,6 +147,7 @@ function view(key, render = true) {
       vendors: suppliers,
       quotes: archive,
       kb: knowledge,
+      documents: documentCenter,
       overview: dashboard,
       negotiate: bargain,
       freight: freight,
@@ -355,7 +358,7 @@ function suppliers() {
  <div class="row wrap"><label>商品<select id="vp">${data.products.map((p) => `<option value="${p.sku}">${p.sku} · ${p.label} · ${p.dimensions}</option>`).join("")}</select></label>
  <label>数量（张）<input id="vn" type="number" min="1" value="500"></label>
  <label>最长生产天数<input id="vd" type="number" min="1" value="20" placeholder="不限"></label></div>
- <div>${btn("新建比价会话 " + icon("go"), "compare", "", "primary")}</div></div>
+ <div class="row wrap">${btn("新建比价会话 " + icon("go"), "compare", "", "primary")}${btn("查看 PDF 报价比价", "nav", "documents")}</div></div>
  <div class="panel" style="margin-top:18px"><div class="paneltop row"><h2>合作工厂</h2>${badge("5 家 · 模拟")}</div>
  <div class="scroll"><table><thead><tr><th>工厂</th><th>生产时间</th><th>最低数量</th><th>基准价系数</th><th>500 张起折扣</th><th>1,000 张起折扣</th></tr></thead><tbody>
  ${data.suppliers.map((o) => `<tr><td>${o.id}　${o.name}</td><td>${o.days} 天</td><td>${o.min ? o.min + " 张" : "沿用商品"}</td><td>× ${o.factor}</td><td>${Number((o.discounts[1] * 100).toFixed(2))}%</td><td>${Number((o.discounts[2] * 100).toFixed(2))}%</td></tr>`).join("")}</tbody></table></div>

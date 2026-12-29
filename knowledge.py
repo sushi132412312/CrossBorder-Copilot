@@ -1,5 +1,6 @@
 """Small bilingual corpus, exact cosine search and a visible keyword fallback."""
 
+import re
 from threading import Lock
 
 from copilot import ROOT
@@ -7,14 +8,15 @@ from local_model import LOCAL
 
 
 class Knowledge:
-    def __init__(self, vectors=True):
-        self.docs = []
+    def __init__(self, vectors=True, imports=None):
+        self.imports = imports
+        self.handbook = []
         for section in (
             (ROOT / "data/knowledge.md").read_text(encoding="utf8").split("\n## ")[1:]
         ):
             header, content = section.strip().split("\n", 1)
             key, title, keywords = header.split(" | ")
-            self.docs.append(
+            self.handbook.append(
                 dict(
                     id=key,
                     title=title,
@@ -41,10 +43,22 @@ class Knowledge:
                 opts,
                 providers=["CPUExecutionProvider"],
             )
-            self.vectors = self.embed(
-                [d["title"] + " " + d["keywords"] + " " + d["text"] for d in self.docs]
-            )
+            self.vectors = {}
+            self.index(self.handbook)
             self.engine = "MiniLM"
+
+    @property
+    def docs(self):
+        return self.handbook + (self.imports() if self.imports else [])
+
+    def index(self, docs):
+        missing = [d for d in docs if d["id"] not in self.vectors]
+        for start in range(0, len(missing), 16):
+            batch = missing[start : start + 16]
+            vectors = self.embed(
+                [d["title"] + " " + d["keywords"] + " " + d["text"] for d in batch]
+            )
+            self.vectors.update((d["id"], v) for d, v in zip(batch, vectors))
 
     def embed(self, texts):
         import numpy as np
@@ -65,13 +79,31 @@ class Knowledge:
 
     def search(self, query):
         query = query.lower()
-        sims = [0.0] * len(self.docs)
+        docs = self.docs
+        sims = [0.0] * len(docs)
         if self.engine == "MiniLM":
             with self.lock:
-                sims = self.vectors @ self.embed([query])[0]
+                self.index(docs)
+                vector = self.embed([query])[0]
+                sims = [self.vectors[d["id"]] @ vector for d in docs]
         found = []
-        for doc, sim in zip(self.docs, sims):
+        words = set(re.findall(r"[a-z]+-\d+|[a-z]{3,}|[\u4e00-\u9fff]{2,}", query))
+        skus = {w for w in words if re.fullmatch(r"[a-z]+-\d+", w)}
+        for doc, sim in zip(docs, sims):
             hits = sum(word.lower() in query for word in doc["keywords"].split())
+            if doc.get("imported"):
+                haystack = (doc["title"] + " " + doc["text"]).lower()
+                hits = sum(
+                    w in haystack
+                    for w in words
+                    if w not in {"the", "for", "what", "and"}
+                )
+                if skus:
+                    if not any(re.search(r"\b" + w + r"\b", haystack) for w in skus):
+                        continue
+                    sim += 1
+                if not hits and (sim < 0.68 or doc["kind"] != "notes"):
+                    continue
             if not hits and sim < 0.48:
                 continue
             score = float(sim) + min(3, hits) * 0.21

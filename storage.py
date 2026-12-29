@@ -32,6 +32,7 @@ def connect():
 
 def init():
     from crm import init as init_crm
+    from documents import init as init_documents
 
     with connect() as db:
         db.executescript("""
@@ -47,6 +48,7 @@ def init():
             [(p["sku"], encode(p)) for p in CATALOG["products"]],
         )
         init_crm(db)
+        init_documents(db)
 
 
 def catalog():

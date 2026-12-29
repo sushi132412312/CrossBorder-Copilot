@@ -8,6 +8,8 @@ from contextlib import nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import crm
+import documents
+from document_readers import inquiry
 import insights
 import logistics
 import selling
@@ -18,7 +20,14 @@ from knowledge import Knowledge
 from local_model import local_server
 from quotation import pdf
 
+UPLOADS = {
+    "/api/documents/preview": documents.preview,
+    "/api/documents/commit": documents.commit,
+}
 SALES_ROUTES = {
+    **UPLOADS,
+    "/api/documents/compare": documents.compare,
+    "/api/documents/inquiry": inquiry,
     "/api/freight": logistics.estimate,
     "/api/freight/quotes": logistics.save,
     "/api/customers": crm.profile,
@@ -61,7 +70,16 @@ class Handler(BaseHTTPRequestHandler):
             "/sales.css": ("sales.css", "text/css"),
             "/sales.js": ("sales.js", "text/javascript"),
             "/freight.js": ("freight.js", "text/javascript"),
+            "/documents.js": ("documents.js", "text/javascript"),
+            "/documents.css": ("documents.css", "text/css"),
         }
+        if self.path in ("/catalog-template.xlsx", "/supplier-example.pdf"):
+            return self.reply(
+                (ROOT / "data" / self.path[1:]).read_bytes(),
+                mime="application/octet-stream",
+            )
+        if self.path == "/api/documents":
+            return self.reply(documents.history())
         if self.path in assets:
             name, mime = assets[self.path]
             return self.reply((ROOT / name).read_bytes(), mime=mime + "; charset=utf-8")
@@ -69,7 +87,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(
                 {
                     "app": "CrossBorder Copilot",
-                    "version": "3.1.0",
+                    "version": "3.2.0",
                     "model": model_available(),
                     "local": self.server.local_model,
                     "search": self.server.kb.engine,
@@ -118,7 +136,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({"error": "请提交 JSON。"}, 415)
         try:
             size = int(self.headers.get("Content-Length", 0))
-            if not 0 < size <= 20000:
+            limit = 4 * 1024**2 + 8192 if self.path in UPLOADS else 20000
+            if not 0 < size <= limit:
                 raise ValueError("请求长度无效。")
             body = json.loads(self.rfile.read(size))
             if not isinstance(body, dict):
@@ -173,7 +192,7 @@ if __name__ == "__main__":
         ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server,
     ):
         server.local_model = args.local
-        server.kb = Knowledge()
+        server.kb = Knowledge(imports=documents.passages)
         url = f"http://127.0.0.1:{server.server_port}/"
         print("CrossBorder Copilot  " + url + "   |   Ctrl+C to stop", flush=True)
         if args.open:

@@ -80,6 +80,8 @@ def answer_from_docs(message, docs):
 
 
 def rule_route(text, state):
+    if re.search(r"知识库|查文档|查资料", text):
+        return "knowledge"
     if logistics.shipping_request(text) and (
         state.get("sku")
         or terms.matches(
@@ -183,7 +185,9 @@ def respond(body, previous, products, kb):
                 text,
                 re.IGNORECASE,
             )
-            if has_intent and selected != route:
+            if (
+                has_intent or re.search(r"知识库|查文档|查资料", text)
+            ) and selected != route:
                 trace.append({"tool": "explicit_intent", "ms": 0, "result": route})
             else:
                 route = selected
@@ -235,7 +239,7 @@ def respond(body, previous, products, kb):
         ):
             docs = []
         excerpt = None
-        if docs and use_model:
+        if docs and use_model and not any(d.get("imported") for d in docs):
             answer = infer("grounded_answer", answer_from_docs, text, docs)
             if answer == "unknown":
                 docs = []
@@ -245,6 +249,8 @@ def respond(body, previous, products, kb):
         result["sources"] = docs
         if not docs:
             return finish("unknown", "演示手册中没有足够依据，请向供应商核实。")
+        if docs[0].get("imported"):
+            return finish("answered", "导入资料摘录，内容待核实。\n" + docs[0]["text"])
         return finish("answered", excerpt or docs[0]["text"])
 
     explicit = call(
