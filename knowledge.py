@@ -1,6 +1,8 @@
 """Small bilingual corpus, exact cosine search and a visible keyword fallback."""
 
 import re
+from collections import Counter
+from math import log1p
 from threading import Lock
 
 from copilot import ROOT
@@ -18,8 +20,16 @@ def supplier_scope(query, docs):
         if re.search(pattern, rest):
             names.add(name)
             rest = re.sub(pattern, " ", rest)
+    rest = re.sub(
+        r"是否还?在有效期内|还(有|生)效吗|是否过期|最低起订量|最小起订量|什么时候到期|还剩几天|目前|现在|请问|告诉我|帮我|可以|查一下|想知道",
+        " ",
+        rest,
+    )
     terms = set(re.findall(r"[a-z]+", rest)) - set(
         "what is the are an a and of for to from how much price costs cost quote quotation delivery lead time days moq sku supplier vendor factory pdf show find document check please unit usd per rug".split()
+    )
+    terms -= set(
+        "current currently valid validity through until still expire expires expiry date minimum order quantity production time long does take can you tell me about this latest days many terms now pricing required per piece please confirm how much".split()
     )
     if (
         (skus or names)
@@ -73,6 +83,47 @@ def supplier_scope(query, docs):
             d for d in docs if d.get("kind") == "products" and d["sku"].lower() in skus
         ] + candidates
     return [dict(d, score=1.0) for d in candidates[:3]]
+
+
+def rewrite(query):
+    for pattern, expansion in (
+        (r"几张起|多少张起|起批|minimum purchase", "moq 起订量"),
+        (r"多久发|几天发|发出要|生产周期|dispatch time", "交期 production"),
+        (r"寄样|小样|sample rug", "样品 swatch"),
+        (r"量大|批量优惠|bulk price", "阶梯 折扣"),
+        (r"瑕疵|损坏|defective", "破损 退换"),
+    ):
+        if re.search(pattern, query):
+            query += " " + expansion
+    return query
+
+
+def lexical(query, docs):
+    """BM25 on English words and overlapping Chinese bigrams."""
+
+    def tokens(s):
+        s = s.lower()
+        return Counter(
+            re.findall(r"[a-z]+-\d+|[a-z]{3,}", s)
+            + re.findall(r"(?=([\u4e00-\u9fff]{2}))", s)
+        )
+
+    items = [tokens(d["title"] + " " + d["keywords"] + " " + d["text"]) for d in docs]
+    if not items:
+        return []
+    df = Counter(t for item in items for t in item)
+    avg = max(1, sum(sum(item.values()) for item in items) / len(items))
+    weights = {
+        t: log1p((len(items) - df[t] + 0.5) / (df[t] + 0.5))
+        for t in tokens(query)
+        if df[t]
+    }
+    result = []
+    for item in items:
+        norm = 1.2 * (0.25 + 0.75 * sum(item.values()) / avg)
+        score = sum(w * 2.2 * item[t] / (item[t] + norm) for t, w in weights.items())
+        result.append(score / (score + 3))
+    return result
 
 
 class Knowledge:
@@ -151,6 +202,7 @@ class Knowledge:
         scoped = supplier_scope(query, docs)
         if scoped is not None:
             return scoped
+        query = rewrite(query)
         docs = [d for d in docs if d.get("kind") != "offers"]
         skus = set(re.findall(r"[a-z]+-\d+", query))
         if skus:
@@ -171,7 +223,7 @@ class Knowledge:
                 sims = [self.vectors[d["id"]] @ vector for d in docs]
         found = []
         words = set(re.findall(r"[a-z]+-\d+|[a-z]{3,}|[\u4e00-\u9fff]{2,}", query))
-        for doc, sim in zip(docs, sims):
+        for doc, sim, lex in zip(docs, sims, lexical(query, docs)):
             hits = sum(word.lower() in query for word in doc["keywords"].split())
             if doc.get("imported"):
                 haystack = (doc["title"] + " " + doc["text"]).lower()
@@ -184,6 +236,6 @@ class Knowledge:
                     continue
             if not hits and sim < 0.48:
                 continue
-            score = float(sim) + min(3, hits) * 0.21
+            score = float(sim) + min(3, hits) * 0.21 + 0.35 * lex
             found.append({**doc, "score": round(score, 3)})
         return sorted(found, key=lambda d: -d["score"])[:3]

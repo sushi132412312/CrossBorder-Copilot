@@ -1,0 +1,50 @@
+[
+  [
+    "DEMO-01 500 张，指定工厂 C，每张上限 USD 22.93",
+    "clarify"
+  ],
+  [
+    "DEMO-01 500 张，排除松原地毯，排除禾川织造，20 天内生产，最高单价 USD 5",
+    "clarify"
+  ],
+  [
+    "Please quote 500 units of DEMO-01, only use Northwind, max USD 60.",
+    "clarify"
+  ],
+  [
+    "DEMO-01 500 张，禁止空运，含运费，发往洛杉矶，40 天内到港",
+    "CIF"
+  ],
+  [
+    "DEMO-01 500 张，禁止空运，含运费，发往洛杉矶，21 天内到港",
+    "clarify"
+  ],
+  [
+    "DEMO-01 500 张，DEMO-02 150 张，同一家供应商，排除禾川织造，总预算 USD 100",
+    "clarify"
+  ],
+  [
+    "DEMO-01 500 张，DEMO-02 150 张，同厂，20 天生产，按最低成本报价",
+    "禾川织造"
+  ],
+  [
+    "DEMO-01 500 张，20 天生产，按最低成本报价，最高单价 $22.94",
+    "松原地毯"
+  ],
+  [
+    "DEMO-01 500 张，20 天生产，按最低成本报价，总预算 USD 11,469.99",
+    "clarify"
+  ],
+  [
+    "DEMO-01 500 张，20 天生产，按最低成本报价，总预算 USD 11,470",
+    "松原地毯"
+  ],
+  [
+    "DEMO-01 500 张，20 天生产，必须由 Oak Mills 供货，排除 Oak Mills",
+    "clarify"
+  ],
+  [
+    "500 units of DEMO-01, only use Oak Mills, total budget USD 12,000.",
+    "Oak Mills"
+  ]
+]

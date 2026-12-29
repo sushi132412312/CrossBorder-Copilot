@@ -43,9 +43,11 @@ def read(body):
         or not re.fullmatch(r"[^\\/\x00-\x1f]{1,120}", name)
     ):
         raise ValueError("请检查文件名和文档类型。")
-    suffix = ".xlsx" if kind == "products" else ".pdf"
+    suffix = (
+        (".xlsx",) if kind == "products" else (".pdf", ".png", ".jpg", ".jpeg", ".webp")
+    )
     if not name.lower().endswith(suffix) or not isinstance(content, str):
-        raise ValueError("请选择 " + suffix + " 文件。")
+        raise ValueError("请选择 " + " / ".join(suffix) + " 文件。")
     try:
         blob = base64.b64decode(content, validate=True)
     except ValueError:
@@ -53,7 +55,15 @@ def read(body):
     if not 0 < len(blob) <= 3 * 1024**2:
         raise ValueError("单个文件限 3 MB 且不能为空。")
     try:
-        rows = excel(blob) if kind == "products" else pdf(blob, kind)
+        if kind == "products":
+            rows = excel(blob)
+        elif name.lower().endswith(".pdf"):
+            rows = pdf(blob, kind)
+        else:
+            import vision
+            from document_readers import ocr_rows
+
+            rows = ocr_rows(vision.recognize(vision.image(blob)), kind, "图片")
     except ValueError as exc:
         if str(exc).isascii():
             raise ValueError("文档格式无效，请检查文件。") from None
@@ -106,6 +116,8 @@ def review(db, kind, rows):
                 if row["base"]
                 else "无目录基准价，请核实 SKU 与单价"
             )
+        if row.get("ocr"):
+            row["warning"] = "OCR 结果请核对原图 " + (row.get("warning") or "")
         seen.add(key)
 
 

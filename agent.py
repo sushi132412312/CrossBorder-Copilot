@@ -7,6 +7,7 @@ import urllib.request
 from time import perf_counter
 
 import logistics
+import limits
 import terms
 from business import compare_suppliers, drafts, quote_sheet
 from copilot import (
@@ -80,6 +81,15 @@ def answer_from_docs(message, docs):
 
 
 def rule_route(text, state):
+    if (
+        re.search(r"[a-z]+-\d+", text, re.I)
+        and re.search(
+            r"lead time|moq|minimum order|validity|起订量|有效期|交期", text, re.I
+        )
+        and re.search(r"\bfrom\b|供应商|的|厂家|\bfor\b", text, re.I)
+        and not re.search(r"\d+\s*(张|件|units?|rugs?)", text, re.I)
+    ):
+        return "knowledge"
     if re.search(r"知识库|查文档|查资料", text):
         return "knowledge"
     if logistics.shipping_request(text) and (
@@ -260,6 +270,11 @@ def respond(body, previous, products, kb):
         if docs[0].get("imported"):
             return finish("answered", "导入资料摘录，内容待核实。\n" + docs[0]["text"])
         return finish("answered", excerpt or docs[0]["text"])
+
+    if limits.has_limits(text):
+        return finish(
+            "clarify", "包含采购限制，请将完整要求带入采购任务，核验条件后再确认报价。"
+        )
 
     explicit = call(
         "parse_rules", parse_rules, re.sub(r"\d+(?:\.\d+)?\s*[%％]", " ", text)

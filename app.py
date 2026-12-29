@@ -14,6 +14,7 @@ import insights
 import logistics
 import selling
 import sourcing
+import vision
 import storage
 from business import SUPPLIERS
 from copilot import ROOT, analyze, model_available
@@ -22,6 +23,9 @@ from local_model import local_server
 from quotation import pdf
 
 UPLOADS = {
+    "/api/vision/search": vision.search,
+    "/api/vision/bind": vision.bind,
+    "/api/vision/ocr": vision.screenshot,
     "/api/documents/preview": documents.preview,
     "/api/documents/commit": documents.commit,
 }
@@ -77,8 +81,17 @@ class Handler(BaseHTTPRequestHandler):
             "/documents.css": ("documents.css", "text/css"),
             "/tasks.js": ("tasks.js", "text/javascript"),
             "/tasks.css": ("tasks.css", "text/css"),
-            "/api/benchmark": ("data/benchmark.json", "application/json"),
+            "/api/benchmark": ("data/benchmark34.json", "application/json"),
+            "/api/benchmark/v33": ("data/benchmark.json", "application/json"),
+            "/vision.css": ("vision.css", "text/css"),
+            "/vision.js": ("vision.js", "text/javascript"),
         }
+        photo = re.fullmatch(r"/api/photos/([A-Z]{1,12}-[0-9]{1,9})", self.path)
+        if photo:
+            try:
+                return self.reply(vision.photo(photo[1]), mime="image/jpeg")
+            except ValueError:
+                return self.reply({}, 404)
         if self.path == "/api/offers":
             return self.reply(documents.registry())
         if self.path == "/api/tasks":
@@ -111,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(
                 {
                     "app": "CrossBorder Copilot",
-                    "version": "3.3.0",
+                    "version": "3.4.0",
                     "model": model_available(),
                     "local": self.server.local_model,
                     "search": self.server.kb.engine,

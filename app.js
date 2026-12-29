@@ -9,6 +9,7 @@ const money = (n) =>
   n == null ? "待核实" : Number(n).toLocaleString("en-US", { style: "currency", currency: "USD" });
 const number = (n) => Number(n).toLocaleString("en-US");
 const paths = {
+  camera: "M3 6h4l2-3h6l2 3h4v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
   folder: "M2 6v-2h7l2 3h11v13H2V6zm0 4h20",
   freight:
     "M2 5h12v12H8m-4 0H2V5m12 4h4l4 5v3h-2m-4 0h-2M6 15a2 2 0 1 0 0 4 2 2 0 1 0 0-4M18 15a2 2 0 1 0 0 4 2 2 0 1 0 0-4",
@@ -42,6 +43,7 @@ const menu = {
   overview: ["经营看板", "dashboard", "模拟成交订单 · 美元计价 · 本月截至今天"],
   chat: ["询盘工作台", "chat", "多轮选品、工厂比价与英文报价"],
   tasks: ["采购任务", "trace", "多款比价 · 询盘条件核对 · 确认后生成客户版 PDF"],
+  visual: ["图片选品", "camera", "本地检索 · 按颜色、布局和纹理排序 · 材质与尺寸以目录为准"],
   negotiate: ["智能议价", "negotiation", "核对客户还价、毛利底线和备选方案"],
   freight: ["物流测算", "freight", "上海出运 · 模拟费率与汇率 · 税费、目的地操作及末端配送另计"],
   clients: ["客户管理", "users", "关联报价、安排跟进与记录模拟成交"],
@@ -77,8 +79,7 @@ const badge = (s, cls = "") => `<span class="tag ${cls}">${esc(s)}</span>`;
 const download = (id) =>
   `<a class="button primary" href="/api/quotes/${id}.pdf" download>${icon("download")} 下载 PDF</a>`;
 const qid = (id) => "VL-" + String(id).padStart(5, "0");
-const rug = (p) =>
-  `<div aria-hidden="true" class="rug ${p.material}" style="--rug:${{ grey: "#99a4a6", blue: "#7093ac", beige: "#d6bd97" }[p.color]}"></div>`;
+const rug = (p) => `<img loading="lazy" alt="${esc(p.sku)}" class="rugThumb" src="/api/photos/${p.sku}">`;
 const goods = (p) =>
   `<div class="goods">${rug(p)}<div><h3>${esc(p.label)}</h3><small>${p.sku}　·　${esc(p.dimensions)}</small></div></div>`;
 function notify(message) {
@@ -151,6 +152,7 @@ function view(key, render = true) {
       kb: knowledge,
       documents: documentCenter,
       tasks: () => taskPage(),
+      visual: visualPage,
       benchmark: benchmarkPage,
       overview: dashboard,
       negotiate: bargain,
@@ -307,7 +309,10 @@ async function send(text, extra = {}) {
   if (
     !extra.action &&
     !/查文档|查资料|知识库/.test(text) &&
-    (new Set(text.toUpperCase().match(/[A-Z]+-\d+/g)).size > 1 || /已核实|批量报价|采购任务/.test(text))
+    (new Set(text.toUpperCase().match(/[A-Z]+-\d+/g)).size > 1 ||
+      /已核实|批量报价|采购任务|同厂|同一.{0,2}(?:供应商|厂家|工厂)|(?:只|仅|禁止|不得|必须).{0,5}(?:海运|空运)|仅限|指定|排除|必须由|只允许|最高单价|上限|预算|不(?:得|能)?超过|最多|(?:美元|美金)\s*以内|budget|same (?:supplier|factory)|no air|sea only|exclude|maximum|must use|only use/i.test(
+        text,
+      ))
   ) {
     view("tasks", false);
     taskPage(text);

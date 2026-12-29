@@ -2,7 +2,7 @@
 const documentModes = {
   offers: [
     "供应商报价",
-    "PDF",
+    "PDF / 图片",
     "每页一家供应商，标明 Supplier、SKU、Unit price、MOQ、Lead time。单价与目录成本相差 30% 及以上时提示复核。",
   ],
   products: [
@@ -10,8 +10,12 @@ const documentModes = {
     "Excel",
     "下载模板并替换示例行。每个 SKU 只能新增一次，已有商品请到商品目录编辑。",
   ],
-  notes: ["知识资料", "PDF", "按页提取文本，勾选需要检索的段落。仅导入可信内容，避免个人信息和机密资料。"],
-  mail: ["询盘邮件", "文本", "粘贴一封询盘的正文，识别一款商品的规格、采购数量和待回复的问题。"],
+  notes: [
+    "知识资料",
+    "PDF / 图片",
+    "按页提取文本，勾选需要检索的段落。仅导入可信内容，避免个人信息和机密资料。",
+  ],
+  mail: ["询盘邮件", "文本 / 截图", "粘贴一封询盘的正文，识别一款商品的规格、采购数量和待回复的问题。"],
 };
 const exampleMail =
   "Hi, we need 80 beige polyester rugs, 160 × 230 cm. Could you confirm the MOQ, unit price in USD and lead time?\n\nAlex · buyer@example.com";
@@ -34,8 +38,8 @@ function documentCenter(kind = "offers", focusSku = "") {
  <div class="row wrap"><button id="extract" class="primary">提取询盘</button><button id="sample">填入示例</button></div>`
      : `<div class="docDrop row wrap" id="drop">
  <div class="docSeal">${icon("folder")}</div>
- <div><h2>选择或拖入${title}文件</h2><small>单次 1 个 · 最多 3 MB · ${type === "PDF" ? "文本型 PDF，最多 30 页，扫描件需先 OCR" : "XLSX，最多 500 款，数值不含公式"}</small></div>
- <input type="file" hidden id="upload" accept=".${file.split(".").pop()}">
+ <div><h2>选择或拖入${title}文件</h2><small>单次 1 个 · 最多 3 MB · ${type.startsWith("PDF") ? "PDF 最多 30 页（含最多 5 页扫描件）或 JPG / PNG / WebP · 本地 OCR" : "XLSX，最多 500 款，数值不含公式"}</small></div>
+ <input type="file" hidden id="upload" accept="${kind === "products" ? ".xlsx" : ".pdf,.png,.jpg,.jpeg,.webp"}">
  <button class="primary push" id="choose">选择文件</button>
  <button id="sample">预览示例</button>
  <a href="/${file}" download class="accent">${icon("download")} ${kind === "products" ? "下载模板" : "样例 PDF"}</a></div>`
@@ -55,8 +59,10 @@ function documentCenter(kind = "offers", focusSku = "") {
     out.textContent = e.message;
     out.className = "docError";
   };
-  if (kind === "mail") setupMail(out, fail);
-  else {
+  if (kind === "mail") {
+    setupMail(out, fail);
+    setupScreenshot(fail);
+  } else {
     const input = $("upload"),
       drop = $("drop"),
       sample = $("sample"),
@@ -182,6 +188,7 @@ function setupMail(out, fail) {
         missing,
         requested,
         email,
+        restricted,
       } = await api("/api/documents/inquiry", { text: text.value });
       if (run !== version || !out.isConnected) return;
       const item = [
@@ -205,13 +212,18 @@ function setupMail(out, fail) {
       out.innerHTML = `<div class="stack"><div class="row wrap">${badge("提取结果")} <strong>${esc(item)}</strong>${esc(email)}</div>
  <div>客户询问　${esc(requested.join("、") || "未明确")}　${missing.length ? badge("待补充 " + missing.join("、"), "amber") : badge("规格与数量齐全")}</div>
  <div class="row wrap"><button id="toChat" class="primary">带入询盘工作台</button><button id="toTask">带入采购任务</button><small>带入已识别的条件，不含邮箱，执行前可修改。</small></div></div>`;
+      if (restricted) {
+        $("toChat").disabled = true;
+        out.querySelector("small").textContent =
+          "含采购限制，带入去除邮箱的原文。请核对全部条件及其他个人信息。";
+      }
       if (f.unsupported_terms || f.clarification || (f.shipping && !f.lane)) {
         $("toChat").disabled = $("toTask").disabled = true;
         return;
       }
       $("toTask").onclick = () => {
         view("tasks", false);
-        taskPage(item);
+        taskPage(restricted || item);
       };
       $("toChat").onclick = () => {
         thread = null;

@@ -6,6 +6,8 @@ const taskSamples = [
   ],
   ["按时到港", "DEMO-01 500 张，发往洛杉矶，含运费，22 天内到港，毛利率 25%。"],
   ["已核实报价", "DEMO-01 500 张，20 天内生产，毛利率 25%，仅用已核实的 PDF 报价。"],
+  ["预算冲突", "DEMO-01 500 张，20 天内生产，CIF Los Angeles，最低毛利率 25%，最高单价 USD 25。"],
+  ["同厂采购", "DEMO-01 500 张，DEMO-02 150 张，20 天内生产，两款必须同一家工厂生产，按最低成本报价。"],
 ];
 const taskId = (id) => "VT-" + String(id).padStart(5, "0");
 const batchDownload = (id) =>
@@ -20,7 +22,7 @@ function taskPage(message = taskSamples[0][1], source = "all") {
  <div class="row wrap"><h2>采购需求</h2><div class="push row wrap">${taskSamples.map(([label], i) => `<button data-sample="${i}">${label}</button>`).join("")}</div></div>
  <textarea id="requestText" aria-label="采购需求" rows="3" maxlength="1500">${esc(message)}</textarea>
  <small>每款先写 SKU 再写数量，最多 8 款，共用生产期限与毛利率（默认 25%）。未指定运输方式的含运需求优先测算 CIF。</small>
- <div class="row wrap"><select id="taskSource" aria-label="比价范围"><option value="all">演示工厂 + 已核实 PDF</option><option value="verified">仅已核实 PDF</option><option value="catalog">仅演示工厂</option></select>${btn("审核报价", "nav", "documents", "plain accent")}<button id="runTask" class="primary push">${icon("ai")} 执行采购任务</button></div>
+ <div class="row wrap"><select id="taskSource" aria-label="比价范围"><option value="all">演示工厂 + 已核实报价</option><option value="verified">仅已核实报价</option><option value="catalog">仅演示工厂</option></select>${btn("审核报价", "nav", "documents", "plain accent")}<button id="runTask" class="primary push">${icon("ai")} 执行采购任务</button></div>
  </section><div id="taskOutput"></div>
  </div>
  <div class="panel taskSteps"><div class="paneltop row"><h2>执行记录</h2><span id="runStatus" class="push"></span></div><div id="taskSteps" class="pad" aria-live="polite"></div></div>
@@ -64,6 +66,25 @@ function taskPage(message = taskSamples[0][1], source = "all") {
       ? taskSheet(t)
       : `<div class="panel pad stack"><h2>还需要确认</h2><div>${esc(t.question)}</div><div><button id="fixTask">补充采购条件</button></div></div>`;
     if ($("fixTask")) $("fixTask").onclick = () => msg.focus();
+    const options = t.sheet?.alternatives || t.alternatives;
+    if (options?.length) {
+      const hard = t.sheet?.conditions?.limits || t.limits || {};
+      const tags = [
+        hard.unit_cap && "每张 ≤ " + money(hard.unit_cap),
+        hard.total_cap && "整单 ≤ " + money(hard.total_cap),
+        hard.supplier && "指定 " + hard.supplier,
+        hard.exclude && "排除 " + hard.exclude.join("、"),
+        hard.common && "同厂",
+        hard.transport && (hard.transport === "sea" ? "仅海运" : "仅空运"),
+      ].filter(Boolean);
+      $("taskOutput").insertAdjacentHTML(
+        "beforeend",
+        `<section class="panel pad stack"><div class="row wrap"><h2>采购方案对比</h2>${tags.map((v) => badge(v)).join("")}</div>
+      <div class="scroll"><table><thead><tr><th>策略</th><th>供应商</th><th>生产</th><th>最高单价</th><th>销售总额</th><th>核验</th></tr></thead><tbody>
+      ${options.map((o, i) => `<tr><td>${o.priority === "cost" ? "成本优先" : "交期优先"}</td><td>${esc(o.names.join("、"))}</td><td>${o.days} 天</td><td>${money(o.unit)}</td><td>${money(o.total)}</td><td>${o.reason ? badge([+o.unit_gap && "单价超 " + money(o.unit_gap), +o.total_gap && "整单超 " + money(o.total_gap)].filter(Boolean).join(" · ") || o.reason, "amber") : badge(options.findIndex((x) => !x.reason) === i ? "已选" : "可行")}</td></tr>`).join("")}
+      </tbody></table></div><small>按成本和交期分别测算，相同组合只显示一次。超预算方案仅供讨论，不能确认。</small></section>`,
+      );
+    }
     const confirm = $("confirmTask");
     if (confirm)
       confirm.onclick = async () => {
@@ -264,11 +285,22 @@ async function benchmarkPage() {
   $("page").innerHTML = '<div class="stack" id="bench">正在读取评测…</div>';
   const el = $("bench");
   try {
-    const [report, runs] = await Promise.all([api("/api/benchmark"), api("/api/tasks")]);
+    const [report, runs, old] = await Promise.all([
+      api("/api/benchmark"),
+      api("/api/tasks"),
+      api("/api/benchmark/v33"),
+    ]);
+    const bar = (title, rows) => {
+      const pass = rows.filter((r) => r.passed).length;
+      return `<div class="evalBar"><span>${esc(title)}</span><progress value="${pass}" max="${rows.length}"></progress><strong>${pass} / ${rows.length}</strong></div>`;
+    };
     const groups = [...new Set(report.cases.map((r) => r.group))];
-    el.innerHTML = `<section class="panel pad stack"><div class="row wrap"><h2>V3.3 固定评测集</h2>${badge(report.mode)}<small class="push">随版本发布的测试结果</small></div>
+    el.innerHTML = `<section class="panel pad stack"><div class="row wrap"><h2>V3.4 固定评测集</h2>${badge(report.mode)}<small class="push">随版本发布的测试结果</small></div>
  <div class="taskSum"><div><small>通过案例</small><b>${report.passed} / ${report.count}</b></div><div><small>平均耗时 / P95</small><strong>${report.mean} / ${report.p95} ms</strong></div><div><small>模型 Token / 回退</small><strong>${number(report.tokens)} / ${report.fallbacks} 次</strong></div></div>
  <small>模板化中英文场景，部分题型重复不同参数。询盘、目录和供应商校验使用规则，手册检索可使用向量，采购任务可由模型建议排序。耗时包含本地数据操作，不含模型启动。</small>
+ <h3>同题回归与新增覆盖</h3>
+ ${bar("V3.3 原题", old.cases)}${bar("V3.4 相同题目", report.cases.slice(0, old.count))}${bar("V3.4 新增", report.cases.slice(old.count))}
+ <small>新增题单独统计。留出题为手写样例，图片题使用模拟纹样的缩放图，OCR 使用演示报价。结果仅描述本次运行。</small>
  ${groups
    .map((g) => {
      const rs = report.cases.filter((r) => r.group === g);

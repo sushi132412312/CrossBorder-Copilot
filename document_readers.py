@@ -202,6 +202,26 @@ def quote_rows(text):
         yield row
 
 
+def ocr_rows(text, kind, location):
+    location += " · OCR"
+    if not text.strip():
+        return [dict(location=location, errors=["OCR 未识别到清晰文字"])]
+    if len(text) > 12000:
+        raise ValueError("OCR 识别结果过长，请拆分。")
+    if kind == "offers":
+        items = list(quote_rows(text))
+    else:
+        items = [
+            dict(text=text[i : i + 600], errors=[]) for i in range(0, len(text), 600)
+        ]
+    if len(items) > 150:
+        raise ValueError("提取超过 150 条，请拆分。")
+    return [
+        dict(r, ocr=True, location=location + f" · {i + 1}")
+        for i, r in enumerate(items)
+    ]
+
+
 def pdf(blob, kind):
     reader = PdfReader(BytesIO(blob))
     if reader.is_encrypted:
@@ -209,6 +229,7 @@ def pdf(blob, kind):
     if not 1 <= len(reader.pages) <= 30:
         raise ValueError("PDF 需为 1–30 页。")
     rows = []
+    scanned = 0
     for n, page in enumerate(reader.pages, 1):
         location = f"第 {n} 页"
         text = "\n".join(
@@ -219,9 +240,12 @@ def pdf(blob, kind):
         if len(text) > 12000:
             raise ValueError(f"{location}文本过长，请拆分。")
         if not text:
-            rows.append(
-                dict(location=location, errors=["无文本层，请先对扫描件做 OCR"])
-            )
+            from vision import scan
+
+            scanned += 1
+            if scanned > 5:
+                raise ValueError("单次最多识别 5 页扫描件，请拆分 PDF。")
+            rows.extend(ocr_rows(scan(blob, n - 1), kind, location))
         elif kind == "offers":
             parsed = list(quote_rows(text))
             if all(row["errors"] for row in parsed) and "sku" in text.lower():
@@ -258,6 +282,9 @@ def inquiry(body):
         raise ValueError("请粘贴 1–4000 字符的询盘正文。")
     email = re.search(r"[\w.+-]+@[\w.-]+\.\w+", text)
     clean = re.sub(r"[\w.+-]+@[\w.-]+\.\w+", " ", text)
+    import limits
+
+    restricted = clean if limits.has_limits(clean) else ""
     clean = re.sub(
         r"(?i)\b(?:MOQ|minimum order(?: quantity)?)\s*(?:is|of|:)?\s*\d[\d,]*\s*(?:pcs|units|pieces|rugs)?",
         " ",
@@ -305,4 +332,5 @@ def inquiry(body):
         requested=requested,
         missing=missing,
         email=email[0] if email else "",
+        restricted=restricted,
     )

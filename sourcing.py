@@ -10,6 +10,7 @@ import agent
 import business
 import documents
 import logistics
+import limits
 import selling
 import storage
 import terms
@@ -23,22 +24,41 @@ def requirements(body):
     text = body.get("message")
     if not isinstance(text, str) or not 1 <= len(text.strip()) <= 1500:
         raise ValueError("请输入 1–1500 字的采购需求。")
+    original = text
+    hard, text = limits.extract(text)
+    text = re.sub(
+        r"(?i)\b(\d+)\s+(?:units?|pieces?|rugs?|pcs)\s+of\s+([a-z]+-\d+)\b",
+        r"\2 \1 units",
+        text,
+    )
     constraints = terms.constraints(text)
+    constraints["limits"] = hard
     if constraints.get("clarification"):
         raise ValueError(constraints["clarification"])
     margin = constraints.get("margin_pct", "25")
     margin_rate(margin)
     if re.search(r"(?i)USD\s*\d|\$|\d\s*(?:美元|USD|美金)|EUR|CNY|¥|€", text):
         constraints["offer"] = str(selling.parse_price(text, None))
+    if hard.get("transport"):
+        constraints["shipping"] = True
     question = logistics.capture(constraints, text)
     if question:
         raise ValueError(question)
+    if hard.get("transport"):
+        air = hard["transport"] == "air"
+        explicit = constraints.get("required_mode")
+        if explicit in ("CIF", "FOB", "AIR") and air != (explicit == "AIR"):
+            raise ValueError("指定运输方式和贸易条款冲突，请核对。")
+        if explicit in (None, "INCLUDED"):
+            constraints["required_mode"] = "AIR" if air else "CIF"
     if constraints.get("shipping") and not constraints.get("required_mode"):
         constraints["required_mode"] = "INCLUDED"
     source = body.get("source", "all")
     if source not in ("all", "verified", "catalog"):
         raise ValueError("请确认比价范围。")
-    if terms.matches("仅用已核实|只用已审核|verified only", text):
+    if terms.matches(
+        "仅用已核实|只用已审核|仅限已核实|只用已核实|verified only", original
+    ):
         source = "verified"
     slots = list(SKU.finditer(text))
     if len(slots) > 8:
@@ -180,7 +200,14 @@ def add_offers(db, lines, req, verified):
 
 def select(lines, req, duration=0):
     cond = req["conditions"]
+    hard = cond.get("limits", {})
+    groups = []
     for line in lines:
+        for o in line["options"]:
+            reason = limits.vendor_error(hard, o)
+            if reason and reason not in o["reasons"]:
+                o["eligible"] = False
+                o["reasons"].append(reason)
         eligible = [
             o
             for o in line["options"]
@@ -192,13 +219,40 @@ def select(lines, req, duration=0):
         ]
         if not eligible:
             sku = line["product"]["sku"]
+            if hard.get("supplier"):
+                raise ValueError(
+                    f"{sku} 指定供应商 {hard['supplier']} 没有符合数量、交期和有效期的可用报价。请核对名称及审核记录。"
+                )
             raise ValueError(
                 f"{sku} 暂无满足条件的报价，请核实供应商有效期、起订量和交期，或调整采购条件。"
             )
         eligible.sort(key=lambda o: (o["total"], o["days"]))
-        if req["priority"] == "fastest":
-            eligible.sort(key=lambda o: o["days"])
-        line["chosen"] = eligible[0]
+        groups.append(eligible)
+    for line, pick in zip(lines, choose(groups, hard, req["priority"])):
+        line["chosen"] = pick
+    return groups
+
+
+def choose(groups, hard, priority):
+    def key(options):
+        cost = sum(o["total"] for o in options)
+        days = max(o["days"] for o in options)
+        return (days, cost) if priority == "fastest" else (cost, days)
+
+    if not hard.get("common"):
+        return [min(group, key=lambda o: key([o])) for group in groups]
+    by_name = []
+    for group in groups:
+        index = {}
+        for o in group:
+            index.setdefault(limits.canonical(o["name"]), o)
+        by_name.append(index)
+    names = set.intersection(*(set(g) for g in by_name))
+    if not names:
+        raise ValueError(
+            "没有一家供应商可以同时满足全部商品的数量和期限。请补充同厂报价或核实是否允许拆单。"
+        )
+    return min(([g[name] for g in by_name] for name in sorted(names)), key=key)
 
 
 def shipping(lines, req, mode):
@@ -278,6 +332,7 @@ def calculate(req, lines, ship):
 
 
 def validate(sheet):
+    limits.check(sheet)
     rate = margin_rate(sheet["margin"])
     if any(
         not l["chosen"]["eligible"] or l["total_cost"] > l["total_price"] * (1 - rate)
@@ -295,6 +350,57 @@ def validate(sheet):
     ):
         raise ValueError("明细与合计不一致。")
     return sheet
+
+
+def alternatives(req, lines, ship):
+    groups = select(lines, req, (ship or {}).get("days") or 0)
+    hard = req["conditions"]["limits"]
+    options = []
+    selected = None
+    seen = set()
+    for priority in (req["priority"], "cost", "fastest"):
+        picks = choose(groups, hard, priority)
+        ids = tuple(p["id"] for p in picks)
+        if ids in seen:
+            continue
+        seen.add(ids)
+        sheet = calculate(
+            dict(req, priority=priority),
+            [dict(l, chosen=p) for l, p in zip(lines, picks)],
+            ship,
+        )
+        reason = ""
+        try:
+            limits.check(sheet)
+        except ValueError as exc:
+            reason = str(exc)
+        if not reason and not selected:
+            selected = sheet
+        unit = max(l["unit_price"] for l in sheet["lines"])
+        options.append(
+            dict(
+                priority=priority,
+                names=list(dict.fromkeys(p["name"] for p in picks)),
+                days=max(p["days"] for p in picks),
+                total=sheet["total_price"],
+                unit=unit,
+                reason=reason,
+                unit_gap=max(D(0), unit - D(hard.get("unit_cap", unit))),
+                total_gap=max(
+                    D(0),
+                    sheet["total_price"]
+                    - D(hard.get("total_cap", sheet["total_price"])),
+                ),
+            )
+        )
+    if not selected:
+        exc = ValueError(
+            "预算与毛利要求冲突，已暂停报价。请与客户确认预算，或经批准后调整毛利率重新测算。"
+        )
+        exc.alternatives = options
+        raise exc
+    selected["alternatives"] = options
+    return selected
 
 
 def execute(db, req, run):
@@ -321,7 +427,7 @@ def execute(db, req, run):
         except ValueError:
             if i + 1 == len(req["modes"]):
                 raise
-    sheet = run("price", "核算成本与目标毛利", lambda s: calculate(req, lines, ship))
+    sheet = run("price", "对比备选方案与预算", lambda s: alternatives(req, lines, ship))
     run("validate", "复核供货条件和金额", lambda s: validate(sheet))
     sheet["draft"] = run("draft", "生成英文报价草稿", lambda s: draft(sheet))
     return sheet
@@ -375,6 +481,7 @@ def start(body, emit=lambda event: None):
     )
     try:
         req = run("extract", "解析采购条件", lambda s: requirements(body))
+        task["limits"] = req["conditions"]["limits"]
         run("plan", "规划比价与运输步骤", lambda s: plan(body, req, s))
         with storage.connect() as db:
             db.execute("BEGIN")
@@ -382,6 +489,7 @@ def start(body, emit=lambda event: None):
         task.update(status="ready", sheet=sheet, request=req, source=req["source"])
     except ValueError as exc:
         task.update(status="clarify", question=str(exc))
+        task["alternatives"] = getattr(exc, "alternatives", [])
     task.update(
         ms=round((perf_counter() - started) * 1000, 2),
         tokens=sum(s.get("tokens") or 0 for s in steps),
@@ -412,6 +520,10 @@ def confirm(body):
         if task["status"] != "ready":
             raise ValueError("请先补充采购条件。")
         if not task["confirmed"]:
+            checked = requirements(task)
+            for k in ("items", "conditions", "margin", "source"):
+                if checked[k] != task["request"][k]:
+                    raise ValueError("原始要求或校验规则已变化，请重新执行任务。")
             fresh = execute(db, task["request"], lambda tool, title, fn: fn({}))
             if json.loads(storage.encode(fresh)) != task["sheet"]:
                 raise ValueError("报价、成本或有效期发生变化，请重新执行任务。")

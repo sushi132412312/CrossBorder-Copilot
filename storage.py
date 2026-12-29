@@ -37,6 +37,7 @@ def init():
     with connect() as db:
         db.executescript("""
             CREATE TABLE IF NOT EXISTS products(sku TEXT PRIMARY KEY, data TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS product_images(sku TEXT PRIMARY KEY, image BLOB NOT NULL);
             CREATE TABLE IF NOT EXISTS threads(id TEXT PRIMARY KEY, title TEXT, state TEXT, version INTEGER);
             CREATE TABLE IF NOT EXISTS turns(id INTEGER PRIMARY KEY, thread TEXT, message TEXT, reply TEXT,
                 created TEXT DEFAULT (datetime('now','localtime')));
