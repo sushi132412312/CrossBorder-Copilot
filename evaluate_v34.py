@@ -7,6 +7,7 @@ import tempfile
 from contextlib import nullcontext
 from datetime import date, timedelta
 from math import ceil
+from io import BytesIO
 from pathlib import Path
 from time import perf_counter
 from unittest.mock import patch
@@ -119,7 +120,11 @@ def evaluate(local):
                 )["matches"]
                 actual = [m["sku"] for m in matches]
             elif group == "扫描页 OCR":
-                raw = vision.scan((ROOT / "data/supplier-example.pdf").read_bytes(), 0)
+                # Page 1 rasterized once at 144 dpi, avoiding host font substitution.
+                raster = vision.image((ROOT / "data/supplier-scan.png").read_bytes())
+                scanned = BytesIO()
+                raster.save(scanned, format="PDF", resolution=144, quality=96)
+                raw = vision.scan(scanned.getvalue(), 0)
                 row = ocr_rows(raw, "offers", "1")[0]
                 actual = [
                     row["supplier"],

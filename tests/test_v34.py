@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 import documents
 import vision
-import pypdfium2
+from PIL import Image
 from document_readers import inquiry
 import sourcing
 import storage
@@ -160,11 +160,9 @@ class Acceptance(unittest.TestCase):
                 vision.search(args)
 
     def test_ocr(self):
-        with pypdfium2.PdfDocument(
-            (ROOT / "data/supplier-example.pdf").read_bytes()
-        ) as pdf:
-            page = pdf[0]
-            im = page.render(scale=2).to_pil().convert("RGB")
+        # Same pixels on all platforms. The source PDF uses unembedded Helvetica.
+        with Image.open(ROOT / "data/supplier-scan.png") as raster:
+            im = raster.convert("RGB")
         for ext in ("PNG", "PDF"):
             out = io.BytesIO()
             im.save(out, format=ext, resolution=144, quality=96)
@@ -177,6 +175,7 @@ class Acceptance(unittest.TestCase):
                 self.assertIn("DEMO-01", vision.screenshot(payload)["text"])
             row = documents.preview(payload)["rows"][0]
             self.assertTrue(row["ocr"])
+            self.assertIn("warning", row, (ext, row))
             self.assertIn("OCR", row["warning"])
             self.assertEqual(
                 (

@@ -21,6 +21,8 @@ Start with [Run locally](#run-locally). Upgrading from 3.4 requires reinstalling
 
 ### Image search and document review
 
+For reproducible OCR, the test and benchmark use a [144 dpi scan](data/supplier-scan.png) of the first page of the bundled sample. The original uses unembedded Helvetica, which can render differently between hosts. Tests check the image and a text-free PDF made from the same pixels. Review uploaded documents against their originals.
+
 ![A reference image and five simulated rug matches after importing the sample catalog](vision-preview.png)
 
 1. Open **图片选品 → 试用示例图**. Add `米色 涤纶 160×230` to narrow the matches. Choose **采购询价**, enter a quantity and check the SKU before planning. **管理图片** replaces or restores one SKU's image. Default swatches are generated locally for the demo. Only an explicit replacement persists a normalized JPEG in SQLite.
