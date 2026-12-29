@@ -240,6 +240,7 @@ async function clientCard(id) {
     c.name,
     `<div class="stack">
  <div class="row wrap">${badge(c.market)} ${badge(c.stage, "grey")}<small>下次跟进　${c.due || "待安排"}</small>${btn("编辑 / 写跟进", "sales-edit", c.id, "primary push")}</div>
+ <button id="managePreference" data-do="sales-pref" data-val="${c.id}">管理采购偏好</button>
  ${customerBatches(c)}
  <div class="row"><h3>单品报价</h3>${btn("新建议价", "sales-start", c.id, "plain accent push")}</div>
  ${qs.map((q) => `<div class="row wrap">${btn(qid(q.id), "snapshot", q.id)} ${money(q.total_price)} <small>至 ${q.expiry}</small><span class="push">${data.crm.sold.includes(q.id) ? badge("已记录") : q.expiry < data.crm.today ? badge("已过期", "grey") : btn("记录模拟成交", "sales-win", q.id)}</span></div>`).join("") || "<small>还没有报价。在报价记录中打开详情可关联客户。</small>"}
@@ -379,6 +380,7 @@ function listing(id) {
   $("writing").requestSubmit();
 }
 async function salesAction(action, val) {
+  if (action === "pref") return managePreferences(Number(val));
   if (action === "task") {
     view("tasks", false);
     taskPage(undefined, "all", Number(val));

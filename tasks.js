@@ -1,5 +1,6 @@
 "use strict";
 const taskSamples = [
+  ["最快到港", "DEMO-01 500 张，20 天内生产，毛利率 25%，发往洛杉矶，含运费，最快到港，总预算 USD 19000。"],
   ["预算内最快", "DEMO-01 500 张，20 天内生产，毛利率 25%，最高单价 USD 24，生产最快。"],
   [
     "多款合并报价",
@@ -23,7 +24,7 @@ function taskPage(message = taskSamples[0][1], source = "all", openId = null) {
  <div class="row wrap"><h2>采购需求</h2><span id="versionLabel"></span><button class="plain accent push" id="freshTask">＋ 新建独立任务</button></div>
  <div class="row wrap">${taskSamples.map(([label], i) => `<button data-sample="${i}">${label}</button>`).join("")}</div>
  <textarea id="requestText" aria-label="采购需求" rows="3" maxlength="1500">${esc(message)}</textarea>
- <small>每款先写 SKU 再写数量，最多 8 款，共用生产期限与毛利率（默认 25%）。未指定运输方式的含运需求优先测算 CIF。</small>
+ <div class="row wrap"><small>最多 8 款 · 默认毛利率 25% · 未限定运输方式时同时测算海运与空运</small><button id="usePrefs" class="plain accent push">带入客户偏好</button></div>
  <div class="row wrap"><select id="taskSource" aria-label="比价范围"><option value="all">演示工厂 + 已核实报价</option><option value="verified">仅已核实报价</option><option value="catalog">仅演示工厂</option></select>${btn("审核报价", "nav", "documents", "plain accent")}<button id="runTask" class="primary push">${icon("ai")} 执行采购任务</button></div>
  </section><div id="taskOutput"></div>
  </div>
@@ -35,6 +36,7 @@ function taskPage(message = taskSamples[0][1], source = "all", openId = null) {
     choice = $("taskSource"),
     history = $("historyTasks");
   choice.value = source;
+  $("usePrefs").onclick = () => preferencePicker(msg);
   let parent = null;
   function setParent(t) {
     parent = t?.flow?.latest === t?.id && t && !t.flow.won ? t.id : null;
@@ -58,7 +60,7 @@ function taskPage(message = taskSamples[0][1], source = "all", openId = null) {
     (b) =>
       (b.onclick = () => {
         msg.value = taskSamples[b.dataset.sample][1];
-        choice.value = b.dataset.sample === "3" ? "verified" : "all";
+        choice.value = b.dataset.sample === "4" ? "verified" : "all";
         setParent(null);
         reset();
       }),
@@ -67,7 +69,7 @@ function taskPage(message = taskSamples[0][1], source = "all", openId = null) {
   reload();
   let serial = 0;
   const lock = (flag) => {
-    for (const el of [run, msg, choice, ...sampleButtons]) el.disabled = flag;
+    for (const el of [run, msg, choice, $("usePrefs"), ...sampleButtons]) el.disabled = flag;
     history.inert = flag;
   };
   const display = (t) => {
@@ -80,7 +82,11 @@ function taskPage(message = taskSamples[0][1], source = "all", openId = null) {
       ? taskSheet(t)
       : `<div class="panel pad stack"><h2>还需要确认</h2><div>${esc(t.question)}</div><div><button id="fixTask">补充采购条件</button></div></div>`;
     if ($("fixTask")) $("fixTask").onclick = () => msg.focus();
-    mountWorkflow(t, loadVersion, (change) => execute({ parent: t.id, amend: true, message: change }));
+    mountWorkflow(t, loadVersion, (change, restore = null) => {
+      const acknowledge = /取消|删除|解除/.test(change);
+      if (acknowledge && !window.confirm("确认本轮移除指定的预算限制并重新测算？")) return;
+      execute({ parent: t.id, amend: !restore, message: change, restore, acknowledge });
+    });
     const confirm = $("confirmTask");
     if (confirm)
       confirm.onclick = async () => {
@@ -188,7 +194,7 @@ async function taskArchive(el, history = false) {
 function traceTask(steps, t) {
   $("runStatus").innerHTML = t ? taskTag(t) : badge("执行中");
   const plan = steps.find((s) => s.plan)?.plan;
-  const total = plan ? plan.length + 2 + Number(steps.some((s) => s.tool === "replan")) : 0;
+  const total = t ? steps.length : plan ? Math.max(plan.length + 2, steps.length) : 0;
   const completed = steps.filter((s) => s.state !== "running").length;
   $("taskSteps").innerHTML =
     (total ? `<progress aria-label="任务进度" value="${completed}" max="${total}"></progress>` : "") +
@@ -299,7 +305,7 @@ async function benchmarkPage() {
     const [report, runs, old] = await Promise.all([
       api("/api/benchmark"),
       api("/api/tasks"),
-      api("/api/benchmark/v34"),
+      api("/api/benchmark/v35"),
     ]);
     const bar = (title, rows) => {
       const pass = rows.filter((r) => r.passed).length;
@@ -307,14 +313,14 @@ async function benchmarkPage() {
     };
     const groups = [...new Set(report.cases.map((r) => r.group))];
     const m = report.metrics;
-    el.innerHTML = `<section class="panel pad stack"><div class="row wrap"><h2>V3.5 固定评测集</h2>${badge(report.mode)}<small class="push">随版本发布的测试结果</small></div>
+    el.innerHTML = `<section class="panel pad stack"><div class="row wrap"><h2>V3.6 固定评测集</h2>${badge(report.mode)}<small class="push">随版本发布的测试结果</small></div>
  <div class="taskSum"><div><small>通过案例</small><b>${report.passed} / ${report.count}</b></div><div><small>平均耗时 / P95</small><strong>${report.mean} / ${report.p95} ms</strong></div><div><small>模型 Token / 回退</small><strong>${number(report.tokens)} / ${report.fallbacks} 次</strong></div></div>
  <small>模板化中英文场景，部分题型重复不同参数。询盘、目录和供应商校验使用规则，手册检索可使用向量，采购任务可由模型建议排序。耗时包含本地数据操作，不含模型启动。</small>
- <h3>同题回归与新增覆盖</h3>
- ${bar("V3.4 原题", old.cases)}${bar("V3.5 相同题目", report.cases.slice(0, old.count))}${bar("V3.5 新增", report.cases.slice(old.count))}
+ ${visualScores(report)}<h3>同题回归与新增覆盖</h3>
+ ${bar("V3.5 原题", old.cases)}${bar("V3.6 相同题目", report.cases.slice(0, old.count))}${bar("V3.6 新增", report.cases.slice(old.count))}
  <div class="taskSum"><div><small>条件遗漏 · 独立字段核对</small><strong>${m.missing} / ${m.checked}</strong></div><div><small>应拦截却放行</small><strong>${m.required - m.blocked} / ${m.required}</strong></div><div><small>预算内最快方案命中</small><strong>${m.best} / ${m.ranked}</strong></div></div>
  <small>同一组 ${m.ranked} 道限价题中，只比较最高速度和最低成本的基线命中 ${m.pair} 道。该基线按固定演示价格重建。</small>
- <small>新增题单独统计。留出题为手写样例，图片题使用模拟纹样的缩放图，OCR 使用演示报价。结果仅描述本次运行。</small>
+ <small>新增题单独统计。留出题为手写样例，图片题使用模拟纹样的缩放、加白边、裁切和旋转变体，OCR 使用演示报价。结果仅描述本次运行。</small>
  ${groups
    .map((g) => {
      const rs = report.cases.filter((r) => r.group === g);

@@ -16,6 +16,7 @@ import selling
 import sourcing
 import vision
 import workflow
+import preferences
 import storage
 from business import SUPPLIERS
 from copilot import ROOT, analyze, model_available
@@ -31,6 +32,7 @@ UPLOADS = {
     "/api/documents/commit": documents.commit,
 }
 SALES_ROUTES = {
+    "/api/preferences": preferences.handle,
     "/api/tasks/link": workflow.link,
     "/api/tasks/win": workflow.win,
     "/api/tasks/simulate": sourcing.simulate,
@@ -85,7 +87,10 @@ class Handler(BaseHTTPRequestHandler):
             "/documents.css": ("documents.css", "text/css"),
             "/tasks.js": ("tasks.js", "text/javascript"),
             "/tasks.css": ("tasks.css", "text/css"),
-            "/api/benchmark": ("data/benchmark35.json", "application/json"),
+            "/api/benchmark": ("data/benchmark36.json", "application/json"),
+            "/api/benchmark/v35": ("data/benchmark35.json", "application/json"),
+            "/planning.js": ("planning.js", "text/javascript"),
+            "/planning.css": ("planning.css", "text/css"),
             "/api/benchmark/v34": ("data/benchmark34.json", "application/json"),
             "/workflow.js": ("workflow.js", "text/javascript"),
             "/workflow.css": ("workflow.css", "text/css"),
@@ -108,6 +113,12 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 with storage.connect() as db:
                     result = sourcing.get(db, task[1])
+                    if (
+                        result["confirmed"]
+                        and not task[2]
+                        and not result["flow"]["won"]
+                    ):
+                        result["risks"] = workflow.risks(db, result["sheet"])
             except ValueError:
                 return self.reply({}, 404)
             if not task[2]:
@@ -131,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(
                 {
                     "app": "CrossBorder Copilot",
-                    "version": "3.5.0",
+                    "version": "3.6.0",
                     "model": model_available(),
                     "local": self.server.local_model,
                     "search": self.server.kb.engine,
@@ -182,6 +193,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             size = int(self.headers.get("Content-Length", 0))
             limit = 4 * 1024**2 + 8192 if self.path in UPLOADS else 20000
+            if self.path == "/api/vision/search":
+                limit = 12 * 1024**2 + 8192
             if not 0 < size <= limit:
                 raise ValueError("请求长度无效。")
             body = json.loads(self.rfile.read(size))

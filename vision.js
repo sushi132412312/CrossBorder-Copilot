@@ -52,22 +52,24 @@ function setupScreenshot(fail) {
 function visualPage() {
   $("page").innerHTML = `<div class="stack">
   <section class="panel pad photoTools">
-    <button id="dropPhoto" class="dropPhoto"><span id="probe">${icon("camera")}</span><span><strong>上传或拖入参考图</strong><br><small>JPG / PNG / WebP · 3 MB 以内</small></span></button>${photoInput("queryPhoto")}
+    <button id="dropPhoto" class="dropPhoto"><span id="probe">${icon("camera")}</span><span><strong>上传或拖入参考图</strong><br><small>最多 3 张 · 每张 ≤ 3 MB<br>JPG / PNG / WebP</small></span></button>${photoInput("queryPhoto")}
     <form id="findRug" class="stack">
-      <div class="row wrap"><h2>找相似款</h2>${badge("本机检索")}<button id="tryPhoto" type="button" class="plain accent push">试用示例图</button></div>
-      <input id="specPhoto" aria-label="选品条件" maxlength="120" placeholder="可选条件，如 米色 涤纶 160×230 或 菱格">
-      <div class="row wrap"><button class="primary">检索商品</button><button id="resetPhoto" type="button">重置</button><small>参考图仅用于本次检索。相似度分数不代表匹配概率。</small></div>
+      <div class="row wrap"><h2>图文找款</h2>${badge("本机检索")}<button id="tryPhoto" type="button" class="plain accent push">试用示例图</button></div>
+      <input id="specPhoto" aria-label="选品条件" maxlength="120" placeholder="风格或规格，如 北欧几何、米色 涤纶 160×230">
+      <input id="buyText" aria-label="采购条件" maxlength="500" placeholder="选款后带入采购任务，如 发往洛杉矶，最快到港，总预算 USD 19000">
+      <div class="row wrap"><button class="primary">检索商品</button><button id="resetPhoto" type="button">重置</button><small>不保存参考图 · 材质与尺寸来自目录 · 分数不是概率</small></div>
     </form>
   </section>
   <div class="row wrap"><h2 id="photoTitle" aria-live="polite">正在加载图库…</h2><small id="photoFilters"></small><small class="push">默认图为模拟纹样 · 可替换为本机商品图</small></div>
-  <div id="photoGrid"></div></div>`;
+  <div id="searchNote" class="hint" hidden></div><div id="photoGrid"></div></div>`;
   const grid = $("photoGrid"),
     query = $("specPhoto"),
     drop = $("dropPhoto"),
     file = $("queryPhoto"),
     title = $("photoTitle"),
     filters = $("photoFilters");
-  let content = "",
+  file.multiple = true;
+  let content = [],
     version = 0;
   async function run(imageFile) {
     const current = ++version;
@@ -75,27 +77,62 @@ function visualPage() {
     title.textContent = "检索中…";
     filters.textContent = "";
     try {
-      const candidate = imageFile ? await readPhoto(imageFile) : content;
+      const files = imageFile instanceof Blob ? [imageFile] : imageFile;
+      if (files?.length > 3) throw Error("一次最多选择 3 张图片。");
+      const candidate = files ? await Promise.all(Array.from(files, readPhoto)) : content;
       if (current !== version) return;
       if (imageFile) {
         content = candidate;
-        $("probe").innerHTML = `<img src="data:image/jpeg;base64,${content}" alt="参考图">`;
+        $("probe").innerHTML = content
+          .map((v, i) => `<img src="data:image/jpeg;base64,${v}" alt="参考图 ${i + 1}">`)
+          .join("");
       }
-      const r = await api("/api/vision/search", { content, query: query.value });
+      const r = await api("/api/vision/search", {
+        content: content[0],
+        content2: content[1],
+        content3: content[2],
+        query: query.value,
+      });
       if (current !== version || !grid.isConnected) return;
       title.textContent = (r.visual ? "相似款" : "商品图库") + " · " + r.matches.length;
-      const labels = { sku: "SKU", material: "材质", color: "颜色", size: "尺寸", style: "纹样" };
+      const labels = {
+        sku: "SKU",
+        material: "材质",
+        color: "颜色",
+        size: "尺寸",
+        style: "纹样",
+        semantic: "风格语义",
+      };
+      $("searchNote").hidden = !(r.references || query.value);
+      $("searchNote").textContent = [
+        r.engine,
+        r.references ? `${r.references} 张参考图` : "",
+        r.crops ? `${r.crops} 张已去除外边框` : "",
+        r.notice,
+      ]
+        .filter(Boolean)
+        .join("　·　");
       filters.textContent = r.filtered.length
         ? "已筛选 " + r.filtered.map((k) => labels[k]).join("、")
         : "";
       grid.innerHTML =
         r.matches
-          .map(({ sku, style, score }) => {
+          .map(({ sku, style, score, parts }) => {
             const p = data.products.find((x) => x.sku === sku);
             return `<article class="panel photoCard">
         <div class="photoArt">${rug(p)}${score !== null ? badge("相似度 " + score.toFixed(1)) : ""}</div>
         <div class="stack"><div class="row wrap"><strong>${esc(p.label)}</strong><small class="push">${esc(style)}</small></div>
         <small>${esc(sku)} · ${esc(p.dimensions)} · ${p.moq} 张起</small>
+        ${
+          Object.keys(parts).length
+            ? `<details class="similarity"><summary>匹配依据</summary>${Object.entries(parts)
+                .map(
+                  ([k, v]) =>
+                    `<div class="row">${{ color: "颜色", texture: "纹理与布局", clip: "视觉语义", text: "图文余弦相似度" }[k]} <strong class="push">${v}</strong></div>`,
+                )
+                .join("")}</details>`
+            : ""
+        }
         <div class="row wrap"><button data-order="${sku}" class="primary">采购询价</button><button data-bind="${sku}" class="plain accent push">管理图片</button></div></div>
         </article>`;
           })
@@ -114,10 +151,10 @@ function visualPage() {
   drop.ondrop = (e) => {
     e.preventDefault();
     drop.classList.remove("over");
-    if (e.dataTransfer.files.length) run(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files.length) run([...e.dataTransfer.files]);
   };
   file.onchange = () => {
-    if (file.files.length) run(file.files[0]);
+    if (file.files.length) run([...file.files]);
     file.value = "";
   };
   $("findRug").onsubmit = (e) => {
@@ -148,7 +185,7 @@ function visualPage() {
       );
       $("orderPhoto").onsubmit = (ev) => {
         ev.preventDefault();
-        const msg = sku + " " + $("photoQty").value + " 张";
+        const msg = sku + " " + $("photoQty").value + " 张，" + $("buyText").value.trim();
         view("tasks", false);
         taskPage(msg);
       };

@@ -13,6 +13,8 @@ class TaskInput(BaseModel):
     use_model: bool = False
     parent: int | None = Field(default=None, gt=0)
     amend: bool = False
+    restore: int | None = Field(default=None, gt=0)
+    acknowledge: bool = False
 
 
 class Reading(BaseModel):
@@ -153,6 +155,11 @@ def evidence(text):
 # A delta can replace only an explicitly named slot. Original clauses remain the audit trail.
 def amend(old, delta):
     text = old.strip().rstrip("。")
+    delta = re.sub(
+        r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])",
+        lambda m: m[0].replace(",", ""),
+        delta,
+    )
     text = re.sub(
         r"(?i)\b(\d+)\s+(?:units?|pieces?|rugs?|pcs)\s+of\s+([a-z]+-\d+)\b",
         r"\2 \1 units",
@@ -167,6 +174,81 @@ def amend(old, delta):
     for part in re.split(r"[，；;。\n]|,(?!\d{3}(?!\d))", delta):
         part = part.strip()
         if not part:
+            continue
+        relative = re.fullmatch(
+            r"(?i)(?:([a-z]+-\d+)\s*)?(?:数量)?\s*(再加|追加|增加|减少|减去|减掉|再减|add|increase by|reduce by)\s*(\d+)\s*(张|件|units?|%|％)?",
+            part,
+        )
+        if relative:
+            from sourcing import requirements
+            from decimal import Decimal
+
+            rows = requirements(dict(message=text))["items"]
+            sku, verb, amount, unit = relative.groups()
+            rows = [r for r in rows if not sku or r.get("sku") == sku.upper()]
+            if len(rows) != 1:
+                raise ValueError("请指定要增减数量的 SKU。")
+            qty = rows[0]["quantity"]
+            change = (
+                Decimal(amount) * qty / 100 if unit in ("%", "％") else Decimal(amount)
+            )
+            target = qty + (
+                -change
+                if verb.lower() in ("减少", "减去", "减掉", "再减", "reduce by")
+                else change
+            )
+            if not 1 <= target < 10**9 or target != int(target) or not change:
+                raise ValueError("调整后数量需为正整数，请指定具体张数。")
+            part = (sku or "") + " 改为 " + str(int(target)) + " 张"
+            part = part.strip()
+        if re.fullmatch(r"(?:运输(?:方式)?)?(?:改为|改成|换成)(?:海运|空运)", part):
+            text = re.sub(
+                limits.SEA + "|" + limits.AIR + r"|空运|海运|air freight|by air",
+                "",
+                text,
+                flags=re.I,
+            )
+            text += "，只能" + part[-2:]
+            continue
+        removal = re.fullmatch(
+            r"(?:取消|删除|解除)(单价上限|最高单价|总预算|预算限制|预算上限|预算)", part
+        )
+        replacement = re.fullmatch(
+            r"(?:单价上限|最高单价|每张上限|总预算|整单预算|预算)(?:改到|改为|改成|调整为|设为|为|:|：)?\s*(每张)?\s*(?:USD|\$)?\s*(\d+(?:\.\d+)?)\s*(?:美元|美金)?",
+            part,
+            re.I,
+        )
+        if removal or replacement:
+            fields_to_change = [
+                "unit_cap" if ("单价" in part or "每张" in part) else "total_cap"
+            ]
+            if removal and removal[1] in ("预算", "预算限制", "预算上限"):
+                fields_to_change = ["unit_cap", "total_cap"]
+            kept = []
+            removed = False
+            for clause in re.split(r"[，；;。\n]|,(?!\d{3}(?!\d))", text):
+                if not limits.MONEY.search(clause) or not set(
+                    limits.extract(clause)[0]
+                ).intersection(fields_to_change):
+                    kept.append(clause)
+                    continue
+                if set(evidence(clause)[0]["fields"]) - {"价格"} or re.search(
+                    r"[a-z]+-\d+|\d+\s*张|%|洛杉矶|Los Angeles", clause, re.I
+                ):
+                    raise ValueError("价格和其他条件写在同一句，请分开填写后调整。")
+                removed = True
+            if removal and not removed:
+                raise ValueError("未找到对应预算，请核对原始需求。")
+            if replacement:
+                kept.append(
+                    (
+                        "最高单价 USD "
+                        if fields_to_change[0] == "unit_cap"
+                        else "总预算 USD "
+                    )
+                    + replacement[2]
+                )
+            text = "，".join(kept)
             continue
         update = re.fullmatch(
             r"(?i)(?:把\s*)?(?:([a-z]+-\d+)\s*(?:的)?)?(?:数量|quantity|qty)?\s*(?:调整为|改成|改到|改为|变更为|增加到|换成|change to|to|:|：)?\s*([1-9]\d{0,8})\s*(?:张|件|units?|rugs?|pcs)?",

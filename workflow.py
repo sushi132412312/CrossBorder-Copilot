@@ -17,6 +17,7 @@ def init(db):
         CREATE TABLE IF NOT EXISTS task_clients(
           root INTEGER PRIMARY KEY,client INTEGER NOT NULL,won INTEGER UNIQUE);
         CREATE INDEX IF NOT EXISTS by_customer ON task_clients(client);
+        CREATE TABLE IF NOT EXISTS preferences(client INTEGER PRIMARY KEY,data TEXT NOT NULL,revision INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS sale_items(
           sale INTEGER,sku TEXT,qty INTEGER,revenue INTEGER,cost INTEGER,
           PRIMARY KEY(sale,sku));
@@ -85,7 +86,8 @@ def link(body):
     client = positive(body["client"])
     with storage.connect() as db:
         db.execute("BEGIN IMMEDIATE")
-        f, _ = active(db, key)
+        f, sheet = active(db, key)
+        check_sale(db, sheet)
         p = crm.find(db, client)
         if f["client"]:
             raise ValueError("该系列已关联客户。")
@@ -108,6 +110,71 @@ def cents(value):
     return int(n)
 
 
+def risks(db, sheet):
+    """Inspect current sources without changing the agreed snapshot."""
+    import documents, business, logistics
+
+    problems = []
+    lines = sheet.get("lines") or [
+        dict(
+            product=sheet["product"],
+            chosen=sheet["factory"],
+            quantity=sheet["quantity"],
+        )
+    ]
+    records = None
+    for line in lines:
+        old = line["chosen"]
+        sku = line["product"]["sku"]
+        n = line["quantity"]
+        if old.get("source"):
+            if records is None:
+                records = {
+                    "D" + str(r["id"]): r for r in documents.records("offers", db)
+                }
+            r = records.get(old["id"])
+            if not r or r["status"] != "approved":
+                problems.append(sku + " 供应商报价已停用、失效或撤回")
+            elif (
+                r["revision"] != old.get("revision")
+                or r["supplier"] != old["name"]
+                or r["sku"] != sku
+                or Decimal(r["unit_cost"]) != Decimal(str(old["cost"]))
+                or r["days"] != old["days"]
+                or n < r["moq"]
+            ):
+                problems.append(sku + " 供应商审核版本或供货条件已变更")
+        else:
+            p = storage.product(db, sku)
+            vendor = next((v for v in business.SUPPLIERS if v["id"] == old["id"]), None)
+            now = business.offer(p, vendor, n, None) if vendor else None
+            if (
+                not now
+                or not now["eligible"]
+                or now["cost"] != Decimal(str(old["cost"]))
+                or now["days"] != old["days"]
+                or now["name"] != old["name"]
+            ):
+                problems.append(sku + " 工厂状态、成本、起订量或交期有变化")
+    ship = sheet.get("shipping")
+    if sheet.get("lines") and ship and ship["mode"] != "FOB":
+        lane = logistics.LANES.get(sheet["conditions"]["lane"])
+        kind = "air" if ship["mode"] == "AIR" else "sea"
+        if (
+            not lane
+            or lane[kind + "_days"] != ship["days"]
+            or Decimal(lane[kind]) * sheet["quantity"] != Decimal(str(ship["freight"]))
+        ):
+            problems.append("运价或运输时间已变更")
+    return problems
+
+
+def check_sale(db, sheet):
+    issues = risks(db, sheet)
+    if issues:
+        raise ValueError("，".join(issues) + "。请重新测算并确认新报价。")
+
+
 def win(body):
     import crm
 
@@ -119,6 +186,7 @@ def win(body):
         f, sheet = active(db, key)
         if f["client"] != client:
             raise ValueError("请核对报价对应的客户。")
+        check_sale(db, sheet)
         p = crm.find(db, client)
         revenue, cost = cents(sheet["total_price"]), cents(sheet["total_cost"])
         items = [

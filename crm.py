@@ -279,6 +279,7 @@ def close_sale(data):
         if db.execute("SELECT 1 FROM sales WHERE quote=?", (quote,)).fetchone():
             raise ValueError("已记录该报价的模拟成交，不能重复计入。")
         sheet = json.loads(row["data"])
+        workflow.check_sale(db, sheet)
         revenue, cost = (
             int(Decimal(str(sheet[k])) * 100) for k in ("total_price", "total_cost")
         )

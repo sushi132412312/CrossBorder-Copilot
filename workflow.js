@@ -46,8 +46,8 @@ function mountWorkflow(t, loadVersion, execute) {
   const focus = options.find((x) => x.priority === s?.priority),
     cheap = options.find((x) => x.priority === "cost");
   const why =
-    focus && cheap && focus.days < cheap.days
-      ? `比成本优先方案多报 ${money(focus.total - cheap.total)}，生产缩短 ${cheap.days - focus.days} 天。`
+    focus && cheap && focus.elapsed < cheap.elapsed
+      ? `比成本优先方案多报 ${money(focus.total - cheap.total)}，总周期缩短 ${cheap.elapsed - focus.elapsed} 天。`
       : "";
   const changes =
     prev && s
@@ -67,15 +67,16 @@ function mountWorkflow(t, loadVersion, execute) {
            (
              o,
            ) => `<div class="option35 ${o === focus ? "selected" : o.reason ? "blocked" : ""}"><div class="row wrap"><strong>${strategies[o.priority] || "方案"}</strong>${o === focus ? badge("已选") : ""}</div>
- <b>${money(o.total)}</b><span>${o.days} 天生产 · 最高 ${money(o.unit)} / 张</span><small>${esc(o.names.join("、"))}</small>
+ <b>${money(o.total)}</b><span>${o.mode && o.mode !== "FOB" ? `${o.mode === "AIR" ? "空运" : "海运"} · 共 ${o.elapsed} 天` : o.days + " 天生产"}</span><small>${esc(o.names.join("、"))} · 最高 ${money(o.unit)} / 张</small>
  ${o.reason ? badge([+o.unit_gap && "单价超 " + money(o.unit_gap), +o.total_gap && "整单超 " + money(o.total_gap)].filter(Boolean).join(" · ") || o.reason, "amber") : ""}
  </div>`,
          )
          .join(
            "",
-         )}</div><small>${why} 以销售总额显示，均衡方案按采购成本和生产天数等权比较。策略可能选中同一组合。</small>`
+         )}</div><small>${why} 卡片显示销售总额，均衡方案按综合成本和周期等权比较。策略可能重合。</small>`
      : ""
  }
+ ${travelPanel(t)}
  <details><summary>查看条件原文与模型核对结果</summary>
  ${(t.evidence || []).map((e) => `<p>${badge(e.fields.join(" · ") || "待核对", "grey")}　${esc(e.source)}</p>`).join("")}
  <small>${
@@ -92,6 +93,7 @@ function mountWorkflow(t, loadVersion, execute) {
  <div id="flowActions" class="row wrap"></div></section>`,
   );
   const confirmBtn = $("confirmTask");
+  wireTravel(t, execute);
   if (confirmBtn && !current) confirmBtn.remove();
   if (current && t.review_required && confirmBtn) {
     confirmBtn.parentElement.parentElement.insertAdjacentHTML(
@@ -117,10 +119,21 @@ function mountWorkflow(t, loadVersion, execute) {
           (
             v,
           ) => `<div class="taskLine"><div class="row wrap"><strong>V${v.version} · ${taskId(v.id)}</strong>${badge(v.id === f.won ? "已成交" : v.id === f.active ? "当前报价" : v.confirmed ? "已被替代" : v.total ? "草稿" : "待补充", "grey")}<button class="push" data-version="${v.id}">查看</button></div>
- <p>${esc(v.message)}</p><small>${v.created}　${v.qty ? number(v.qty) + " 张 · " + money(v.total) : ""}</small></div>`,
+ <p>${esc(v.message)}</p><small>${v.created}　${v.qty ? number(v.qty) + " 张 · " + money(v.total) : ""}</small>${current && t.id !== v.id ? `<button class="plain accent" data-restore="${v.id}">恢复为新草稿</button>` : ""}</div>`,
         )
         .join("")}</div>`,
     );
+    $("detail")
+      .querySelectorAll("[data-restore]")
+      .forEach(
+        (b) =>
+          (b.onclick = () => {
+            if (window.confirm("将按该版本的要求重新核价，原记录不会变更。")) {
+              $("dialog").close();
+              execute("恢复报价", Number(b.dataset.restore));
+            }
+          }),
+      );
     $("detail")
       .querySelectorAll("[data-version]")
       .forEach(
@@ -138,7 +151,7 @@ function mountWorkflow(t, loadVersion, execute) {
       "sales-client",
       f.client,
     );
-  if (f.active === t.id && !f.won && s.expiry >= data.crm.today) {
+  if (f.active === t.id && !f.won && !t.risks?.length && s.expiry >= data.crm.today) {
     const link = !f.client;
     actions.insertAdjacentHTML(
       "beforeend",
@@ -204,7 +217,7 @@ function simulateConditions(t, execute) {
     try {
       const r = await api("/api/tasks/simulate", { parent: t.id, message });
       if (!out.isConnected || version !== token) return;
-      out.innerHTML = `<div class="stack"><p>${esc(r.message)}</p>${r.alternatives.map((x) => `<div class="row wrap">${strategies[x.priority]} · ${x.days} 天 <strong class="push">${money(x.total)}</strong></div>`).join("")}<button id="applySim" type="button">生成新版本</button></div>`;
+      out.innerHTML = `<div class="stack"><p>${esc(r.message)}</p>${r.alternatives.map((x) => `<div class="row wrap">${strategies[x.priority]} · ${x.mode && x.mode !== "FOB" ? `${x.mode === "AIR" ? "空运" : "海运"} 共 ${x.elapsed} 天` : `生产 ${x.days} 天`} <strong class="push">${money(x.total)}</strong></div>`).join("")}<button id="applySim" type="button">生成新版本</button></div>`;
       $("applySim").onclick = () => {
         $("dialog").close();
         execute(message);

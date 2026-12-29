@@ -23,4 +23,4 @@ jobs:
       - run: python -m pip check
       - run: for file in *.js; do node --check "$file"; done
       - run: python -m unittest discover -s tests -v
-      - run: python evaluate_v35.py
+      - run: python evaluate_v36.py --no-clip

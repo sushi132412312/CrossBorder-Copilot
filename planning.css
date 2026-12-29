@@ -1,0 +1,85 @@
+.travel36 {
+  border: 1px solid #dbe8e3;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #f7fcfa, #fff);
+  padding: 16px;
+  gap: 12px;
+}
+.tradeChart {
+  width: 100%;
+  height: auto;
+  max-height: 195px;
+  font-size: 13px;
+  fill: #516761;
+}
+.travel36 button {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+.travel36 .active36 {
+  color: #fff;
+  background: var(--green);
+}
+#routeInfo {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 600;
+}
+.danger36 {
+  background: #fff2db;
+  color: #8d4518;
+  padding: 14px;
+  border-radius: 10px;
+}
+#prefForm input[type="checkbox"],
+#prefPreview input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+}
+#prefForm select,
+#prefForm input:not([type="checkbox"]),
+#prefCustomer {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+#probe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#probe img + img {
+  margin-left: -44px;
+  transform: rotate(7deg);
+  border: 2px solid white;
+}
+#probe img + img + img {
+  transform: rotate(13deg);
+}
+.dropPhoto {
+  flex-wrap: wrap;
+  padding: 14px;
+}
+.similarity {
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--green);
+}
+#searchNote {
+  background: var(--mint);
+  color: var(--green);
+  padding: 12px 15px;
+  border-radius: 10px;
+}
+@media (max-width: 640px) {
+  .tradeChart {
+    font-size: 16px;
+  }
+  .travel36 {
+    padding: 10px;
+  }
+  #prefForm .pair {
+    grid-template-columns: 1fr;
+  }
+}

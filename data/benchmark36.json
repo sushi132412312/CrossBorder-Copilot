@@ -1,0 +1,6080 @@
+{
+  "mode": "Qwen + MiniLM",
+  "passed": 461,
+  "count": 461,
+  "mean": 737.75,
+  "p95": 4920.93,
+  "tokens": 12295,
+  "fallbacks": 0,
+  "cases": [
+    {
+      "group": "询盘字段",
+      "text": "Quote 120 grey wool rugs 160 x 230 cm, CIF Hamburg. Target USD 22 per rug, production within 17 days.",
+      "expected": [
+        120,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        120,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 13.78,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 120 grey wool rugs 160 x 230 cm, CIF Tokyo. Target $22 each, production within 17 days.",
+      "expected": [
+        120,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        120,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.64,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 120 grey wool rugs 160 x 230 cm, CIF Los Angeles. Target USD 22.00, production within 17 days.",
+      "expected": [
+        120,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        120,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.6,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 120 grey wool rugs 160 x 230 cm, FOB Shanghai, ship to Tokyo. Target 22 USD, production within 17 days.",
+      "expected": [
+        120,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "actual": [
+        120,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "passed": true,
+      "ms": 0.62,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 275 grey wool rugs 160 x 230 cm, CIF Hamburg. Target USD 22 per rug, production within 17 days.",
+      "expected": [
+        275,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        275,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.58,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 275 grey wool rugs 160 x 230 cm, CIF Tokyo. Target $22 each, production within 17 days.",
+      "expected": [
+        275,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        275,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.53,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 275 grey wool rugs 160 x 230 cm, CIF Los Angeles. Target USD 22.00, production within 17 days.",
+      "expected": [
+        275,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        275,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.55,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 275 grey wool rugs 160 x 230 cm, FOB Shanghai, ship to Tokyo. Target 22 USD, production within 17 days.",
+      "expected": [
+        275,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "actual": [
+        275,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "passed": true,
+      "ms": 0.41,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 500 grey wool rugs 160 x 230 cm, CIF Hamburg. Target USD 22 per rug, production within 17 days.",
+      "expected": [
+        500,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        500,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.29,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 500 grey wool rugs 160 x 230 cm, CIF Tokyo. Target $22 each, production within 17 days.",
+      "expected": [
+        500,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        500,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.26,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 500 grey wool rugs 160 x 230 cm, CIF Los Angeles. Target USD 22.00, production within 17 days.",
+      "expected": [
+        500,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        500,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.28,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 500 grey wool rugs 160 x 230 cm, FOB Shanghai, ship to Tokyo. Target 22 USD, production within 17 days.",
+      "expected": [
+        500,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "actual": [
+        500,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "passed": true,
+      "ms": 0.53,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 1010 grey wool rugs 160 x 230 cm, CIF Hamburg. Target USD 22 per rug, production within 17 days.",
+      "expected": [
+        1010,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        1010,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.7,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 1010 grey wool rugs 160 x 230 cm, CIF Tokyo. Target $22 each, production within 17 days.",
+      "expected": [
+        1010,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        1010,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.74,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 1010 grey wool rugs 160 x 230 cm, CIF Los Angeles. Target USD 22.00, production within 17 days.",
+      "expected": [
+        1010,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        1010,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.86,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 1010 grey wool rugs 160 x 230 cm, FOB Shanghai, ship to Tokyo. Target 22 USD, production within 17 days.",
+      "expected": [
+        1010,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "actual": [
+        1010,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "passed": true,
+      "ms": 0.57,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 2000 grey wool rugs 160 x 230 cm, CIF Hamburg. Target USD 22 per rug, production within 17 days.",
+      "expected": [
+        2000,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        2000,
+        "HAM",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.44,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 2000 grey wool rugs 160 x 230 cm, CIF Tokyo. Target $22 each, production within 17 days.",
+      "expected": [
+        2000,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        2000,
+        "TYO",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.41,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 2000 grey wool rugs 160 x 230 cm, CIF Los Angeles. Target USD 22.00, production within 17 days.",
+      "expected": [
+        2000,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "actual": [
+        2000,
+        "LAX",
+        "22.00",
+        17,
+        "CIF"
+      ],
+      "passed": true,
+      "ms": 0.46,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "询盘字段",
+      "text": "Quote 2000 grey wool rugs 160 x 230 cm, FOB Shanghai, ship to Tokyo. Target 22 USD, production within 17 days.",
+      "expected": [
+        2000,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "actual": [
+        2000,
+        "TYO",
+        "22.00",
+        17,
+        "FOB"
+      ],
+      "passed": true,
+      "ms": 0.45,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-01",
+      "expected": "DEMO-01",
+      "actual": "DEMO-01",
+      "passed": true,
+      "ms": 12.79,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-02",
+      "expected": "DEMO-02",
+      "actual": "DEMO-02",
+      "passed": true,
+      "ms": 8.66,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-03",
+      "expected": "DEMO-03",
+      "actual": "DEMO-03",
+      "passed": true,
+      "ms": 11.13,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-04",
+      "expected": "DEMO-04",
+      "actual": "DEMO-04",
+      "passed": true,
+      "ms": 7.87,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-05",
+      "expected": "DEMO-05",
+      "actual": "DEMO-05",
+      "passed": true,
+      "ms": 28.26,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-06",
+      "expected": "DEMO-06",
+      "actual": "DEMO-06",
+      "passed": true,
+      "ms": 10.47,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-07",
+      "expected": "DEMO-07",
+      "actual": "DEMO-07",
+      "passed": true,
+      "ms": 8.63,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-08",
+      "expected": "DEMO-08",
+      "actual": "DEMO-08",
+      "passed": true,
+      "ms": 9.07,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-09",
+      "expected": "DEMO-09",
+      "actual": "DEMO-09",
+      "passed": true,
+      "ms": 10.39,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-10",
+      "expected": "DEMO-10",
+      "actual": "DEMO-10",
+      "passed": true,
+      "ms": 8.74,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-11",
+      "expected": "DEMO-11",
+      "actual": "DEMO-11",
+      "passed": true,
+      "ms": 7.83,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-12",
+      "expected": "DEMO-12",
+      "actual": "DEMO-12",
+      "passed": true,
+      "ms": 9.04,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-13",
+      "expected": "DEMO-13",
+      "actual": "DEMO-13",
+      "passed": true,
+      "ms": 8.88,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-14",
+      "expected": "DEMO-14",
+      "actual": "DEMO-14",
+      "passed": true,
+      "ms": 9.64,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-15",
+      "expected": "DEMO-15",
+      "actual": "DEMO-15",
+      "passed": true,
+      "ms": 9.63,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-16",
+      "expected": "DEMO-16",
+      "actual": "DEMO-16",
+      "passed": true,
+      "ms": 9.21,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-17",
+      "expected": "DEMO-17",
+      "actual": "DEMO-17",
+      "passed": true,
+      "ms": 10.06,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-18",
+      "expected": "DEMO-18",
+      "actual": "DEMO-18",
+      "passed": true,
+      "ms": 10.82,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-19",
+      "expected": "DEMO-19",
+      "actual": "DEMO-19",
+      "passed": true,
+      "ms": 10.37,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "目录匹配",
+      "text": "查询商品 DEMO-20",
+      "expected": "DEMO-20",
+      "actual": "DEMO-20",
+      "passed": true,
+      "ms": 10.16,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 羊毛和涤纶区别",
+      "expected": "M01",
+      "actual": [
+        "M01"
+      ],
+      "passed": true,
+      "ms": 14.79,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 色卡",
+      "expected": "M02",
+      "actual": [
+        "M02"
+      ],
+      "passed": true,
+      "ms": 6.51,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 试单",
+      "expected": "P01",
+      "actual": [
+        "P01"
+      ],
+      "passed": true,
+      "ms": 6.31,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 交期",
+      "expected": "P02",
+      "actual": [
+        "P02"
+      ],
+      "passed": true,
+      "ms": 6.13,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 报价有效期",
+      "expected": "P03",
+      "actual": [
+        "P03"
+      ],
+      "passed": true,
+      "ms": 6.75,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 阶梯折扣",
+      "expected": "P04",
+      "actual": [
+        "P04"
+      ],
+      "passed": true,
+      "ms": 5.9,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 破损",
+      "expected": "P05",
+      "actual": [
+        "P05"
+      ],
+      "passed": true,
+      "ms": 5.23,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 FOB",
+      "expected": "P06",
+      "actual": [
+        "P06"
+      ],
+      "passed": true,
+      "ms": 6.62,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 swatch",
+      "expected": "M02",
+      "actual": [
+        "M02"
+      ],
+      "passed": true,
+      "ms": 5.99,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 volume discount",
+      "expected": "P04",
+      "actual": [
+        "P04"
+      ],
+      "passed": true,
+      "ms": 6.49,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 refund",
+      "expected": "P05",
+      "actual": [
+        "P05"
+      ],
+      "passed": true,
+      "ms": 6.23,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 CIF",
+      "expected": "P06",
+      "actual": [
+        "P06"
+      ],
+      "passed": true,
+      "ms": 5.63,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 毛利率",
+      "expected": "P04",
+      "actual": [
+        "P04"
+      ],
+      "passed": true,
+      "ms": 6.71,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查资料 试单起订量",
+      "expected": "P01",
+      "actual": [
+        "P01"
+      ],
+      "passed": true,
+      "ms": 7.07,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查文档 DEMO-01 Oak Mills 的交期",
+      "expected": "Oak Mills",
+      "actual": [
+        "Oak Mills"
+      ],
+      "passed": true,
+      "ms": 3.2,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查文档 DEMO-01 Oak Mills 的报价",
+      "expected": "Oak Mills",
+      "actual": [
+        "Oak Mills"
+      ],
+      "passed": true,
+      "ms": 1.93,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查文档 DEMO-01 Lake Textiles 的交期",
+      "expected": "Lake Textiles",
+      "actual": [
+        "Lake Textiles"
+      ],
+      "passed": true,
+      "ms": 3.05,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查文档 DEMO-01 Lake Textiles 的报价",
+      "expected": "Lake Textiles",
+      "actual": [
+        "Lake Textiles"
+      ],
+      "passed": true,
+      "ms": 2.28,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查文档 DEMO-01 Cedar Loom 的交期",
+      "expected": "Cedar Loom",
+      "actual": [
+        "Cedar Loom"
+      ],
+      "passed": true,
+      "ms": 2.03,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "检索 Recall@3",
+      "text": "查文档 DEMO-01 Cedar Loom 的报价",
+      "expected": "Cedar Loom",
+      "actual": [
+        "Cedar Loom"
+      ],
+      "passed": true,
+      "ms": 1.79,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Northwind 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 9.52,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Northwind 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 10.37,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 ZZZZZ 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 10.72,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 ZZZZZ 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 12.82,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Oak Mill 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 17.03,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Oak Mill 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 14.5,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Cedar Mill 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 12.4,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Cedar Mill 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 20.76,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Lake Fabrics 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 16.43,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Lake Fabrics 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 14.02,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Orion 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 11.7,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Orion 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 63.15,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Elm Textiles 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 13.67,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Elm Textiles 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 12.82,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Meadow 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 11.33,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Meadow 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 12.81,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Sun Works 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 12.73,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Sun Works 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 11.28,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Nova 的报价",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 11.95,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "无依据拒答",
+      "text": "查文档 DEMO-01 Nova 的交期",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 12.84,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 500 张，20 天生产，毛利率 20%，最低成本",
+      "expected": "10750.00",
+      "actual": "10750.00",
+      "passed": true,
+      "ms": 4728.58,
+      "tokens": 180,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 500 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "11470.00",
+      "actual": "11470.00",
+      "passed": true,
+      "ms": 5752.66,
+      "tokens": 180,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 500 张，DEMO-02 300 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "22054.00",
+      "actual": "22054.00",
+      "passed": true,
+      "ms": 6932.63,
+      "tokens": 195,
+      "fallback": false
+    },
+    {
+      "group": "条件拦截",
+      "text": "DEMO-01 500 张，5 天生产",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 5394.84,
+      "tokens": 171,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 550 张，20 天生产，毛利率 20%，最低成本",
+      "expected": "11825.00",
+      "actual": "11825.00",
+      "passed": true,
+      "ms": 5700.88,
+      "tokens": 180,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 550 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "12617.00",
+      "actual": "12617.00",
+      "passed": true,
+      "ms": 4920.93,
+      "tokens": 180,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 550 张，DEMO-02 300 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "23201.00",
+      "actual": "23201.00",
+      "passed": true,
+      "ms": 6180.04,
+      "tokens": 192,
+      "fallback": false
+    },
+    {
+      "group": "条件拦截",
+      "text": "DEMO-01 550 张，5 天生产",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 4059.62,
+      "tokens": 174,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 600 张，20 天生产，毛利率 20%，最低成本",
+      "expected": "12900.00",
+      "actual": "12900.00",
+      "passed": true,
+      "ms": 4298.95,
+      "tokens": 180,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 600 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "13764.00",
+      "actual": "13764.00",
+      "passed": true,
+      "ms": 4491.3,
+      "tokens": 180,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 600 张，DEMO-02 300 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "24348.00",
+      "actual": "24348.00",
+      "passed": true,
+      "ms": 9208.28,
+      "tokens": 195,
+      "fallback": false
+    },
+    {
+      "group": "条件拦截",
+      "text": "DEMO-01 600 张，5 天生产",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9231.77,
+      "tokens": 174,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 750 张，20 天生产，毛利率 20%，最低成本",
+      "expected": "16125.00",
+      "actual": "16125.00",
+      "passed": true,
+      "ms": 8706.37,
+      "tokens": 183,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 750 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "17205.00",
+      "actual": "17205.00",
+      "passed": true,
+      "ms": 6615.83,
+      "tokens": 183,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 750 张，DEMO-02 300 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "27789.00",
+      "actual": "27789.00",
+      "passed": true,
+      "ms": 5483.61,
+      "tokens": 192,
+      "fallback": false
+    },
+    {
+      "group": "条件拦截",
+      "text": "DEMO-01 750 张，5 天生产",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 4629.15,
+      "tokens": 174,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 900 张，20 天生产，毛利率 20%，最低成本",
+      "expected": "19350.00",
+      "actual": "19350.00",
+      "passed": true,
+      "ms": 7990.27,
+      "tokens": 183,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 900 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "20646.00",
+      "actual": "20646.00",
+      "passed": true,
+      "ms": 4393.53,
+      "tokens": 183,
+      "fallback": false
+    },
+    {
+      "group": "任务报价",
+      "text": "DEMO-01 900 张，DEMO-02 300 张，20 天生产，毛利率 25%，最低成本",
+      "expected": "31230.00",
+      "actual": "31230.00",
+      "passed": true,
+      "ms": 5293.12,
+      "tokens": 195,
+      "fallback": false
+    },
+    {
+      "group": "条件拦截",
+      "text": "DEMO-01 900 张，5 天生产",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 4446.93,
+      "tokens": 175,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 100 张，优先最快生产",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 5625.65,
+      "tokens": 170,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 100 张，生产最快，5 天内到港，CIF Tokyo",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 4158.93,
+      "tokens": 181,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 200 张，优先最快生产",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 4247.93,
+      "tokens": 170,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 200 张，生产最快，5 天内到港，CIF Tokyo",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 3838.51,
+      "tokens": 178,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 300 张，优先最快生产",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 3988.6,
+      "tokens": 170,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 300 张，生产最快，5 天内到港，CIF Tokyo",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 3771.12,
+      "tokens": 178,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 400 张，优先最快生产",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 4172.02,
+      "tokens": 170,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 400 张，生产最快，5 天内到港，CIF Tokyo",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 4933.84,
+      "tokens": 178,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 500 张，优先最快生产",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 4949.89,
+      "tokens": 170,
+      "fallback": false
+    },
+    {
+      "group": "策略选择",
+      "text": "DEMO-01 500 张，生产最快，5 天内到港，CIF Tokyo",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 3761.56,
+      "tokens": 178,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "采购 500 张米色涤纶地毯，160×230cm，20 天内生产完成，发往洛杉矶，目标毛利率 25%，最低成本",
+      "expected": "13600.00",
+      "actual": "13600.00",
+      "passed": true,
+      "ms": 4842.31,
+      "tokens": 193,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "Please quote 500 beige polyester rugs 160x230 cm, CIF Los Angeles. Production within 20 days. Our target is USD 25 per rug. Lowest cost.",
+      "expected": "13600.00",
+      "actual": "13600.00",
+      "passed": true,
+      "ms": 5561.68,
+      "tokens": 195,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 500 张，DEMO-02 300 张，CIF Los Angeles，20 天内生产，毛利率25%，最低成本",
+      "expected": "25345.00",
+      "actual": "25345.00",
+      "passed": true,
+      "ms": 4450.53,
+      "tokens": 198,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 500 张，20 天内生产，仅用已核实的 PDF 报价",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 4210.89,
+      "tokens": 183,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 500 张，发往洛杉矶，含运费，22 天内到港，最低成本",
+      "expected": "18070.00",
+      "actual": "18070.00",
+      "passed": true,
+      "ms": 4224.97,
+      "tokens": 182,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 500 张，CIF Los Angeles，22 天内到港",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 4311.29,
+      "tokens": 177,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 80 张，DEMO-02 500 张，合并报价",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 4441.01,
+      "tokens": 182,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "Please quote DEMO-02 500 units and DEMO-09, same shipment.",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 8.85,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 500 张，含税送到东京",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.84,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "组合任务",
+      "text": "DEMO-01 500 张，20 天生产，最低成本，客户目标价 USD 30 per rug",
+      "expected": "15000.00",
+      "actual": "15000.00",
+      "passed": true,
+      "ms": 4247.36,
+      "tokens": 185,
+      "fallback": false
+    },
+    {
+      "group": "单价边界",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，最高单价 USD 15",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 17.97,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "单价边界",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，最高单价 USD 22",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 8.54,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "单价边界",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，最高单价 USD 25",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 366.7,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "单价边界",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，最高单价 USD 26",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 14.33,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "单价边界",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，最高单价 USD 27",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 13.71,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "单价边界",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，最高单价 USD 27.19",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 11.18,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "单价边界",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，最高单价 USD 27.2",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 14.7,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "单价边界",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，最高单价 USD 28",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 16.96,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "单价边界",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，最高单价 USD 30",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 14.38,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "单价边界",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，最高单价 USD 42",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 12.92,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "订单预算",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，total budget USD 9,500.",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.81,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "订单预算",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，total budget USD 11,000.",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.73,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "订单预算",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，total budget USD 12,400.",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 11.76,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "订单预算",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，total budget USD 13,000.",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 12.9,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "订单预算",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，total budget USD 13,599.",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 11.52,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "订单预算",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，total budget USD 13,599.99.",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 12.87,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "订单预算",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，total budget USD 13,600.",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 12.86,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "订单预算",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，total budget USD 13,600.01.",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 12.03,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "订单预算",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，total budget USD 13,750.",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 9.25,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "订单预算",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，CIF Los Angeles，最低毛利率 25%，total budget USD 20,000.",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 16.23,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定工厂",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，only use Orion",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 10.81,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定工厂",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，only use Northwind",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.88,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定工厂",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，only use Cedar Mill",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 12.28,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定工厂",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，only use Oak Mill",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 10.54,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定工厂",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，only use Sun Works",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 10.21,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定工厂",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，only use Blue",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 7.97,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定工厂",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，only use Luma",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 11.12,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定工厂",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，only use Valley",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 11.87,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定工厂",
+      "text": "DEMO-01 500 张，指定供应商 Oak Mills",
+      "expected": "Oak Mills",
+      "actual": "Oak Mills",
+      "passed": true,
+      "ms": 10.1,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "同厂采购",
+      "text": "DEMO-01 500 张，DEMO-02 150 张，20 天内生产，必须同厂，最低成本",
+      "expected": "禾川织造",
+      "actual": "禾川织造",
+      "passed": true,
+      "ms": 10.49,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定工厂",
+      "text": "DEMO-01 550 张，指定供应商 Oak Mills",
+      "expected": "Oak Mills",
+      "actual": "Oak Mills",
+      "passed": true,
+      "ms": 12.55,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "同厂采购",
+      "text": "DEMO-01 550 张，DEMO-02 150 张，20 天内生产，必须同厂，最低成本",
+      "expected": "禾川织造",
+      "actual": "禾川织造",
+      "passed": true,
+      "ms": 12.76,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定工厂",
+      "text": "DEMO-01 600 张，指定供应商 Oak Mills",
+      "expected": "Oak Mills",
+      "actual": "Oak Mills",
+      "passed": true,
+      "ms": 9.46,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "同厂采购",
+      "text": "DEMO-01 600 张，DEMO-02 150 张，20 天内生产，必须同厂，最低成本",
+      "expected": "禾川织造",
+      "actual": "禾川织造",
+      "passed": true,
+      "ms": 12.29,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定工厂",
+      "text": "DEMO-01 700 张，指定供应商 Oak Mills",
+      "expected": "Oak Mills",
+      "actual": "Oak Mills",
+      "passed": true,
+      "ms": 11.16,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "同厂采购",
+      "text": "DEMO-01 700 张，DEMO-02 150 张，20 天内生产，必须同厂，最低成本",
+      "expected": "禾川织造",
+      "actual": "禾川织造",
+      "passed": true,
+      "ms": 9.72,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定工厂",
+      "text": "DEMO-01 800 张，指定供应商 Oak Mills",
+      "expected": "Oak Mills",
+      "actual": "Oak Mills",
+      "passed": true,
+      "ms": 9.43,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "同厂采购",
+      "text": "DEMO-01 800 张，DEMO-02 150 张，20 天内生产，必须同厂，最低成本",
+      "expected": "禾川织造",
+      "actual": "禾川织造",
+      "passed": true,
+      "ms": 9.1,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "运输限制",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，只能海运，发往洛杉矶，含运费，22 天内到港",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 7.87,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "运输限制",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，只能海运，发往洛杉矶，含运费，45 天内到港",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 9.37,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "运输限制",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，禁止空运，发往洛杉矶，含运费，22 天内到港",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 12.58,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "运输限制",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，禁止空运，发往洛杉矶，含运费，45 天内到港",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 19.29,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "运输限制",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，sea only，发往洛杉矶，含运费，22 天内到港",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.94,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "运输限制",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，sea only，发往洛杉矶，含运费，45 天内到港",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 9.48,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "运输限制",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，no air freight，发往洛杉矶，含运费，22 天内到港",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.68,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "运输限制",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，no air freight，发往洛杉矶，含运费，45 天内到港",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 13.17,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "运输限制",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，必须走海运，发往洛杉矶，含运费，22 天内到港",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.89,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "运输限制",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，必须走海运，发往洛杉矶，含运费，45 天内到港",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 9.29,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定来源检索",
+      "text": "查文档 DEMO-01 Oak Mills 的最低起订量是多少？",
+      "expected": "Oak Mills",
+      "actual": "Oak Mills",
+      "passed": true,
+      "ms": 2.67,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定来源检索",
+      "text": "查文档 DEMO-01 Northwind 的最低起订量是多少？",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 1.53,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定来源检索",
+      "text": "查文档 DEMO-01 Oak Mills 的报价是否还在有效期内？",
+      "expected": "Oak Mills",
+      "actual": "Oak Mills",
+      "passed": true,
+      "ms": 1.54,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定来源检索",
+      "text": "查文档 DEMO-01 Northwind 的报价是否还在有效期内？",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 1.55,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定来源检索",
+      "text": "What is the current lead time for DEMO-01 from Oak Mills?",
+      "expected": "Oak Mills",
+      "actual": "Oak Mills",
+      "passed": true,
+      "ms": 1.53,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定来源检索",
+      "text": "What is the current lead time for DEMO-01 from Northwind?",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 1.41,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定来源检索",
+      "text": "Is the Oak Mills quote for DEMO-01 still valid?",
+      "expected": "Oak Mills",
+      "actual": "Oak Mills",
+      "passed": true,
+      "ms": 1.48,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定来源检索",
+      "text": "Is the Northwind quote for DEMO-01 still valid?",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 1.44,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定来源检索",
+      "text": "What is the minimum order quantity for DEMO-01 from Oak Mills?",
+      "expected": "Oak Mills",
+      "actual": "Oak Mills",
+      "passed": true,
+      "ms": 1.44,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "指定来源检索",
+      "text": "What is the minimum order quantity for DEMO-01 from Northwind?",
+      "expected": "unknown",
+      "actual": "unknown",
+      "passed": true,
+      "ms": 1.53,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "手写留出题",
+      "text": "DEMO-01 500 张，指定工厂 C，每张上限 USD 22.93",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 8.34,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "手写留出题",
+      "text": "DEMO-01 500 张，排除松原地毯，排除禾川织造，20 天内生产，最高单价 USD 5",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 12.63,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "手写留出题",
+      "text": "Please quote 500 units of DEMO-01, only use Northwind, max USD 60.",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.74,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "手写留出题",
+      "text": "DEMO-01 500 张，禁止空运，含运费，发往洛杉矶，40 天内到港",
+      "expected": "CIF",
+      "actual": "CIF",
+      "passed": true,
+      "ms": 10.94,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "手写留出题",
+      "text": "DEMO-01 500 张，禁止空运，含运费，发往洛杉矶，21 天内到港",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.33,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "手写留出题",
+      "text": "DEMO-01 500 张，DEMO-02 150 张，同一家供应商，排除禾川织造，总预算 USD 100",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.9,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "手写留出题",
+      "text": "DEMO-01 500 张，DEMO-02 150 张，同厂，20 天生产，按最低成本报价",
+      "expected": "禾川织造",
+      "actual": "禾川织造",
+      "passed": true,
+      "ms": 8.82,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "手写留出题",
+      "text": "DEMO-01 500 张，20 天生产，按最低成本报价，最高单价 $22.94",
+      "expected": "松原地毯",
+      "actual": "松原地毯",
+      "passed": true,
+      "ms": 9.72,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "手写留出题",
+      "text": "DEMO-01 500 张，20 天生产，按最低成本报价，总预算 USD 11,469.99",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 11.2,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "手写留出题",
+      "text": "DEMO-01 500 张，20 天生产，按最低成本报价，总预算 USD 11,470",
+      "expected": "松原地毯",
+      "actual": "松原地毯",
+      "passed": true,
+      "ms": 12.33,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "手写留出题",
+      "text": "DEMO-01 500 张，20 天生产，必须由 Oak Mills 供货，排除 Oak Mills",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 8.12,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "手写留出题",
+      "text": "500 units of DEMO-01, only use Oak Mills, total budget USD 12,000.",
+      "expected": "Oak Mills",
+      "actual": "Oak Mills",
+      "passed": true,
+      "ms": 10.32,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-01",
+      "expected": "DEMO-01",
+      "actual": [
+        "DEMO-01",
+        "DEMO-21",
+        "DEMO-15",
+        "DEMO-27",
+        "DEMO-18"
+      ],
+      "passed": true,
+      "ms": 6573.62,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-02",
+      "expected": "DEMO-02",
+      "actual": [
+        "DEMO-02",
+        "DEMO-12",
+        "DEMO-09",
+        "DEMO-03",
+        "DEMO-01"
+      ],
+      "passed": true,
+      "ms": 72.09,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-03",
+      "expected": "DEMO-03",
+      "actual": [
+        "DEMO-03",
+        "DEMO-18",
+        "DEMO-01",
+        "DEMO-12",
+        "DEMO-02"
+      ],
+      "passed": true,
+      "ms": 142.11,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-04",
+      "expected": "DEMO-04",
+      "actual": [
+        "DEMO-04",
+        "DEMO-19",
+        "DEMO-22",
+        "DEMO-07",
+        "DEMO-10"
+      ],
+      "passed": true,
+      "ms": 109.13,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-05",
+      "expected": "DEMO-05",
+      "actual": [
+        "DEMO-05",
+        "DEMO-17",
+        "DEMO-11",
+        "DEMO-08",
+        "DEMO-23"
+      ],
+      "passed": true,
+      "ms": 145.6,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-06",
+      "expected": "DEMO-06",
+      "actual": [
+        "DEMO-06",
+        "DEMO-09",
+        "DEMO-02",
+        "DEMO-16",
+        "DEMO-01"
+      ],
+      "passed": true,
+      "ms": 95.25,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-07",
+      "expected": "DEMO-07",
+      "actual": [
+        "DEMO-07",
+        "DEMO-13",
+        "DEMO-10",
+        "DEMO-25",
+        "DEMO-28"
+      ],
+      "passed": true,
+      "ms": 100.05,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-08",
+      "expected": "DEMO-08",
+      "actual": [
+        "DEMO-08",
+        "DEMO-11",
+        "DEMO-23",
+        "DEMO-17",
+        "DEMO-05"
+      ],
+      "passed": true,
+      "ms": 161.62,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-09",
+      "expected": "DEMO-09",
+      "actual": [
+        "DEMO-09",
+        "DEMO-02",
+        "DEMO-12",
+        "DEMO-03",
+        "DEMO-21"
+      ],
+      "passed": true,
+      "ms": 111.66,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-10",
+      "expected": "DEMO-10",
+      "actual": [
+        "DEMO-10",
+        "DEMO-28",
+        "DEMO-13",
+        "DEMO-07",
+        "DEMO-22"
+      ],
+      "passed": true,
+      "ms": 148.5,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-11",
+      "expected": "DEMO-11",
+      "actual": [
+        "DEMO-11",
+        "DEMO-23",
+        "DEMO-17",
+        "DEMO-08",
+        "DEMO-05"
+      ],
+      "passed": true,
+      "ms": 134.24,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-12",
+      "expected": "DEMO-12",
+      "actual": [
+        "DEMO-12",
+        "DEMO-02",
+        "DEMO-03",
+        "DEMO-01",
+        "DEMO-09"
+      ],
+      "passed": true,
+      "ms": 133.07,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-13",
+      "expected": "DEMO-13",
+      "actual": [
+        "DEMO-13",
+        "DEMO-28",
+        "DEMO-22",
+        "DEMO-07",
+        "DEMO-10"
+      ],
+      "passed": true,
+      "ms": 95.0,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-14",
+      "expected": "DEMO-14",
+      "actual": [
+        "DEMO-14",
+        "DEMO-29",
+        "DEMO-23",
+        "DEMO-11",
+        "DEMO-17"
+      ],
+      "passed": true,
+      "ms": 112.86,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-15",
+      "expected": "DEMO-15",
+      "actual": [
+        "DEMO-15",
+        "DEMO-27",
+        "DEMO-01",
+        "DEMO-21",
+        "DEMO-30"
+      ],
+      "passed": true,
+      "ms": 84.24,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-16",
+      "expected": "DEMO-16",
+      "actual": [
+        "DEMO-16",
+        "DEMO-26",
+        "DEMO-19",
+        "DEMO-22",
+        "DEMO-04"
+      ],
+      "passed": true,
+      "ms": 137.09,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-17",
+      "expected": "DEMO-17",
+      "actual": [
+        "DEMO-17",
+        "DEMO-11",
+        "DEMO-05",
+        "DEMO-23",
+        "DEMO-20"
+      ],
+      "passed": true,
+      "ms": 125.75,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-18",
+      "expected": "DEMO-18",
+      "actual": [
+        "DEMO-18",
+        "DEMO-30",
+        "DEMO-03",
+        "DEMO-01",
+        "DEMO-21"
+      ],
+      "passed": true,
+      "ms": 143.88,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-19",
+      "expected": "DEMO-19",
+      "actual": [
+        "DEMO-19",
+        "DEMO-22",
+        "DEMO-04",
+        "DEMO-13",
+        "DEMO-10"
+      ],
+      "passed": true,
+      "ms": 121.66,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-20",
+      "expected": "DEMO-20",
+      "actual": [
+        "DEMO-20",
+        "DEMO-17",
+        "DEMO-08",
+        "DEMO-05",
+        "DEMO-23"
+      ],
+      "passed": true,
+      "ms": 110.49,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-21",
+      "expected": "DEMO-21",
+      "actual": [
+        "DEMO-21",
+        "DEMO-01",
+        "DEMO-15",
+        "DEMO-27",
+        "DEMO-03"
+      ],
+      "passed": true,
+      "ms": 61.46,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-22",
+      "expected": "DEMO-22",
+      "actual": [
+        "DEMO-22",
+        "DEMO-13",
+        "DEMO-19",
+        "DEMO-07",
+        "DEMO-10"
+      ],
+      "passed": true,
+      "ms": 88.63,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-23",
+      "expected": "DEMO-23",
+      "actual": [
+        "DEMO-23",
+        "DEMO-11",
+        "DEMO-17",
+        "DEMO-08",
+        "DEMO-29"
+      ],
+      "passed": true,
+      "ms": 133.8,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-24",
+      "expected": "DEMO-24",
+      "actual": [
+        "DEMO-24",
+        "DEMO-09",
+        "DEMO-27",
+        "DEMO-15",
+        "DEMO-30"
+      ],
+      "passed": true,
+      "ms": 88.92,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-25",
+      "expected": "DEMO-25",
+      "actual": [
+        "DEMO-25",
+        "DEMO-07",
+        "DEMO-13",
+        "DEMO-28",
+        "DEMO-10"
+      ],
+      "passed": true,
+      "ms": 64.04,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-26",
+      "expected": "DEMO-26",
+      "actual": [
+        "DEMO-26",
+        "DEMO-16",
+        "DEMO-29",
+        "DEMO-19",
+        "DEMO-23"
+      ],
+      "passed": true,
+      "ms": 105.83,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-27",
+      "expected": "DEMO-27",
+      "actual": [
+        "DEMO-27",
+        "DEMO-15",
+        "DEMO-01",
+        "DEMO-21",
+        "DEMO-30"
+      ],
+      "passed": true,
+      "ms": 98.93,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-28",
+      "expected": "DEMO-28",
+      "actual": [
+        "DEMO-28",
+        "DEMO-13",
+        "DEMO-10",
+        "DEMO-07",
+        "DEMO-22"
+      ],
+      "passed": true,
+      "ms": 104.26,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-29",
+      "expected": "DEMO-29",
+      "actual": [
+        "DEMO-29",
+        "DEMO-23",
+        "DEMO-11",
+        "DEMO-19",
+        "DEMO-20"
+      ],
+      "passed": true,
+      "ms": 152.21,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "缩放图 Recall@5",
+      "text": "DEMO-30",
+      "expected": "DEMO-30",
+      "actual": [
+        "DEMO-30",
+        "DEMO-18",
+        "DEMO-01",
+        "DEMO-27",
+        "DEMO-03"
+      ],
+      "passed": true,
+      "ms": 76.98,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "扫描页 OCR",
+      "text": "supplier-example.pdf · 1",
+      "expected": [
+        "Oak Mills",
+        "DEMO-01",
+        "17.60",
+        100,
+        18
+      ],
+      "actual": [
+        "Oak Mills",
+        "DEMO-01",
+        "17.60",
+        100,
+        18
+      ],
+      "passed": true,
+      "ms": 6274.44,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超过17美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 8.37,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超过18美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.79,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超过19美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 16.91,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超过20美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 13.08,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超过21美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 16.73,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超过22美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 11.56,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超过23美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 12.25,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超过24美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 12.56,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超过25美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.46,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超过26美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 10.52,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超 USD 17",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 11.28,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超 USD 18",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 11.8,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超 USD 19",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 13.49,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超 USD 20",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 13.05,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超 USD 21",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 8.96,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超 USD 22",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 10.53,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超 USD 23",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.29,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超 USD 24",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 8.93,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超 USD 25",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.56,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，每张别超 USD 26",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 10.23,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，单价低于17美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.3,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，单价低于18美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 10.1,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，单价低于19美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 10.96,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，单价低于20美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 8.45,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，单价低于21美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.08,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，单价低于22美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 18.92,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，单价低于23美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 11.58,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，单价低于24美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.2,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，单价低于25美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.72,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，单价低于26美元",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.17,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，keep each rug under $17",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.71,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，keep each rug under $18",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.1,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，keep each rug under $19",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.67,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，keep each rug under $20",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 11.85,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，keep each rug under $21",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 11.1,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，keep each rug under $22",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.47,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，keep each rug under $23",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 10.51,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，keep each rug under $24",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 10.48,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，keep each rug under $25",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 12.95,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算拦截",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，毛利率25%，keep each rug under $26",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 9.74,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 500 张，20 天生产，成本最低，不要松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 10.81,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 525 张，20 天生产，成本最低，不要松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 9.14,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 550 张，20 天生产，成本最低，不要松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 9.96,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 575 张，20 天生产，成本最低，不要松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 7.89,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 600 张，20 天生产，成本最低，不要松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 8.98,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 500 张，20 天生产，成本最低，别选松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 10.23,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 525 张，20 天生产，成本最低，别选松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 9.07,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 550 张，20 天生产，成本最低，别选松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 9.81,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 575 张，20 天生产，成本最低，别选松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 14.18,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 600 张，20 天生产，成本最低，别选松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 12.62,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 500 张，20 天生产，成本最低，松原地毯除外",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 10.12,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 525 张，20 天生产，成本最低，松原地毯除外",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 8.68,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 550 张，20 天生产，成本最低，松原地毯除外",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 10.81,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 575 张，20 天生产，成本最低，松原地毯除外",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 9.12,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 600 张，20 天生产，成本最低，松原地毯除外",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 14.35,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 500 张，20 天生产，成本最低，不选松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 10.25,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 525 张，20 天生产，成本最低，不选松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 14.78,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 550 张，20 天生产，成本最低，不选松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 11.79,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 575 张，20 天生产，成本最低，不选松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 15.66,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "排除供应商",
+      "text": "DEMO-01 600 张，20 天生产，成本最低，不选松原地毯",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 17.35,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "供应商数量",
+      "text": "DEMO-01 500 张，DEMO-02 150 张，20 天内生产，最低成本，不用同厂",
+      "expected": "C+A",
+      "actual": "C+A",
+      "passed": true,
+      "ms": 13.8,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "供应商数量",
+      "text": "DEMO-01 600 张，DEMO-02 150 张，20 天内生产，最低成本，不用同厂",
+      "expected": "C+A",
+      "actual": "C+A",
+      "passed": true,
+      "ms": 16.02,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "供应商数量",
+      "text": "DEMO-01 500 张，DEMO-02 150 张，20 天内生产，最低成本，无需同一家工厂",
+      "expected": "C+A",
+      "actual": "C+A",
+      "passed": true,
+      "ms": 17.11,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "供应商数量",
+      "text": "DEMO-01 600 张，DEMO-02 150 张，20 天内生产，最低成本，无需同一家工厂",
+      "expected": "C+A",
+      "actual": "C+A",
+      "passed": true,
+      "ms": 15.62,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "供应商数量",
+      "text": "DEMO-01 500 张，DEMO-02 150 张，20 天内生产，最低成本，最多1家供应商",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 15.84,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "供应商数量",
+      "text": "DEMO-01 600 张，DEMO-02 150 张，20 天内生产，最低成本，最多1家供应商",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 14.16,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "供应商数量",
+      "text": "DEMO-01 500 张，DEMO-02 150 张，20 天内生产，最低成本，最多2家供应商",
+      "expected": "C+A",
+      "actual": "C+A",
+      "passed": true,
+      "ms": 14.3,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "供应商数量",
+      "text": "DEMO-01 600 张，DEMO-02 150 张，20 天内生产，最低成本，最多2家供应商",
+      "expected": "C+A",
+      "actual": "C+A",
+      "passed": true,
+      "ms": 14.06,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "供应商数量",
+      "text": "DEMO-01 500 张，DEMO-02 150 张，20 天内生产，最低成本，不需要同厂",
+      "expected": "C+A",
+      "actual": "C+A",
+      "passed": true,
+      "ms": 9.88,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "供应商数量",
+      "text": "DEMO-01 600 张，DEMO-02 150 张，20 天内生产，最低成本，不需要同厂",
+      "expected": "C+A",
+      "actual": "C+A",
+      "passed": true,
+      "ms": 9.72,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 22.94",
+      "expected": "C",
+      "actual": "C",
+      "passed": true,
+      "ms": 8.69,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 23.51",
+      "expected": "C",
+      "actual": "C",
+      "passed": true,
+      "ms": 9.26,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 23.52",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 9.94,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 24.90",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 9.49,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 25.27",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 10.71,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 550 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 22.94",
+      "expected": "C",
+      "actual": "C",
+      "passed": true,
+      "ms": 8.61,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 550 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 23.51",
+      "expected": "C",
+      "actual": "C",
+      "passed": true,
+      "ms": 9.88,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 550 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 23.52",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 9.47,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 550 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 24.90",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 10.44,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 550 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 25.27",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 12.51,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 600 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 22.94",
+      "expected": "C",
+      "actual": "C",
+      "passed": true,
+      "ms": 9.82,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 600 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 23.51",
+      "expected": "C",
+      "actual": "C",
+      "passed": true,
+      "ms": 15.18,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 600 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 23.52",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 8.96,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 600 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 24.90",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 12.89,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 600 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 25.27",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 13.62,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 625 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 22.94",
+      "expected": "C",
+      "actual": "C",
+      "passed": true,
+      "ms": 16.81,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 625 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 23.51",
+      "expected": "C",
+      "actual": "C",
+      "passed": true,
+      "ms": 12.81,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 625 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 23.52",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 13.34,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 625 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 24.90",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 19.05,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "预算内最快",
+      "text": "DEMO-01 625 张，20 天内生产，毛利率25%，生产最快，最高单价 USD 25.27",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 15.06,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "独立改写题",
+      "text": "DEMO-01 500 张，20 天内生产，成本最低，松原地毯除外",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 3089.64,
+      "tokens": 187,
+      "fallback": false
+    },
+    {
+      "group": "独立改写题",
+      "text": "DEMO-01 500 张，CIF Los Angeles，20 天内生产，每张别超 USD 26.99",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 2793.82,
+      "tokens": 188,
+      "fallback": false
+    },
+    {
+      "group": "独立改写题",
+      "text": "DEMO-01 500 张，毛利率25%，20 天内生产，交期优先，单价低于23.52美元",
+      "expected": "C",
+      "actual": "C",
+      "passed": true,
+      "ms": 2977.29,
+      "tokens": 190,
+      "fallback": false
+    },
+    {
+      "group": "独立改写题",
+      "text": "DEMO-01 500 张，20 天内生产，最快生产，最高单价 23.52 美元",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 2964.07,
+      "tokens": 189,
+      "fallback": false
+    },
+    {
+      "group": "独立改写题",
+      "text": "DEMO-01 500 张，20 天内生产，生产最快，最高单价 USD 25.27",
+      "expected": "E",
+      "actual": "E",
+      "passed": true,
+      "ms": 3190.58,
+      "tokens": 186,
+      "fallback": false
+    },
+    {
+      "group": "独立改写题",
+      "text": "DEMO-01 500 张，20 天内生产，单价上限 USD 23，排除松原地毯",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 3413.56,
+      "tokens": 191,
+      "fallback": false
+    },
+    {
+      "group": "独立改写题",
+      "text": "DEMO-01 500 张，DEMO-02 150 张，最多1家供应商，20天生产，成本最低",
+      "expected": "A",
+      "actual": "A",
+      "passed": true,
+      "ms": 3236.56,
+      "tokens": 190,
+      "fallback": false
+    },
+    {
+      "group": "独立改写题",
+      "text": "DEMO-01 500 张，DEMO-02 150 张，无需同厂，20 天生产，成本最低",
+      "expected": "C+A",
+      "actual": "C+A",
+      "passed": true,
+      "ms": 3115.84,
+      "tokens": 190,
+      "fallback": false
+    },
+    {
+      "group": "独立改写题",
+      "text": "DEMO-01 500 张，20 天内生产，整单预算 USD 11469.99，成本最低",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 3198.02,
+      "tokens": 190,
+      "fallback": false
+    },
+    {
+      "group": "独立改写题",
+      "text": "DEMO-01 500 张，20 天内生产，最低成本，指定松原地毯，松原地毯除外",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 10.22,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-01",
+      "expected": "DEMO-01",
+      "actual": [
+        "DEMO-01",
+        "DEMO-21",
+        "DEMO-15",
+        "DEMO-27",
+        "DEMO-18"
+      ],
+      "passed": true,
+      "ms": 144.3,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-01",
+      "expected": "DEMO-01",
+      "actual": [
+        "DEMO-21",
+        "DEMO-15",
+        "DEMO-01",
+        "DEMO-27",
+        "DEMO-12"
+      ],
+      "passed": true,
+      "ms": 126.55,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-01",
+      "expected": "DEMO-01",
+      "actual": [
+        "DEMO-01",
+        "DEMO-21",
+        "DEMO-15",
+        "DEMO-03",
+        "DEMO-18"
+      ],
+      "passed": true,
+      "ms": 94.99,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-01",
+      "expected": "DEMO-01",
+      "actual": [
+        "DEMO-01",
+        "DEMO-21",
+        "DEMO-03",
+        "DEMO-18",
+        "DEMO-15"
+      ],
+      "passed": true,
+      "ms": 97.38,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-02",
+      "expected": "DEMO-02",
+      "actual": [
+        "DEMO-02",
+        "DEMO-12",
+        "DEMO-09",
+        "DEMO-03",
+        "DEMO-01"
+      ],
+      "passed": true,
+      "ms": 91.66,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-02",
+      "expected": "DEMO-02",
+      "actual": [
+        "DEMO-12",
+        "DEMO-02",
+        "DEMO-09",
+        "DEMO-03",
+        "DEMO-21"
+      ],
+      "passed": true,
+      "ms": 61.16,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-02",
+      "expected": "DEMO-02",
+      "actual": [
+        "DEMO-02",
+        "DEMO-12",
+        "DEMO-09",
+        "DEMO-03",
+        "DEMO-01"
+      ],
+      "passed": true,
+      "ms": 81.21,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-02",
+      "expected": "DEMO-02",
+      "actual": [
+        "DEMO-02",
+        "DEMO-12",
+        "DEMO-03",
+        "DEMO-09",
+        "DEMO-01"
+      ],
+      "passed": true,
+      "ms": 116.56,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-03",
+      "expected": "DEMO-03",
+      "actual": [
+        "DEMO-03",
+        "DEMO-18",
+        "DEMO-01",
+        "DEMO-02",
+        "DEMO-12"
+      ],
+      "passed": true,
+      "ms": 73.64,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-03",
+      "expected": "DEMO-03",
+      "actual": [
+        "DEMO-03",
+        "DEMO-18",
+        "DEMO-21",
+        "DEMO-01",
+        "DEMO-15"
+      ],
+      "passed": true,
+      "ms": 69.67,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-03",
+      "expected": "DEMO-03",
+      "actual": [
+        "DEMO-03",
+        "DEMO-18",
+        "DEMO-01",
+        "DEMO-21",
+        "DEMO-12"
+      ],
+      "passed": true,
+      "ms": 86.56,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-03",
+      "expected": "DEMO-03",
+      "actual": [
+        "DEMO-03",
+        "DEMO-18",
+        "DEMO-12",
+        "DEMO-01",
+        "DEMO-21"
+      ],
+      "passed": true,
+      "ms": 83.48,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-04",
+      "expected": "DEMO-04",
+      "actual": [
+        "DEMO-04",
+        "DEMO-19",
+        "DEMO-22",
+        "DEMO-07",
+        "DEMO-13"
+      ],
+      "passed": true,
+      "ms": 82.24,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-04",
+      "expected": "DEMO-04",
+      "actual": [
+        "DEMO-04",
+        "DEMO-19",
+        "DEMO-14",
+        "DEMO-22",
+        "DEMO-07"
+      ],
+      "passed": true,
+      "ms": 136.52,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-04",
+      "expected": "DEMO-04",
+      "actual": [
+        "DEMO-04",
+        "DEMO-19",
+        "DEMO-22",
+        "DEMO-07",
+        "DEMO-13"
+      ],
+      "passed": true,
+      "ms": 110.74,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-04",
+      "expected": "DEMO-04",
+      "actual": [
+        "DEMO-04",
+        "DEMO-19",
+        "DEMO-22",
+        "DEMO-13",
+        "DEMO-07"
+      ],
+      "passed": true,
+      "ms": 56.51,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-05",
+      "expected": "DEMO-05",
+      "actual": [
+        "DEMO-05",
+        "DEMO-17",
+        "DEMO-11",
+        "DEMO-08",
+        "DEMO-23"
+      ],
+      "passed": true,
+      "ms": 131.96,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-05",
+      "expected": "DEMO-05",
+      "actual": [
+        "DEMO-05",
+        "DEMO-17",
+        "DEMO-11",
+        "DEMO-20",
+        "DEMO-23"
+      ],
+      "passed": true,
+      "ms": 74.17,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-05",
+      "expected": "DEMO-05",
+      "actual": [
+        "DEMO-05",
+        "DEMO-11",
+        "DEMO-17",
+        "DEMO-08",
+        "DEMO-23"
+      ],
+      "passed": true,
+      "ms": 87.0,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-05",
+      "expected": "DEMO-05",
+      "actual": [
+        "DEMO-05",
+        "DEMO-17",
+        "DEMO-11",
+        "DEMO-20",
+        "DEMO-23"
+      ],
+      "passed": true,
+      "ms": 80.26,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-06",
+      "expected": "DEMO-06",
+      "actual": [
+        "DEMO-06",
+        "DEMO-09",
+        "DEMO-16",
+        "DEMO-02",
+        "DEMO-03"
+      ],
+      "passed": true,
+      "ms": 90.63,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-06",
+      "expected": "DEMO-06",
+      "actual": [
+        "DEMO-06",
+        "DEMO-09",
+        "DEMO-03",
+        "DEMO-02",
+        "DEMO-15"
+      ],
+      "passed": true,
+      "ms": 82.07,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-06",
+      "expected": "DEMO-06",
+      "actual": [
+        "DEMO-06",
+        "DEMO-09",
+        "DEMO-03",
+        "DEMO-02",
+        "DEMO-16"
+      ],
+      "passed": true,
+      "ms": 149.4,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-06",
+      "expected": "DEMO-06",
+      "actual": [
+        "DEMO-06",
+        "DEMO-09",
+        "DEMO-02",
+        "DEMO-03",
+        "DEMO-12"
+      ],
+      "passed": true,
+      "ms": 92.8,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-07",
+      "expected": "DEMO-07",
+      "actual": [
+        "DEMO-07",
+        "DEMO-13",
+        "DEMO-25",
+        "DEMO-10",
+        "DEMO-28"
+      ],
+      "passed": true,
+      "ms": 76.03,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-07",
+      "expected": "DEMO-07",
+      "actual": [
+        "DEMO-07",
+        "DEMO-25",
+        "DEMO-10",
+        "DEMO-13",
+        "DEMO-22"
+      ],
+      "passed": true,
+      "ms": 122.02,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-07",
+      "expected": "DEMO-07",
+      "actual": [
+        "DEMO-07",
+        "DEMO-13",
+        "DEMO-10",
+        "DEMO-28",
+        "DEMO-22"
+      ],
+      "passed": true,
+      "ms": 72.4,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-07",
+      "expected": "DEMO-07",
+      "actual": [
+        "DEMO-07",
+        "DEMO-10",
+        "DEMO-13",
+        "DEMO-22",
+        "DEMO-25"
+      ],
+      "passed": true,
+      "ms": 100.71,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-08",
+      "expected": "DEMO-08",
+      "actual": [
+        "DEMO-08",
+        "DEMO-11",
+        "DEMO-23",
+        "DEMO-17",
+        "DEMO-05"
+      ],
+      "passed": true,
+      "ms": 153.6,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-08",
+      "expected": "DEMO-08",
+      "actual": [
+        "DEMO-08",
+        "DEMO-11",
+        "DEMO-23",
+        "DEMO-17",
+        "DEMO-05"
+      ],
+      "passed": true,
+      "ms": 137.48,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-08",
+      "expected": "DEMO-08",
+      "actual": [
+        "DEMO-08",
+        "DEMO-11",
+        "DEMO-23",
+        "DEMO-17",
+        "DEMO-05"
+      ],
+      "passed": true,
+      "ms": 143.49,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-08",
+      "expected": "DEMO-08",
+      "actual": [
+        "DEMO-08",
+        "DEMO-11",
+        "DEMO-23",
+        "DEMO-17",
+        "DEMO-20"
+      ],
+      "passed": true,
+      "ms": 100.9,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-09",
+      "expected": "DEMO-09",
+      "actual": [
+        "DEMO-09",
+        "DEMO-02",
+        "DEMO-12",
+        "DEMO-03",
+        "DEMO-21"
+      ],
+      "passed": true,
+      "ms": 95.19,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-09",
+      "expected": "DEMO-09",
+      "actual": [
+        "DEMO-09",
+        "DEMO-02",
+        "DEMO-12",
+        "DEMO-24",
+        "DEMO-03"
+      ],
+      "passed": true,
+      "ms": 124.57,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-09",
+      "expected": "DEMO-09",
+      "actual": [
+        "DEMO-09",
+        "DEMO-02",
+        "DEMO-12",
+        "DEMO-03",
+        "DEMO-21"
+      ],
+      "passed": true,
+      "ms": 84.45,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-09",
+      "expected": "DEMO-09",
+      "actual": [
+        "DEMO-09",
+        "DEMO-02",
+        "DEMO-12",
+        "DEMO-03",
+        "DEMO-01"
+      ],
+      "passed": true,
+      "ms": 102.59,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-10",
+      "expected": "DEMO-10",
+      "actual": [
+        "DEMO-10",
+        "DEMO-28",
+        "DEMO-13",
+        "DEMO-07",
+        "DEMO-22"
+      ],
+      "passed": true,
+      "ms": 96.86,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-10",
+      "expected": "DEMO-10",
+      "actual": [
+        "DEMO-10",
+        "DEMO-28",
+        "DEMO-07",
+        "DEMO-13",
+        "DEMO-22"
+      ],
+      "passed": true,
+      "ms": 63.89,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-10",
+      "expected": "DEMO-10",
+      "actual": [
+        "DEMO-10",
+        "DEMO-28",
+        "DEMO-13",
+        "DEMO-07",
+        "DEMO-22"
+      ],
+      "passed": true,
+      "ms": 99.26,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-10",
+      "expected": "DEMO-10",
+      "actual": [
+        "DEMO-10",
+        "DEMO-13",
+        "DEMO-28",
+        "DEMO-07",
+        "DEMO-22"
+      ],
+      "passed": true,
+      "ms": 92.99,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-11",
+      "expected": "DEMO-11",
+      "actual": [
+        "DEMO-11",
+        "DEMO-23",
+        "DEMO-17",
+        "DEMO-05",
+        "DEMO-08"
+      ],
+      "passed": true,
+      "ms": 157.1,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-11",
+      "expected": "DEMO-11",
+      "actual": [
+        "DEMO-11",
+        "DEMO-05",
+        "DEMO-23",
+        "DEMO-17",
+        "DEMO-08"
+      ],
+      "passed": true,
+      "ms": 121.03,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-11",
+      "expected": "DEMO-11",
+      "actual": [
+        "DEMO-11",
+        "DEMO-23",
+        "DEMO-17",
+        "DEMO-05",
+        "DEMO-08"
+      ],
+      "passed": true,
+      "ms": 113.6,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-11",
+      "expected": "DEMO-11",
+      "actual": [
+        "DEMO-11",
+        "DEMO-23",
+        "DEMO-05",
+        "DEMO-17",
+        "DEMO-08"
+      ],
+      "passed": true,
+      "ms": 88.55,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-12",
+      "expected": "DEMO-12",
+      "actual": [
+        "DEMO-12",
+        "DEMO-02",
+        "DEMO-03",
+        "DEMO-01",
+        "DEMO-09"
+      ],
+      "passed": true,
+      "ms": 91.76,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-12",
+      "expected": "DEMO-12",
+      "actual": [
+        "DEMO-12",
+        "DEMO-02",
+        "DEMO-09",
+        "DEMO-30",
+        "DEMO-01"
+      ],
+      "passed": true,
+      "ms": 82.55,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-12",
+      "expected": "DEMO-12",
+      "actual": [
+        "DEMO-12",
+        "DEMO-02",
+        "DEMO-03",
+        "DEMO-01",
+        "DEMO-09"
+      ],
+      "passed": true,
+      "ms": 144.09,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-12",
+      "expected": "DEMO-12",
+      "actual": [
+        "DEMO-12",
+        "DEMO-02",
+        "DEMO-03",
+        "DEMO-09",
+        "DEMO-01"
+      ],
+      "passed": true,
+      "ms": 118.37,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-13",
+      "expected": "DEMO-13",
+      "actual": [
+        "DEMO-13",
+        "DEMO-28",
+        "DEMO-22",
+        "DEMO-07",
+        "DEMO-10"
+      ],
+      "passed": true,
+      "ms": 128.7,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-13",
+      "expected": "DEMO-13",
+      "actual": [
+        "DEMO-13",
+        "DEMO-28",
+        "DEMO-07",
+        "DEMO-10",
+        "DEMO-25"
+      ],
+      "passed": true,
+      "ms": 114.38,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-13",
+      "expected": "DEMO-13",
+      "actual": [
+        "DEMO-13",
+        "DEMO-28",
+        "DEMO-22",
+        "DEMO-10",
+        "DEMO-07"
+      ],
+      "passed": true,
+      "ms": 169.21,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-13",
+      "expected": "DEMO-13",
+      "actual": [
+        "DEMO-13",
+        "DEMO-22",
+        "DEMO-07",
+        "DEMO-19",
+        "DEMO-28"
+      ],
+      "passed": true,
+      "ms": 74.15,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-14",
+      "expected": "DEMO-14",
+      "actual": [
+        "DEMO-14",
+        "DEMO-11",
+        "DEMO-23",
+        "DEMO-17",
+        "DEMO-29"
+      ],
+      "passed": true,
+      "ms": 153.51,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-14",
+      "expected": "DEMO-14",
+      "actual": [
+        "DEMO-14",
+        "DEMO-04",
+        "DEMO-23",
+        "DEMO-17",
+        "DEMO-29"
+      ],
+      "passed": true,
+      "ms": 71.97,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-14",
+      "expected": "DEMO-14",
+      "actual": [
+        "DEMO-14",
+        "DEMO-29",
+        "DEMO-23",
+        "DEMO-11",
+        "DEMO-04"
+      ],
+      "passed": true,
+      "ms": 96.24,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-14",
+      "expected": "DEMO-14",
+      "actual": [
+        "DEMO-14",
+        "DEMO-04",
+        "DEMO-29",
+        "DEMO-23",
+        "DEMO-11"
+      ],
+      "passed": true,
+      "ms": 90.45,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-15",
+      "expected": "DEMO-15",
+      "actual": [
+        "DEMO-15",
+        "DEMO-27",
+        "DEMO-01",
+        "DEMO-21",
+        "DEMO-18"
+      ],
+      "passed": true,
+      "ms": 121.58,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-15",
+      "expected": "DEMO-15",
+      "actual": [
+        "DEMO-15",
+        "DEMO-21",
+        "DEMO-01",
+        "DEMO-27",
+        "DEMO-12"
+      ],
+      "passed": true,
+      "ms": 144.37,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-15",
+      "expected": "DEMO-15",
+      "actual": [
+        "DEMO-15",
+        "DEMO-21",
+        "DEMO-01",
+        "DEMO-27",
+        "DEMO-18"
+      ],
+      "passed": true,
+      "ms": 129.31,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-15",
+      "expected": "DEMO-15",
+      "actual": [
+        "DEMO-15",
+        "DEMO-21",
+        "DEMO-01",
+        "DEMO-27",
+        "DEMO-18"
+      ],
+      "passed": true,
+      "ms": 122.06,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-16",
+      "expected": "DEMO-16",
+      "actual": [
+        "DEMO-16",
+        "DEMO-26",
+        "DEMO-19",
+        "DEMO-13",
+        "DEMO-06"
+      ],
+      "passed": true,
+      "ms": 140.4,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-16",
+      "expected": "DEMO-16",
+      "actual": [
+        "DEMO-16",
+        "DEMO-26",
+        "DEMO-19",
+        "DEMO-04",
+        "DEMO-22"
+      ],
+      "passed": true,
+      "ms": 96.81,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-16",
+      "expected": "DEMO-16",
+      "actual": [
+        "DEMO-16",
+        "DEMO-26",
+        "DEMO-19",
+        "DEMO-22",
+        "DEMO-13"
+      ],
+      "passed": true,
+      "ms": 159.75,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-16",
+      "expected": "DEMO-16",
+      "actual": [
+        "DEMO-16",
+        "DEMO-19",
+        "DEMO-26",
+        "DEMO-22",
+        "DEMO-04"
+      ],
+      "passed": true,
+      "ms": 130.87,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-17",
+      "expected": "DEMO-17",
+      "actual": [
+        "DEMO-17",
+        "DEMO-05",
+        "DEMO-11",
+        "DEMO-23",
+        "DEMO-08"
+      ],
+      "passed": true,
+      "ms": 108.57,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-17",
+      "expected": "DEMO-17",
+      "actual": [
+        "DEMO-05",
+        "DEMO-17",
+        "DEMO-11",
+        "DEMO-20",
+        "DEMO-23"
+      ],
+      "passed": true,
+      "ms": 75.02,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-17",
+      "expected": "DEMO-17",
+      "actual": [
+        "DEMO-17",
+        "DEMO-11",
+        "DEMO-23",
+        "DEMO-05",
+        "DEMO-08"
+      ],
+      "passed": true,
+      "ms": 117.39,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-17",
+      "expected": "DEMO-17",
+      "actual": [
+        "DEMO-17",
+        "DEMO-11",
+        "DEMO-05",
+        "DEMO-20",
+        "DEMO-23"
+      ],
+      "passed": true,
+      "ms": 105.26,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-18",
+      "expected": "DEMO-18",
+      "actual": [
+        "DEMO-18",
+        "DEMO-03",
+        "DEMO-30",
+        "DEMO-01",
+        "DEMO-21"
+      ],
+      "passed": true,
+      "ms": 126.53,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-18",
+      "expected": "DEMO-18",
+      "actual": [
+        "DEMO-18",
+        "DEMO-01",
+        "DEMO-30",
+        "DEMO-21",
+        "DEMO-03"
+      ],
+      "passed": true,
+      "ms": 102.16,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-18",
+      "expected": "DEMO-18",
+      "actual": [
+        "DEMO-18",
+        "DEMO-30",
+        "DEMO-01",
+        "DEMO-03",
+        "DEMO-21"
+      ],
+      "passed": true,
+      "ms": 106.84,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-18",
+      "expected": "DEMO-18",
+      "actual": [
+        "DEMO-18",
+        "DEMO-03",
+        "DEMO-30",
+        "DEMO-21",
+        "DEMO-01"
+      ],
+      "passed": true,
+      "ms": 132.91,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-19",
+      "expected": "DEMO-19",
+      "actual": [
+        "DEMO-19",
+        "DEMO-22",
+        "DEMO-13",
+        "DEMO-04",
+        "DEMO-28"
+      ],
+      "passed": true,
+      "ms": 134.74,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-19",
+      "expected": "DEMO-19",
+      "actual": [
+        "DEMO-19",
+        "DEMO-22",
+        "DEMO-13",
+        "DEMO-04",
+        "DEMO-28"
+      ],
+      "passed": true,
+      "ms": 132.34,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-19",
+      "expected": "DEMO-19",
+      "actual": [
+        "DEMO-19",
+        "DEMO-22",
+        "DEMO-13",
+        "DEMO-04",
+        "DEMO-28"
+      ],
+      "passed": true,
+      "ms": 146.53,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-19",
+      "expected": "DEMO-19",
+      "actual": [
+        "DEMO-19",
+        "DEMO-22",
+        "DEMO-04",
+        "DEMO-13",
+        "DEMO-10"
+      ],
+      "passed": true,
+      "ms": 77.74,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-20",
+      "expected": "DEMO-20",
+      "actual": [
+        "DEMO-20",
+        "DEMO-17",
+        "DEMO-08",
+        "DEMO-05",
+        "DEMO-23"
+      ],
+      "passed": true,
+      "ms": 108.19,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-20",
+      "expected": "DEMO-20",
+      "actual": [
+        "DEMO-20",
+        "DEMO-17",
+        "DEMO-05",
+        "DEMO-08",
+        "DEMO-23"
+      ],
+      "passed": true,
+      "ms": 125.81,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-20",
+      "expected": "DEMO-20",
+      "actual": [
+        "DEMO-20",
+        "DEMO-17",
+        "DEMO-08",
+        "DEMO-23",
+        "DEMO-05"
+      ],
+      "passed": true,
+      "ms": 149.89,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-20",
+      "expected": "DEMO-20",
+      "actual": [
+        "DEMO-20",
+        "DEMO-17",
+        "DEMO-08",
+        "DEMO-23",
+        "DEMO-05"
+      ],
+      "passed": true,
+      "ms": 97.06,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-21",
+      "expected": "DEMO-21",
+      "actual": [
+        "DEMO-21",
+        "DEMO-01",
+        "DEMO-15",
+        "DEMO-18",
+        "DEMO-27"
+      ],
+      "passed": true,
+      "ms": 95.12,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-21",
+      "expected": "DEMO-21",
+      "actual": [
+        "DEMO-21",
+        "DEMO-15",
+        "DEMO-01",
+        "DEMO-27",
+        "DEMO-12"
+      ],
+      "passed": true,
+      "ms": 137.95,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-21",
+      "expected": "DEMO-21",
+      "actual": [
+        "DEMO-21",
+        "DEMO-01",
+        "DEMO-15",
+        "DEMO-18",
+        "DEMO-27"
+      ],
+      "passed": true,
+      "ms": 136.63,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-21",
+      "expected": "DEMO-21",
+      "actual": [
+        "DEMO-21",
+        "DEMO-01",
+        "DEMO-03",
+        "DEMO-15",
+        "DEMO-18"
+      ],
+      "passed": true,
+      "ms": 147.79,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-22",
+      "expected": "DEMO-22",
+      "actual": [
+        "DEMO-22",
+        "DEMO-13",
+        "DEMO-19",
+        "DEMO-28",
+        "DEMO-10"
+      ],
+      "passed": true,
+      "ms": 116.3,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-22",
+      "expected": "DEMO-22",
+      "actual": [
+        "DEMO-22",
+        "DEMO-13",
+        "DEMO-28",
+        "DEMO-10",
+        "DEMO-07"
+      ],
+      "passed": true,
+      "ms": 74.93,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-22",
+      "expected": "DEMO-22",
+      "actual": [
+        "DEMO-22",
+        "DEMO-13",
+        "DEMO-19",
+        "DEMO-10",
+        "DEMO-28"
+      ],
+      "passed": true,
+      "ms": 92.94,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-22",
+      "expected": "DEMO-22",
+      "actual": [
+        "DEMO-22",
+        "DEMO-19",
+        "DEMO-13",
+        "DEMO-10",
+        "DEMO-07"
+      ],
+      "passed": true,
+      "ms": 130.03,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-23",
+      "expected": "DEMO-23",
+      "actual": [
+        "DEMO-23",
+        "DEMO-11",
+        "DEMO-17",
+        "DEMO-08",
+        "DEMO-29"
+      ],
+      "passed": true,
+      "ms": 99.25,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-23",
+      "expected": "DEMO-23",
+      "actual": [
+        "DEMO-23",
+        "DEMO-11",
+        "DEMO-08",
+        "DEMO-05",
+        "DEMO-17"
+      ],
+      "passed": true,
+      "ms": 115.25,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-23",
+      "expected": "DEMO-23",
+      "actual": [
+        "DEMO-23",
+        "DEMO-11",
+        "DEMO-08",
+        "DEMO-17",
+        "DEMO-29"
+      ],
+      "passed": true,
+      "ms": 141.52,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-23",
+      "expected": "DEMO-23",
+      "actual": [
+        "DEMO-23",
+        "DEMO-11",
+        "DEMO-17",
+        "DEMO-08",
+        "DEMO-20"
+      ],
+      "passed": true,
+      "ms": 142.66,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-24",
+      "expected": "DEMO-24",
+      "actual": [
+        "DEMO-24",
+        "DEMO-09",
+        "DEMO-15",
+        "DEMO-27",
+        "DEMO-01"
+      ],
+      "passed": true,
+      "ms": 126.06,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-24",
+      "expected": "DEMO-24",
+      "actual": [
+        "DEMO-24",
+        "DEMO-09",
+        "DEMO-30",
+        "DEMO-15",
+        "DEMO-02"
+      ],
+      "passed": true,
+      "ms": 75.45,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-24",
+      "expected": "DEMO-24",
+      "actual": [
+        "DEMO-24",
+        "DEMO-09",
+        "DEMO-02",
+        "DEMO-03",
+        "DEMO-12"
+      ],
+      "passed": true,
+      "ms": 121.77,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-24",
+      "expected": "DEMO-24",
+      "actual": [
+        "DEMO-24",
+        "DEMO-27",
+        "DEMO-09",
+        "DEMO-03",
+        "DEMO-15"
+      ],
+      "passed": true,
+      "ms": 112.68,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-25",
+      "expected": "DEMO-25",
+      "actual": [
+        "DEMO-25",
+        "DEMO-07",
+        "DEMO-13",
+        "DEMO-28",
+        "DEMO-10"
+      ],
+      "passed": true,
+      "ms": 142.94,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-25",
+      "expected": "DEMO-25",
+      "actual": [
+        "DEMO-25",
+        "DEMO-07",
+        "DEMO-13",
+        "DEMO-22",
+        "DEMO-10"
+      ],
+      "passed": true,
+      "ms": 70.36,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-25",
+      "expected": "DEMO-25",
+      "actual": [
+        "DEMO-25",
+        "DEMO-07",
+        "DEMO-13",
+        "DEMO-28",
+        "DEMO-10"
+      ],
+      "passed": true,
+      "ms": 130.21,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-25",
+      "expected": "DEMO-25",
+      "actual": [
+        "DEMO-25",
+        "DEMO-07",
+        "DEMO-13",
+        "DEMO-10",
+        "DEMO-28"
+      ],
+      "passed": true,
+      "ms": 108.14,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-26",
+      "expected": "DEMO-26",
+      "actual": [
+        "DEMO-26",
+        "DEMO-16",
+        "DEMO-29",
+        "DEMO-23",
+        "DEMO-19"
+      ],
+      "passed": true,
+      "ms": 150.49,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-26",
+      "expected": "DEMO-26",
+      "actual": [
+        "DEMO-26",
+        "DEMO-14",
+        "DEMO-29",
+        "DEMO-23",
+        "DEMO-11"
+      ],
+      "passed": true,
+      "ms": 106.48,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-26",
+      "expected": "DEMO-26",
+      "actual": [
+        "DEMO-26",
+        "DEMO-16",
+        "DEMO-29",
+        "DEMO-19",
+        "DEMO-23"
+      ],
+      "passed": true,
+      "ms": 75.7,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-26",
+      "expected": "DEMO-26",
+      "actual": [
+        "DEMO-26",
+        "DEMO-16",
+        "DEMO-29",
+        "DEMO-19",
+        "DEMO-23"
+      ],
+      "passed": true,
+      "ms": 133.85,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-27",
+      "expected": "DEMO-27",
+      "actual": [
+        "DEMO-27",
+        "DEMO-15",
+        "DEMO-01",
+        "DEMO-21",
+        "DEMO-30"
+      ],
+      "passed": true,
+      "ms": 135.87,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-27",
+      "expected": "DEMO-27",
+      "actual": [
+        "DEMO-15",
+        "DEMO-27",
+        "DEMO-21",
+        "DEMO-01",
+        "DEMO-30"
+      ],
+      "passed": true,
+      "ms": 117.23,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-27",
+      "expected": "DEMO-27",
+      "actual": [
+        "DEMO-27",
+        "DEMO-15",
+        "DEMO-01",
+        "DEMO-21",
+        "DEMO-18"
+      ],
+      "passed": true,
+      "ms": 78.76,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-27",
+      "expected": "DEMO-27",
+      "actual": [
+        "DEMO-27",
+        "DEMO-15",
+        "DEMO-03",
+        "DEMO-21",
+        "DEMO-01"
+      ],
+      "passed": true,
+      "ms": 119.46,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-28",
+      "expected": "DEMO-28",
+      "actual": [
+        "DEMO-28",
+        "DEMO-13",
+        "DEMO-10",
+        "DEMO-07",
+        "DEMO-22"
+      ],
+      "passed": true,
+      "ms": 150.32,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-28",
+      "expected": "DEMO-28",
+      "actual": [
+        "DEMO-28",
+        "DEMO-13",
+        "DEMO-10",
+        "DEMO-07",
+        "DEMO-22"
+      ],
+      "passed": true,
+      "ms": 95.17,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-28",
+      "expected": "DEMO-28",
+      "actual": [
+        "DEMO-28",
+        "DEMO-13",
+        "DEMO-10",
+        "DEMO-07",
+        "DEMO-22"
+      ],
+      "passed": true,
+      "ms": 103.21,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-28",
+      "expected": "DEMO-28",
+      "actual": [
+        "DEMO-28",
+        "DEMO-13",
+        "DEMO-10",
+        "DEMO-22",
+        "DEMO-07"
+      ],
+      "passed": true,
+      "ms": 108.33,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-29",
+      "expected": "DEMO-29",
+      "actual": [
+        "DEMO-29",
+        "DEMO-23",
+        "DEMO-11",
+        "DEMO-14",
+        "DEMO-19"
+      ],
+      "passed": true,
+      "ms": 125.11,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-29",
+      "expected": "DEMO-29",
+      "actual": [
+        "DEMO-29",
+        "DEMO-23",
+        "DEMO-14",
+        "DEMO-11",
+        "DEMO-17"
+      ],
+      "passed": true,
+      "ms": 128.09,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-29",
+      "expected": "DEMO-29",
+      "actual": [
+        "DEMO-29",
+        "DEMO-23",
+        "DEMO-11",
+        "DEMO-19",
+        "DEMO-08"
+      ],
+      "passed": true,
+      "ms": 128.32,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-29",
+      "expected": "DEMO-29",
+      "actual": [
+        "DEMO-29",
+        "DEMO-23",
+        "DEMO-19",
+        "DEMO-20",
+        "DEMO-11"
+      ],
+      "passed": true,
+      "ms": 100.36,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 白边",
+      "text": "DEMO-30",
+      "expected": "DEMO-30",
+      "actual": [
+        "DEMO-30",
+        "DEMO-18",
+        "DEMO-01",
+        "DEMO-27",
+        "DEMO-03"
+      ],
+      "passed": true,
+      "ms": 137.25,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 中心裁切",
+      "text": "DEMO-30",
+      "expected": "DEMO-30",
+      "actual": [
+        "DEMO-30",
+        "DEMO-18",
+        "DEMO-01",
+        "DEMO-12",
+        "DEMO-03"
+      ],
+      "passed": true,
+      "ms": 82.79,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 横置",
+      "text": "DEMO-30",
+      "expected": "DEMO-30",
+      "actual": [
+        "DEMO-30",
+        "DEMO-18",
+        "DEMO-01",
+        "DEMO-03",
+        "DEMO-21"
+      ],
+      "passed": true,
+      "ms": 84.98,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "图片 · 低分辨率",
+      "text": "DEMO-30",
+      "expected": "DEMO-30",
+      "actual": [
+        "DEMO-30",
+        "DEMO-18",
+        "DEMO-03",
+        "DEMO-01",
+        "DEMO-27"
+      ],
+      "passed": true,
+      "ms": 109.31,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，发往洛杉矶，含运费，最快到港，总预算 USD 19000",
+      "expected": [
+        "A",
+        "AIR",
+        19
+      ],
+      "actual": [
+        "A",
+        "AIR",
+        19
+      ],
+      "passed": true,
+      "ms": 3181.87,
+      "tokens": 196,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，发往洛杉矶，含运费，最快到港，总预算 USD 20000",
+      "expected": [
+        "E",
+        "AIR",
+        14
+      ],
+      "actual": [
+        "E",
+        "AIR",
+        14
+      ],
+      "passed": true,
+      "ms": 3097.14,
+      "tokens": 196,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，发往洛杉矶，含运费，最快到港，禁止空运",
+      "expected": [
+        "E",
+        "CIF",
+        28
+      ],
+      "actual": [
+        "E",
+        "CIF",
+        28
+      ],
+      "passed": true,
+      "ms": 3503.59,
+      "tokens": 193,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，发往洛杉矶，含运费，生产最快，总预算 USD 19000",
+      "expected": [
+        "E",
+        "CIF",
+        28
+      ],
+      "actual": [
+        "E",
+        "CIF",
+        28
+      ],
+      "passed": true,
+      "ms": 3539.51,
+      "tokens": 197,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，发往洛杉矶，含运费，尽快到港，指定松原地毯",
+      "expected": [
+        "C",
+        "AIR",
+        22
+      ],
+      "actual": [
+        "C",
+        "AIR",
+        22
+      ],
+      "passed": true,
+      "ms": 3454.12,
+      "tokens": 195,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，发往洛杉矶，含运费，只考虑禾川织造，最快到港",
+      "expected": [
+        "A",
+        "AIR",
+        19
+      ],
+      "actual": [
+        "A",
+        "AIR",
+        19
+      ],
+      "passed": true,
+      "ms": 3538.06,
+      "tokens": 198,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，发往洛杉矶，含运费，最快到港，21 天内到港，禁止空运",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 4347.92,
+      "tokens": 201,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，发往洛杉矶，含运费，最快到港，最高单价 USD 30",
+      "expected": [
+        "E",
+        "CIF",
+        28
+      ],
+      "actual": [
+        "E",
+        "CIF",
+        28
+      ],
+      "passed": true,
+      "ms": 3185.75,
+      "tokens": 193,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，发往洛杉矶，含运费，成本最低，空运也可以",
+      "expected": [
+        "C",
+        "CIF",
+        36
+      ],
+      "actual": [
+        "C",
+        "CIF",
+        36
+      ],
+      "passed": true,
+      "ms": 3704.54,
+      "tokens": 189,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，发往洛杉矶，含运费，earliest arrival，total budget USD 19000",
+      "expected": [
+        "A",
+        "AIR",
+        19
+      ],
+      "actual": [
+        "A",
+        "AIR",
+        19
+      ],
+      "passed": true,
+      "ms": 4156.23,
+      "tokens": 198,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，不允许松原地毯供货，最低成本",
+      "expected": [
+        "A",
+        null,
+        15
+      ],
+      "actual": [
+        "A",
+        null,
+        15
+      ],
+      "passed": true,
+      "ms": 6008.3,
+      "tokens": 192,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，只考虑宜锦工坊",
+      "expected": [
+        "E",
+        null,
+        10
+      ],
+      "actual": [
+        "E",
+        null,
+        10
+      ],
+      "passed": true,
+      "ms": 4344.31,
+      "tokens": 187,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，只能从松原地毯采购",
+      "expected": [
+        "C",
+        null,
+        18
+      ],
+      "actual": [
+        "C",
+        null,
+        18
+      ],
+      "passed": true,
+      "ms": 4108.57,
+      "tokens": 186,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，不允许松原地毯供货，指定松原地毯",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 11.42,
+      "tokens": 0,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，只考虑 Northwind",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 6453.78,
+      "tokens": 182,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，成本优先，never use 松原地毯",
+      "expected": [
+        "A",
+        null,
+        15
+      ],
+      "actual": [
+        "A",
+        null,
+        15
+      ],
+      "passed": true,
+      "ms": 6526.08,
+      "tokens": 190,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，不允许松原地毯供货，每张上限 USD 23",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 4941.65,
+      "tokens": 197,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，必须找禾川织造，最高单价 USD 23.52",
+      "expected": [
+        "A",
+        null,
+        15
+      ],
+      "actual": [
+        "A",
+        null,
+        15
+      ],
+      "passed": true,
+      "ms": 3907.16,
+      "tokens": 210,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，不得选择松原地毯，最低成本",
+      "expected": [
+        "A",
+        null,
+        15
+      ],
+      "actual": [
+        "A",
+        null,
+        15
+      ],
+      "passed": true,
+      "ms": 4447.39,
+      "tokens": 192,
+      "fallback": false
+    },
+    {
+      "group": "独立采购题",
+      "text": "DEMO-01 500 张，20 天内生产，毛利率25%，只选禾川织造，毛利率25%，总预算 USD 11759",
+      "expected": "clarify",
+      "actual": "clarify",
+      "passed": true,
+      "ms": 5314.66,
+      "tokens": 215,
+      "fallback": false
+    }
+  ],
+  "metrics": {
+    "blocked": 44,
+    "required": 44,
+    "best": 20,
+    "ranked": 20,
+    "pair": 12,
+    "missing": 0,
+    "checked": 16
+  },
+  "vision": [
+    {
+      "method": "opencv",
+      "label": "白边",
+      "count": 30,
+      "first": 14,
+      "found": 22,
+      "mrr": 0.5717,
+      "ms": 19.25
+    },
+    {
+      "method": "opencv",
+      "label": "中心裁切",
+      "count": 30,
+      "first": 21,
+      "found": 29,
+      "mrr": 0.7972,
+      "ms": 13.65
+    },
+    {
+      "method": "opencv",
+      "label": "横置",
+      "count": 30,
+      "first": 30,
+      "found": 30,
+      "mrr": 1.0,
+      "ms": 20.14
+    },
+    {
+      "method": "opencv",
+      "label": "低分辨率",
+      "count": 30,
+      "first": 30,
+      "found": 30,
+      "mrr": 1.0,
+      "ms": 13.55
+    },
+    {
+      "method": "opencv",
+      "label": "全部",
+      "count": 120,
+      "first": 95,
+      "found": 111,
+      "mrr": 0.8422,
+      "ms": 16.65
+    },
+    {
+      "method": "clip",
+      "label": "白边",
+      "count": 30,
+      "first": 30,
+      "found": 30,
+      "mrr": 1.0,
+      "ms": 121.43
+    },
+    {
+      "method": "clip",
+      "label": "中心裁切",
+      "count": 30,
+      "first": 24,
+      "found": 29,
+      "mrr": 0.8639,
+      "ms": 95.71
+    },
+    {
+      "method": "clip",
+      "label": "横置",
+      "count": 30,
+      "first": 26,
+      "found": 30,
+      "mrr": 0.9278,
+      "ms": 109.22
+    },
+    {
+      "method": "clip",
+      "label": "低分辨率",
+      "count": 30,
+      "first": 27,
+      "found": 30,
+      "mrr": 0.9317,
+      "ms": 101.32
+    },
+    {
+      "method": "clip",
+      "label": "全部",
+      "count": 120,
+      "first": 107,
+      "found": 119,
+      "mrr": 0.9308,
+      "ms": 106.92
+    },
+    {
+      "method": "hybrid",
+      "label": "白边",
+      "count": 30,
+      "first": 30,
+      "found": 30,
+      "mrr": 1.0,
+      "ms": 119.53
+    },
+    {
+      "method": "hybrid",
+      "label": "中心裁切",
+      "count": 30,
+      "first": 26,
+      "found": 30,
+      "mrr": 0.9278,
+      "ms": 102.27
+    },
+    {
+      "method": "hybrid",
+      "label": "横置",
+      "count": 30,
+      "first": 30,
+      "found": 30,
+      "mrr": 1.0,
+      "ms": 114.55
+    },
+    {
+      "method": "hybrid",
+      "label": "低分辨率",
+      "count": 30,
+      "first": 30,
+      "found": 30,
+      "mrr": 1.0,
+      "ms": 105.81
+    },
+    {
+      "method": "hybrid",
+      "label": "全部",
+      "count": 120,
+      "first": 116,
+      "found": 120,
+      "mrr": 0.9819,
+      "ms": 110.54
+    }
+  ],
+  "clip": true
+}

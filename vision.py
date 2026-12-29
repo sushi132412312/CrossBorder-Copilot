@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 import storage
+import visual_encoder as ve
 from copilot import parse_rules
 
 PALETTES = {
@@ -150,62 +151,171 @@ def descriptor(im):
 
 @lru_cache(maxsize=96)
 def indexed(blob):
-    return descriptor(image(blob))
+    return descriptor(ve.subject(image(blob))[0])
+
+
+def feature_scores(probe, ref):
+    mean, tiny, hist = ref
+    color = np.linalg.norm((mean - probe[0]) * [0.65, 1.8, 1.8])
+    layout = min(np.mean(abs(t - probe[1])) for t in (tiny, tiny[::-1, ::-1]))
+    orientation = np.linalg.norm(hist - probe[2])
+    return (
+        np.exp(
+            -np.array(
+                [
+                    color / 48 + layout / 42 + orientation,
+                    color / 48,
+                    layout / 42 + orientation,
+                ]
+            )
+        )
+        * 100
+    )
 
 
 def search(body):
     query = str(body.get("query") or "").strip()
     if len(query) > 120:
-        raise ValueError("请使用简短的规格条件。")
+        raise ValueError("请使用简短的检索条件。")
     spec = parse_rules(query)
     motifs = [i for i, s in enumerate(STYLE) if s in query]
-    if len(motifs) > 1 or "quantity" in spec or (query and not spec and not motifs):
-        raise ValueError(
-            "请按 SKU、颜色、材质、尺寸或一种模拟纹样筛选。数量请在采购询价时填写。"
-        )
-    motif = motifs[0] if motifs else None
-    probe = descriptor(image(decode(body))) if body.get("content") else None
-    if probe and (np.std(probe[1], axis=(0, 1)).max() < 2 or not probe[2].any()):
-        return dict(
-            matches=[],
-            filtered=list(spec),
-            visual=True,
-            reason="参考图过于单一，无法识别纹样。请上传清晰的商品正面图。",
-        )
-    choices = []
-    for p, blob, custom in gallery():
-        style = None if custom else (int(p["sku"].split("-")[-1]) - 1) % 10
-        if motif is not None and style != motif:
-            continue
-        if any(p[k] != v for k, v in spec.items() if k != "quantity"):
-            continue
-        score = None
-        if probe:
-            mean, tiny, hist = indexed(blob)
-            color = np.linalg.norm((mean - probe[0]) * [0.65, 1.8, 1.8])
-            layout = min(np.mean(abs(t - probe[1])) for t in (tiny, tiny[::-1, ::-1]))
-            distance = color / 48 + layout / 42 + np.linalg.norm(hist - probe[2])
-            score = round(float(100 * np.exp(-distance)), 1)
-        choices.append(
-            dict(
-                sku=p["sku"], style="本机图片" if custom else STYLE[style], score=score
+    if len(motifs) > 1 or "quantity" in spec:
+        raise ValueError("请仅指定一种模拟纹样，购买数量请在采购询价时填写。")
+    mode = body.get("method", "hybrid")
+    if mode not in ("hybrid", "clip", "opencv"):
+        raise ValueError("请选择有效检索方式。")
+    raw = [body[k] for k in ("content", "content2", "content3") if body.get(k)]
+    filtered = list(spec) + (["style"] if motifs else [])
+    prompt = ve.description(query)
+    semantic = bool(
+        prompt
+        and not motifs
+        and (
+            not spec
+            or any(w in query for w in list(ve.WORDS)[:10])
+            or any(
+                w in query.lower().split()
+                for w in (
+                    "modern",
+                    "minimalist",
+                    "geometric",
+                    "abstract",
+                    "vintage",
+                    "wavy",
+                    "striped",
+                    "floral",
+                    "bohemian",
+                    "scandinavian",
+                )
             )
         )
-    if probe:
-        choices.sort(key=lambda r: -r["score"])
-        choices = [r for r in choices if r["score"] >= 30][:5]
-        if not choices:
-            return dict(
-                matches=[],
-                filtered=list(spec),
-                visual=True,
-                reason="暂无相似度达到 30 的匹配款，请检查规格或更换参考图。",
-            )
-    return dict(
-        matches=choices,
-        filtered=list(spec) + (["style"] if motifs else []),
-        visual=probe is not None,
     )
+    result = dict(
+        matches=[],
+        filtered=filtered,
+        visual=bool(raw),
+        crops=0,
+        references=len(raw),
+        engine="OpenCV",
+        reason="",
+    )
+    if query and not filtered and not semantic:
+        raise ValueError("请按规格、风格或模拟纹样筛选。")
+    probes = []
+    for data in raw:
+        im = image(decode(dict(content=data)))
+        if mode != "opencv":
+            im, cropped = ve.subject(im)
+            result["crops"] += int(cropped)
+        probe = descriptor(im)
+        if np.std(probe[1], axis=(0, 1)).max() < 2 or not probe[2].any():
+            return dict(result, reason="参考图过于单一，请更换清晰的商品正面图。")
+        probes.append((im, probe))
+
+    def rank(net):
+        vectors = []
+        if net:
+            result["engine"] = "CLIP" if mode == "clip" else "CLIP + OpenCV"
+            for im, _ in probes:
+                vector = net.photo(im)
+                labels = net.categories() @ vector
+                if mode == "hybrid" and max(labels[3:]) - max(labels[:3]) > 0.03:
+                    return dict(
+                        result, reason="参考图更像文档或非纺织品，请上传地毯主体图。"
+                    )
+                vectors.append(vector)
+        if semantic and not net and not filtered and not probes:
+            raise ValueError(
+                "自由文本检索需要本地 CLIP 模型，可使用规格、纹样或上传图片。"
+            )
+        desc = net.prompt(prompt) if net and prompt else None
+        if desc is not None and semantic:
+            result["filtered"] = filtered + ["semantic"]
+        elif semantic and not net:
+            result["notice"] = "未启用 CLIP，本次仅按图片特征和目录条件检索。"
+        choices = []
+        for p, blob, custom in gallery():
+            style = None if custom else (int(p["sku"].split("-")[-1]) - 1) % 10
+            if motifs and style != motifs[0]:
+                continue
+            if any(p[k] != v for k, v in spec.items()):
+                continue
+            score = None
+            parts = {}
+            if probes:
+                visual, color, texture = np.mean(
+                    [feature_scores(q, indexed(blob)) for _, q in probes], axis=0
+                )
+                parts = dict(
+                    color=round(float(color), 1), texture=round(float(texture), 1)
+                )
+                score = visual
+                if net:
+                    similarity = float(
+                        np.mean([net.catalog(blob) @ v for v in vectors])
+                    )
+                    clip = 100 * np.clip((similarity - 0.48) / 0.52, 0, 1)
+                    parts["clip"] = round(float(clip), 1)
+                    score = clip if mode == "clip" else 0.52 * visual + 0.48 * clip
+                    if mode == "hybrid" and visual < 12 and clip < 55:
+                        continue
+            if desc is not None and semantic:
+                alignment = float(net.catalog(blob) @ desc)
+                parts["text"] = round(alignment, 3)
+                text_score = 100 * np.clip((alignment - 0.12) / 0.24, 0, 1)
+                score = (
+                    text_score if score is None else 0.72 * score + 0.28 * text_score
+                )
+            if score is not None:
+                if probes and score < 30:
+                    continue
+                score = round(float(score), 1)
+            choices.append(
+                dict(
+                    sku=p["sku"],
+                    style="本机图片" if custom else STYLE[style],
+                    score=score,
+                    parts=parts,
+                )
+            )
+        if probes or (net and semantic):
+            choices.sort(key=lambda r: -r["score"])
+            choices = choices[:5]
+        result["matches"] = choices
+        if not choices:
+            result["reason"] = "未找到合适商品，请检查筛选条件或更换参考图。"
+        return result
+
+    if (probes or semantic) and mode != "opencv" and ve.available():
+        with ve.LOCK:
+            try:
+                return rank(ve.model())
+            except (RuntimeError, OSError, ImportError):
+                result["notice"] = "视觉模型不可用，已切换基础检索。"
+                result["engine"] = "OpenCV"
+    elif mode == "clip":
+        raise ValueError("请先运行 install_vision.py 安装 CLIP。")
+    return rank(None)
 
 
 @lru_cache(maxsize=1)

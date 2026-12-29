@@ -27,6 +27,18 @@ def requirements(body):
     if not isinstance(text, str) or not 1 <= len(text.strip()) <= 1500:
         raise ValueError("请输入 1–1500 字的采购需求。")
     original = text
+    text = re.sub(
+        r"空运也可以|海运空运都可以|海空运均可|air (?:is )?(?:also )?acceptable",
+        "含运费",
+        text,
+        flags=re.I,
+    )
+    text = re.sub(
+        r"最快到港|尽快到港|最早到港|最快抵达|最快送达|earliest arrival|fastest arrival",
+        "含运费",
+        text,
+        flags=re.I,
+    )
     if re.search(
         r"(?:不能|不可|不能再|不得|别|不许|必须|拒绝|禁止|不接受|只允许|只能|只能找|必须找|must not|cannot|only use|never use)",
         text,
@@ -48,6 +60,11 @@ def requirements(body):
         text,
     )
     constraints = terms.constraints(text)
+    if terms.matches(
+        "最快到港|尽快到港|最早到港|最快抵达|最快送达|earliest arrival|fastest arrival|到港优先",
+        original,
+    ):
+        constraints["objective"] = "arrival"
     constraints["limits"] = hard
     if constraints.get("clarification"):
         raise ValueError(constraints["clarification"])
@@ -151,25 +168,42 @@ def plan(body, req, step):
                 step["retries"] = 1
         else:
             step["fallback"] = True
-    if terms.matches("均衡|平衡|balanced|compromise", text):
+    if req["conditions"].get("objective") == "arrival":
+        priority = "fastest"
+    elif terms.matches("均衡|平衡|balanced|compromise", text):
         priority = "balanced"
     elif terms.matches(terms.FASTEST + "|加急|urgent|交期优先", text):
         priority = "fastest"
     elif terms.matches(terms.CHEAPEST + "|成本优先", text):
         priority = "cost"
     req["priority"] = priority
+    req["tiers"] = (
+        len(req["items"]) == 1
+        and terms.matches(
+            r"加量|增量|增加采购数量|多买|数量阶梯|增加数量|larger order|higher quantity|volume break",
+            text,
+        )
+        and not terms.matches(terms.LOCK_QTY, text)
+    )
     req["sources"] = [s for s in ("verified", "catalog") if req["source"] in ("all", s)]
     mode = req["conditions"].get("required_mode")
     req["modes"] = ["CIF", "AIR"] if mode == "INCLUDED" else ([mode] if mode else [])
     step["plan"] = (
         ["lookup", *req["sources"], "rank"]
-        + (["freight"] if mode else [])
+        + (
+            ["freight", "compare_transport"]
+            if len(req["modes"]) == 2
+            else ["freight"]
+            if mode
+            else []
+        )
         + ["price", "validate", "draft"]
     )
     step["detail"] = (
         {"fastest": "交期优先", "cost": "成本优先", "balanced": "成本与交期均衡"}[
             priority
         ]
+        + (" · 生产与运输联合优化" if len(req["modes"]) == 2 else "")
         + " · "
         + str(len(req["items"]))
         + " 款"
@@ -389,7 +423,7 @@ def validate(sheet):
     return sheet
 
 
-def alternatives(req, lines, ship):
+def candidates(req, lines, ship):
     """Find the cheapest admissible allocation at each production deadline.
 
     Costs and prices are additive because the shipment allocation depends on quantities only.
@@ -473,6 +507,8 @@ def alternatives(req, lines, ship):
                 priority=label,
                 names=list(dict.fromkeys(p["name"] for p in picks)),
                 days=max(p["days"] for p in picks),
+                mode=(ship or {}).get("mode"),
+                elapsed=max(p["days"] for p in picks) + ((ship or {}).get("days") or 0),
                 total=s["total_price"],
                 cost=s["total_cost"],
                 unit=unit,
@@ -493,61 +529,190 @@ def alternatives(req, lines, ship):
         )
         exc.alternatives = options
         raise exc
-    cheap, fast = frontier[-1], frontier[0]
+    return frontier, row
 
-    def balance(x):
-        return ((x[0] - cheap[0]) / (fast[0] - cheap[0] or 1)) ** 2 + (
-            D(x[3] - fast[3]) / (cheap[3] - fast[3] or 1)
-        ) ** 2
 
-    plans = {"cost": cheap, "fastest": fast, "balanced": min(frontier, key=balance)}
-    sheets = {}
-    for name, entry in plans.items():
-        current = row(entry[2], name)
-        limits.check(current)
-        sheets[name] = current
-    selected = sheets[req["priority"]]
-    selected["alternatives"] = options
-    selected["frontier"] = [dict(days=d, goods=c, total=r) for c, r, _, d in frontier]
-    return selected
+def joint_plans(req, lines, run):
+    """Expand allowed routes only. Re-plan on infeasibility and compare all non-dominated points."""
+    choices = []
+    routes = []
+    failed = []
+    for i, mode in enumerate(req["modes"] or [None]):
+
+        def evaluate(step):
+            ship = shipping(lines, req, mode) if mode else None
+            frontier, row = candidates(req, lines, ship)
+            transit = (ship or {}).get("days") or 0
+            for entry in frontier:
+                choices.append(
+                    (
+                        entry[0]
+                        + (
+                            sum(
+                                ship[k]
+                                for k in ("freight", "packing", "origin", "insurance")
+                            )
+                            if ship
+                            else 0
+                        ),
+                        entry[3] + transit,
+                        entry,
+                        row,
+                        ship,
+                    )
+                )
+            step["detail"] = f"{mode or '仅商品'} · {len(frontier)} 个可行折中点"
+
+        tool = "freight" if not i else ("compare_transport" if choices else "replan")
+        try:
+            if mode:
+                run(
+                    tool,
+                    {
+                        "CIF": "测算海运到港",
+                        "FOB": "测算买方订舱",
+                        "AIR": "改查空运" if tool == "replan" else "测算空运到机场",
+                    }[mode],
+                    evaluate,
+                )
+            else:
+                evaluate({})
+            routes.append(dict(mode=mode, feasible=True))
+        except ValueError as exc:
+            routes.append(dict(mode=mode, feasible=False, reason=str(exc)))
+            failed.append(exc)
+    if not choices:
+        raise next((e for e in failed if hasattr(e, "alternatives")), failed[0])
+
+    def optimize(step):
+        cheap = min(choices, key=lambda x: x[:2])
+        fast = min(choices, key=lambda x: (x[1], x[0]))
+        production = min(choices, key=lambda x: (x[2][3], x[0]))
+        points = []
+        for x in sorted(choices, key=lambda x: (x[1], x[0])):
+            if not points or points[-1][0] > x[0]:
+                points.append(x)
+
+        def balance(x):
+            return ((x[0] - cheap[0]) / (fast[0] - cheap[0] or 1)) ** 2 + (
+                D(x[1] - fast[1]) / (cheap[1] - fast[1] or 1)
+            ) ** 2
+
+        fastest = (
+            fast if req["conditions"].get("objective") == "arrival" else production
+        )
+        plans = {
+            "cost": cheap,
+            "fastest": fastest,
+            "balanced": min(points, key=balance),
+        }
+        sheets = {}
+        options = []
+        for label, entry in plans.items():
+            s = entry[3](entry[2][2], label)
+            limits.check(s)
+            sheets[label] = s
+            options.append(
+                dict(
+                    priority=label,
+                    names=list(dict.fromkeys(p["name"] for p in entry[2][2])),
+                    days=entry[2][3],
+                    elapsed=entry[1],
+                    mode=(entry[4] or {}).get("mode"),
+                    total=s["total_price"],
+                    cost=s["total_cost"],
+                    unit=max(l["unit_price"] for l in s["lines"]),
+                    reason="",
+                    unit_gap=0,
+                    total_gap=0,
+                )
+            )
+        selected = sheets[req["priority"]]
+        selected["alternatives"] = options
+        selected["routes"] = routes
+        selected["frontier"] = [
+            dict(
+                mode=(ship or {}).get("mode"),
+                elapsed=d,
+                days=e[3],
+                goods=e[0],
+                cost=c,
+                total=e[1],
+                names=list(dict.fromkeys(p["name"] for p in e[2])),
+            )
+            for c, d, e, _, ship in points
+        ]
+        step["detail"] = f"比较 {len(routes)} 条路径 · {len(points)} 个成本与时间折中点"
+        return selected
+
+    return run("price", "联合优化与预算校验", optimize)
 
 
 def execute(db, req, run):
-    lines = run("lookup", "匹配目录与规格", lambda s: lookup(db, req))
+    lines = run("lookup", "匹配目录与规格", lambda step: lookup(db, req))
     for source in req["sources"]:
-        title = "检索已核实 PDF 报价" if source == "verified" else "查询演示工厂阶梯价"
+        title = "检索已核实报价" if source == "verified" else "查询演示工厂阶梯价"
         run(
             source,
             title,
-            lambda s: s.update(
+            lambda step: step.update(
                 detail=f"{add_offers(db, lines, req, source == 'verified')} 条候选"
             ),
         )
-    run("rank", "检查起订量、期限并排序", lambda s: select(lines, req))
-    ship = None
-    for i, mode in enumerate(req["modes"]):
-        try:
-            ship = run(
-                "replan" if i else "freight",
-                "海运不可行，改查空运" if i else "测算运输与到港时间",
-                lambda s: shipping(lines, req, mode),
+    try:
+        run("rank", "核对供应商与期限", lambda step: select(lines, req))
+        sheet = joint_plans(req, lines, run)
+    except ValueError as exc:
+        if req.get("tiers") or (
+            len(lines) == 1
+            and lines[0]["options"]
+            and not terms.matches(terms.LOCK_QTY, req.get("original", ""))
+            and all(o["moq"] > lines[0]["quantity"] for o in lines[0]["options"])
+        ):
+            exc.suggestions = run(
+                "explore",
+                "原方案不可行，检查可选数量",
+                lambda step: explore(db, lines[0], req, step),
             )
-            break
-        except ValueError:
-            if i + 1 == len(req["modes"]):
-                raise
-
-    def optimize(step):
-        result = alternatives(req, lines, ship)
-        step["detail"] = (
-            f"{len(result['frontier'])} 个成本与交期折中点 · 三种策略 · 预算已核对"
+        raise
+    if req.get("tiers"):
+        sheet["suggestions"] = run(
+            "explore",
+            "按要求对比更高数量阶梯",
+            lambda step: explore(db, lines[0], req, step),
         )
-        return result
-
-    sheet = run("price", "约束优化与预算校验", optimize)
     run("validate", "复核供货条件和金额", lambda s: validate(sheet))
     sheet["draft"] = run("draft", "生成英文报价草稿", lambda s: draft(sheet))
     return sheet
+
+
+def explore(db, line, req, step):
+    """Read-only bounded branch. Keep all non-quantity constraints and never auto-apply."""
+    sizes = sorted({500, 1000, *[o["moq"] for o in line["options"]]})
+    choices = []
+
+    def direct(tool, title, fn):
+        return fn({})
+
+    for qty in [v for v in sizes if v > line["quantity"]][:5]:
+        trial = dict(req, items=[dict(req["items"][0], quantity=qty)], tiers=False)
+        lines = lookup(db, trial)
+        for source in trial["sources"]:
+            add_offers(db, lines, trial, source == "verified")
+        try:
+            select(lines, trial)
+            sheet = validate(joint_plans(trial, lines, direct))
+        except ValueError:
+            continue
+        choices.append(
+            dict(
+                quantity=qty,
+                unit=sheet["lines"][0]["unit_price"],
+                total=sheet["total_price"],
+            )
+        )
+    step["detail"] = f"{len(choices)} 个可行数量 · 仅供参考，等待客户确认"
+    return choices
 
 
 def draft(sheet):
@@ -617,12 +782,28 @@ def start(body, emit=lambda event: None):
         raw = body
         body = negotiation.parse(raw)
         parent = body["parent"]
-        if body["amend"]:
+        if body["restore"]:
+            if not parent or body["amend"]:
+                raise ValueError("请从最新版本恢复一个历史草稿。")
+            with storage.connect() as db:
+                f = workflow.editable(db, parent)
+                previous = get(db, body["restore"])
+            if f["root"] != previous["flow"]["root"] or parent == body["restore"]:
+                raise ValueError("仅可恢复本系列的历史版本。")
+            task["change"] = "恢复 V" + str(previous["flow"]["version"]) + " · 重新核价"
+            task["message"] = body["message"] = previous["message"]
+            body["source"] = previous["source"]
+        elif body["amend"]:
             if not parent:
                 raise ValueError("请先选择要修改的报价版本。")
             with storage.connect() as db:
                 previous = get(db, parent)
             body["source"] = previous["source"]
+            if (
+                re.search(r"取消|解除|删除", body["message"])
+                and not body["acknowledge"]
+            ):
+                raise ValueError("移除限制需要明确确认，请核对预算和审批权限。")
             task["change"] = body["message"]
             task["message"] = body["message"] = negotiation.amend(
                 previous["message"], body["message"]
@@ -632,6 +813,7 @@ def start(body, emit=lambda event: None):
         req = run("extract", "解析采购条件", lambda s: requirements(body))
         task["source"] = req["source"]
         task["request"] = req
+        req["original"] = body["message"]
         task["review_required"] = bool(req["conditions"]["limits"])
         steps[0]["detail"] = (
             f"{len(req['items'])} 款商品 · {len(task['evidence'])} 段原文"
@@ -648,6 +830,9 @@ def start(body, emit=lambda event: None):
             raise
         task.update(status="clarify", question=str(exc))
         task["alternatives"] = getattr(exc, "alternatives", [])
+        task["suggestions"] = getattr(exc, "suggestions", [])
+        if steps:
+            run("clarify", "暂停并请求补充", lambda s: s.update(detail=task["question"]))
     task.update(
         ms=round((perf_counter() - started) * 1000, 2),
         tokens=sum(s.get("tokens") or 0 for s in steps),
@@ -661,8 +846,9 @@ def get(db, key):
     row = db.execute("SELECT * FROM tasks WHERE id=?", (positive(key),)).fetchone()
     if not row:
         raise ValueError("找不到该任务。")
+    stored = json.loads(row["data"])
     return dict(
-        json.loads(row["data"]),
+        stored,
         id=row["id"],
         created=row["created"],
         confirmed=row["confirmed"],
