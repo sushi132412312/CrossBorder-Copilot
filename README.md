@@ -2,6 +2,12 @@
 
 A local B2B workspace for sourcing rugs, negotiating prices and following up with buyers. The Chinese UI supports bilingual inquiries, local Qwen inference, cited handbook search and deterministic pricing. VERALOOM, all 30 products, five suppliers, 200 starter accounts and 1,000 historical sales are synthetic. No email, order or payment is sent.
 
+## Continuing development
+
+Start with the [project handoff](PROJECT_STATUS.md) and [working agreements](AGENTS.md). The [architecture guide](ARCHITECTURE.md) maps each workflow to its code and tests. The [changelog](CHANGELOG.md) records delivered changes, and the [roadmap](ROADMAP.md) separates proposals from approved work.
+
+Run `python scripts/check_handoff.py` to check the documentation links and version references locally. This read-only check uses the Python standard library.
+
 ## Try version 3.6
 
 [Run locally](#run-locally) and open **采购任务 → 最快到港**. Choose **仅演示工厂** for a repeatable comparison. The buyer wants 500 DEMO-01 rugs delivered to Los Angeles as early as possible within USD 19,000. The quote includes freight and uses a 25% gross margin.
@@ -193,7 +199,7 @@ flowchart TD
     Revision --> Task
     Task --> Limits[Supplier and transport restrictions]
     Limits --> Batch[Freight, margin and budget checks]
-    Batch --> Frontier[Cost and production time frontier]
+    Batch --> Frontier[Cost and total time across eligible routes]
     Frontier --> Recheck[Review draft and revalidate snapshot]
     Recheck --> CRM
     Recheck --> PDF
